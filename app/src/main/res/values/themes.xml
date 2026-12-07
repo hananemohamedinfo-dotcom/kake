@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KakeBridges" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/kake_porcelain_primary</item>
+        <item name="colorOnPrimary">@color/kake_porcelain_on_primary</item>
+        <item name="colorSurface">@color/kake_porcelain_tile</item>
+        <item name="colorOnSurface">@color/kake_porcelain_numeral</item>
+        <item name="android:colorBackground">@color/kake_porcelain_canvas</item>
+        <item name="android:windowBackground">@color/kake_porcelain_canvas</item>
+        <item name="android:statusBarColor">@color/kake_porcelain_canvas</item>
+        <item name="android:navigationBarColor">@color/kake_porcelain_canvas</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.KakeBridges.BottomSheetDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.KakeBridges.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.KakeBridges.BottomSheet</item>
+    </style>
+
+    <style name="Widget.KakeBridges.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearance.KakeBridges.SheetTop</item>
+        <item name="backgroundTint">@color/kake_porcelain_tile</item>
+    </style>
+
+    <style name="ShapeAppearance.KakeBridges.SheetTop" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>

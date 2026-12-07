@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen -->
+    <string name="kake_home_today_title">Heutiges Rätsel</string>
+    <string name="kake_home_play_today">Heutiges Rätsel spielen</string>
+    <string name="kake_home_continue_today">Heutiges Rätsel fortsetzen</string>
+    <string name="kake_home_replay_today">Heutige Karte ansehen</string>
+    <string name="kake_home_today_completed">Heute gelöst</string>
+    <string name="kake_home_streak_days">%1$d Tage Serie</string>
+    <string name="kake_home_streak_zero">Neue Serie</string>
+    <string name="kake_home_practice_heading">Übungskarten</string>
+    <string name="kake_home_daily_archive">Archiv</string>
+    <string name="kake_home_solved_count">%1$d gelöst</string>
+    <string name="kake_home_best_time">Bestzeit %1$s</string>
+    <string name="kake_home_no_best_time">Noch keine Zeit</string>
+    <string name="kake_grid_dimensions">%1$d×%2$d</string>
+
+    <!-- Difficulties -->
+    <string name="kake_diff_zen">Zen</string>
+    <string name="kake_diff_calm">Ruhig</string>
+    <string name="kake_diff_craft">Handwerk</string>
+    <string name="kake_diff_deep">Tief</string>
+    <string name="kake_diff_master">Meister</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="kake_cd_how_to_play">Spielregeln</string>
+    <string name="kake_cd_settings">Einstellungen</string>
+    <string name="kake_cd_daily_archive">Tagesarchiv-Kalender öffnen</string>
+    <string name="kake_cd_back">Zurück</string>
+    <string name="kake_cd_sound_on">Toneffekte stummschalten</string>
+    <string name="kake_cd_sound_off">Toneffekte einschalten</string>
+    <string name="kake_cd_undo">Letzte Brücke rückgängig machen</string>
+    <string name="kake_cd_fit_board">Zoom und Position zurücksetzen</string>
+    <string name="kake_cd_reset_board">Alle Brücken entfernen</string>
+    <string name="kake_cd_hint">Logik-Hinweis anzeigen</string>
+    <string name="kake_cd_close">Schließen</string>
+    <string name="kake_cd_prev_month">Vorheriger Monat</string>
+    <string name="kake_cd_next_month">Nächster Monat</string>
+    <string name="kake_cd_board_preview">Vorschau der heutigen Rätselkarte</string>
+    <string name="kake_cd_game_board">Interaktives Brückenrätsel-Brett</string>
+
+    <!-- Game screen -->
+    <string name="kake_game_daily_label">Tag %1$s</string>
+    <string name="kake_game_practice_label">%1$s %2$d×%3$d</string>
+    <string name="kake_action_undo">Zurück</string>
+    <string name="kake_action_fit">Einpassen</string>
+    <string name="kake_action_reset">Leeren</string>
+    <string name="kake_action_hint_free">Hinweis (%1$d)</string>
+    <string name="kake_action_hint_ad">Hinweis</string>
+    <string name="kake_reset_dialog_title">Dieses Brett leeren?</string>
+    <string name="kake_reset_dialog_body">Alle gesetzten Brücken auf dieser Karte werden entfernt.</string>
+    <string name="kake_reset_confirm">Brett leeren</string>
+    <string name="kake_cancel">Abbrechen</string>
+    <string name="kake_crossing_blocked">Brücken dürfen sich nicht kreuzen.</string>
+    <string name="kake_hint_title">Logikschritt</string>
+    <string name="kake_hint_apply">Schritt anwenden</string>
+    <string name="kake_hint_dismiss">Verstanden</string>
+    <string name="kake_hint_ad_unavailable">Derzeit ist keine Werbung verfügbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="kake_hint_no_steps">Diese Karte ist bereits vollständig gelöst.</string>
+
+    <!-- Explain-Why Hint Rules -->
+    <string name="kake_rule_mistake_over_limit">Insel %1$d hat zu viele verbundene Brücken. Entferne eine Brücke von dieser Verbindung.</string>
+    <string name="kake_rule_mistake_wrong_bridge">Diese Verbindung überschreitet die eindeutige Lösung. Stelle sie auf %1$d ein.</string>
+    <string name="kake_rule_mistake_isolated_cluster">Diese Inseln bilden eine geschlossene Gruppe abseits der übrigen Karte. Öffne eine Verbindung wieder.</string>
+    <string name="kake_rule_single_neighbor_forced">Insel %1$d hat nur noch eine offene Richtung, daher müssen alle übrigen Brücken hier verlaufen.</string>
+    <string name="kake_rule_exact_saturation">Insel %1$d benötigt die volle Kapazität ihrer %2$d offenen Richtungen. Setze diese Verbindung auf %3$d.</string>
+    <string name="kake_rule_mandatory_bridge">Selbst wenn alle anderen Nachbarn von Insel %1$d ihr Maximum erhalten, braucht diese Verbindung mindestens %2$d.</string>
+    <string name="kake_rule_isolation_avoidance">Eine andere Verbindung bei Insel %1$d würde eine kleine Gruppe isolieren; verbinde daher nach außen.</string>
+    <string name="kake_rule_connectivity_exit">Diese Inselgruppe hat nur einen offenen Ausgang zur restlichen Karte, also gehört hier mindestens eine Brücke hin.</string>
+    <string name="kake_rule_direct_next_step">Von diesem Stand aus verbindet Insel %1$d diese Strecke mit %2$d.</string>
+
+    <!-- Victory Overlay & Sheet -->
+    <string name="kake_stamp_solved">Gelöst</string>
+    <string name="kake_victory_title">Karte vollendet</string>
+    <string name="kake_victory_metric_time">Zeit</string>
+    <string name="kake_victory_metric_hints">Hinweise</string>
+    <string name="kake_victory_metric_streak">Serie</string>
+    <string name="kake_victory_metric_best">Bestzeit</string>
+    <string name="kake_victory_next_puzzle">Nächstes Rätsel</string>
+    <string name="kake_victory_done">Fertig</string>
+    <string name="kake_victory_share">Teilen</string>
+    <string name="kake_victory_archive">Tagesarchiv</string>
+    <string name="kake_share_template">KAKÉ %1$s\nGelöst in %2$s mit %3$d Hinweisen.</string>
+    <string name="kake_share_chooser">Ergebnis teilen</string>
+
+    <!-- Daily Archive Sheet -->
+    <string name="kake_archive_title">Tagesarchiv</string>
+    <string name="kake_archive_subtitle">Wähle ein vergangenes Datum zum Spielen oder Ansehen.</string>
+    <string name="kake_archive_legend_done">Gelöst</string>
+    <string name="kake_archive_legend_today">Heute</string>
+    <string name="kake_archive_day_cd">%1$s, %2$s</string>
+    <string name="kake_archive_status_done">gelöst</string>
+    <string name="kake_archive_status_open">verfügbar</string>
+    <string name="kake_archive_status_locked">zukünftig</string>
+
+    <!-- How To Play Sheet -->
+    <string name="kake_guide_title">So funktionieren Brücken</string>
+    <string name="kake_guide_rule1_title">Zahl jeder Insel erfüllen</string>
+    <string name="kake_guide_rule1_body">Jede Insel benötigt exakt so viele verbundene Brücken. Vollständige Inseln färben sich seegrün.</string>
+    <string name="kake_guide_rule2_title">Bis zu zwei Brücken, ohne Kreuzung</string>
+    <string name="kake_guide_rule2_body">Ziehe zwischen zwei Inseln oder tippe auf eine Strecke für eins, zwei oder null. Brücken kreuzen sich nie.</string>
+    <string name="kake_guide_rule3_title">Ein verbundenes Archipel</string>
+    <string name="kake_guide_rule3_body">Alle Inseln müssen ein einziges Netz bilden. Halte eine Insel gedrückt, um ihre Gruppe zu prüfen.</string>
+    <string name="kake_guide_got_it">Mit dem Zeichnen starten</string>
+
+    <!-- Settings Sheet -->
+    <string name="kake_settings_title">Einstellungen</string>
+    <string name="kake_settings_section_paper">Zeichenpapier</string>
+    <string name="kake_theme_porcelain">Porzellan-Indigo</string>
+    <string name="kake_theme_harbor">Tiefer Hafen</string>
+    <string name="kake_theme_cedar">Sonnenzeder</string>
+    <string name="kake_theme_unlock_ad">Per kurzem Spot freischalten</string>
+    <string name="kake_theme_unlocked_toast">Papier Sonnenzeder freigeschaltet.</string>
+    <string name="kake_settings_section_feel">Haptik und Klang</string>
+    <string name="kake_settings_sound">Akustische Holzblock-Klänge</string>
+    <string name="kake_settings_haptics">Feine haptische Impulse</string>
+    <string name="kake_settings_section_language">Sprache</string>
+    <string name="kake_lang_system">Systemsprache</string>
+    <string name="kake_settings_section_support">Unterstützung und Datenschutz</string>
+    <string name="kake_settings_remove_ads">Werbung entfernen</string>
+    <string name="kake_settings_remove_ads_desc">Einmalkauf, ohne Banner oder Pausen (%1$s)</string>
+    <string name="kake_settings_ads_removed">Werbung entfernt</string>
+    <string name="kake_settings_ads_removed_desc">Danke für deine Unterstützung unabhängiger Rätselkunst.</string>
+    <string name="kake_settings_restore">Käufe wiederherstellen</string>
+    <string name="kake_settings_restore_found">Kauf wiederhergestellt. Werbung ist deaktiviert.</string>
+    <string name="kake_settings_restore_none">Kein früherer Kauf zum Entfernen der Werbung gefunden.</string>
+    <string name="kake_settings_privacy_options">Datenschutzoptionen</string>
+    <string name="kake_settings_privacy_policy">Datenschutzerklärung</string>
+    <string name="kake_browser_unavailable">Auf diesem Gerät wurde kein Webbrowser gefunden.</string>
+</resources>

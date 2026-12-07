@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default Porcelain Indigo startup tokens referenced by themes.xml and layouts -->
+    <color name="kake_porcelain_canvas">#F2F5F8</color>
+    <color name="kake_porcelain_grid">#DCE4EC</color>
+    <color name="kake_porcelain_tile">#FFFFFF</color>
+    <color name="kake_porcelain_numeral">#13263E</color>
+    <color name="kake_porcelain_muted">#526780</color>
+    <color name="kake_porcelain_primary">#163C6B</color>
+    <color name="kake_porcelain_on_primary">#FFFFFF</color>
+</resources>

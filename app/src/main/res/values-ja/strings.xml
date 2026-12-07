@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen -->
+    <string name="kake_home_today_title">今日のパズル</string>
+    <string name="kake_home_play_today">今日のパズルを解く</string>
+    <string name="kake_home_continue_today">今日のパズルを続ける</string>
+    <string name="kake_home_replay_today">今日の盤面を見る</string>
+    <string name="kake_home_today_completed">本日クリア済</string>
+    <string name="kake_home_streak_days">%1$d日連続</string>
+    <string name="kake_home_streak_zero">連続記録を開始</string>
+    <string name="kake_home_practice_heading">練習盤面</string>
+    <string name="kake_home_daily_archive">アーカイブ</string>
+    <string name="kake_home_solved_count">%1$d問クリア</string>
+    <string name="kake_home_best_time">最速 %1$s</string>
+    <string name="kake_home_no_best_time">記録なし</string>
+    <string name="kake_grid_dimensions">%1$d×%2$d</string>
+
+    <!-- Difficulties -->
+    <string name="kake_diff_zen">禅</string>
+    <string name="kake_diff_calm">凪</string>
+    <string name="kake_diff_craft">匠</string>
+    <string name="kake_diff_deep">深</string>
+    <string name="kake_diff_master">極</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="kake_cd_how_to_play">遊び方</string>
+    <string name="kake_cd_settings">設定</string>
+    <string name="kake_cd_daily_archive">日替わりアーカイブを開く</string>
+    <string name="kake_cd_back">戻る</string>
+    <string name="kake_cd_sound_on">効果音をミュート</string>
+    <string name="kake_cd_sound_off">効果音をオンにする</string>
+    <string name="kake_cd_undo">一手戻す</string>
+    <string name="kake_cd_fit_board">盤面の表示位置と倍率を戻す</string>
+    <string name="kake_cd_reset_board">すべての橋を消す</string>
+    <string name="kake_cd_hint">論理ヒントを見る</string>
+    <string name="kake_cd_close">閉じる</string>
+    <string name="kake_cd_prev_month">前の月</string>
+    <string name="kake_cd_next_month">次の月</string>
+    <string name="kake_cd_board_preview">今日のパズル盤面プレビュー</string>
+    <string name="kake_cd_game_board">橋をかけろパズル盤面</string>
+
+    <!-- Game screen -->
+    <string name="kake_game_daily_label">日替わり %1$s</string>
+    <string name="kake_game_practice_label">%1$s %2$d×%3$d</string>
+    <string name="kake_action_undo">戻す</string>
+    <string name="kake_action_fit">中央</string>
+    <string name="kake_action_reset">消去</string>
+    <string name="kake_action_hint_free">ヒント(%1$d)</string>
+    <string name="kake_action_hint_ad">ヒント</string>
+    <string name="kake_reset_dialog_title">盤面を消去しますか？</string>
+    <string name="kake_reset_dialog_body">この盤面に引いたすべての橋を取り除きます。</string>
+    <string name="kake_reset_confirm">消去する</string>
+    <string name="kake_cancel">キャンセル</string>
+    <string name="kake_crossing_blocked">橋同士を交差させることはできません。</string>
+    <string name="kake_hint_title">論理ステップ</string>
+    <string name="kake_hint_apply">この手を適用</string>
+    <string name="kake_hint_dismiss">了解</string>
+    <string name="kake_hint_ad_unavailable">現在広告を読み込めません。通信状況を確認して再度お試しください。</string>
+    <string name="kake_hint_no_steps">この盤面はすでに完成しています。</string>
+
+    <!-- Explain-Why Hint Rules -->
+    <string name="kake_rule_mistake_over_limit">島 %1$d に橋が多すぎます。この区間から1本減らしましょう。</string>
+    <string name="kake_rule_mistake_wrong_bridge">この区間は一意の解より本数が多い状態です。%1$d本に調整しましょう。</string>
+    <string name="kake_rule_mistake_isolated_cluster">これらの島が全体から孤立した閉ループになっています。接続を見直しましょう。</string>
+    <string name="kake_rule_single_neighbor_forced">島 %1$d に残る接続方向はここだけなので、残りの橋はすべてここに引きます。</string>
+    <string name="kake_rule_exact_saturation">島 %1$d は残る%2$d方向すべてを最大まで使う必要があります。この区間を%3$d本にします。</string>
+    <string name="kake_rule_mandatory_bridge">島 %1$d の他の方向を最大まで使っても、この区間には少なくとも%2$d本が必要です。</string>
+    <string name="kake_rule_isolation_avoidance">島 %1$d で別の橋を閉じると小さな孤立群ができるため、外側へ接続します。</string>
+    <string name="kake_rule_connectivity_exit">この島群が全体へつながる出口はここだけなので、少なくとも1本の橋が必要です。</string>
+    <string name="kake_rule_direct_next_step">現在の盤面から、島 %1$d のこの区間を%2$d本に設定します。</string>
+
+    <!-- Victory Overlay & Sheet -->
+    <string name="kake_stamp_solved">済</string>
+    <string name="kake_victory_title">盤面完成</string>
+    <string name="kake_victory_metric_time">時間</string>
+    <string name="kake_victory_metric_hints">ヒント</string>
+    <string name="kake_victory_metric_streak">連続</string>
+    <string name="kake_victory_metric_best">最速</string>
+    <string name="kake_victory_next_puzzle">次のパズル</string>
+    <string name="kake_victory_done">完了</string>
+    <string name="kake_victory_share">共有</string>
+    <string name="kake_victory_archive">日替わり一覧</string>
+    <string name="kake_share_template">KAKÉ %1$s\n%2$s でクリア（ヒント %3$d 回）。</string>
+    <string name="kake_share_chooser">結果を共有</string>
+
+    <!-- Daily Archive Sheet -->
+    <string name="kake_archive_title">日替わりアーカイブ</string>
+    <string name="kake_archive_subtitle">過去の日付を選んで挑戦または振り返りができます。</string>
+    <string name="kake_archive_legend_done">クリア済</string>
+    <string name="kake_archive_legend_today">今日</string>
+    <string name="kake_archive_day_cd">%1$s、%2$s</string>
+    <string name="kake_archive_status_done">クリア済</string>
+    <string name="kake_archive_status_open">挑戦可能</string>
+    <string name="kake_archive_status_locked">未公開</string>
+
+    <!-- How To Play Sheet -->
+    <string name="kake_guide_title">橋のルール</string>
+    <string name="kake_guide_rule1_title">島の数字と同じ本数をつなぐ</string>
+    <string name="kake_guide_rule1_body">各島には数字ちょうどの橋をつなぎます。満たされた島は海松色に変わります。</string>
+    <string name="kake_guide_rule2_title">同じ区間は2本まで、交差禁止</string>
+    <string name="kake_guide_rule2_body">島の間をなぞるか区間をタップすると1本・2本・消去が切り替わります。橋は交差できません。</string>
+    <string name="kake_guide_rule3_title">すべての島をひとつながりに</string>
+    <string name="kake_guide_rule3_body">盤面全体が1つの輪になるようつなぎます。島を長押しすると繋がっている範囲を確認できます。</string>
+    <string name="kake_guide_got_it">解きはじめる</string>
+
+    <!-- Settings Sheet -->
+    <string name="kake_settings_title">設定</string>
+    <string name="kake_settings_section_paper">盤面用紙</string>
+    <string name="kake_theme_porcelain">白磁・藍</string>
+    <string name="kake_theme_harbor">深港</string>
+    <string name="kake_theme_cedar">陽杉</string>
+    <string name="kake_theme_unlock_ad">短い広告で解放</string>
+    <string name="kake_theme_unlocked_toast">用紙「陽杉」を解放しました。</string>
+    <string name="kake_settings_section_feel">音と触覚</string>
+    <string name="kake_settings_sound">拍子木・木琴サウンド</string>
+    <string name="kake_settings_haptics">繊細なハプティクス</string>
+    <string name="kake_settings_section_language">言語</string>
+    <string name="kake_lang_system">端末の設定に従う</string>
+    <string name="kake_settings_section_support">サポートとプライバシー</string>
+    <string name="kake_settings_remove_ads">広告を非表示にする</string>
+    <string name="kake_settings_remove_ads_desc">買い切りでバナーと待機広告をすべて停止 (%1$s)</string>
+    <string name="kake_settings_ads_removed">広告非表示 有効</string>
+    <string name="kake_settings_ads_removed_desc">インディーパズル制作へのご支援ありがとうございます。</string>
+    <string name="kake_settings_restore">購入を復元</string>
+    <string name="kake_settings_restore_found">購入を復元しました。広告は無効です。</string>
+    <string name="kake_settings_restore_none">以前の広告非表示購入は見つかりませんでした。</string>
+    <string name="kake_settings_privacy_options">プライバシー設定</string>
+    <string name="kake_settings_privacy_policy">プライバシーポリシー</string>
+    <string name="kake_browser_unavailable">この端末にブラウザが見つかりませんでした。</string>
+</resources>

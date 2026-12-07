@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen -->
+    <string name="kake_home_today_title">Reto de hoy</string>
+    <string name="kake_home_play_today">Jugar el reto de hoy</string>
+    <string name="kake_home_continue_today">Continuar el reto de hoy</string>
+    <string name="kake_home_replay_today">Ver la carta de hoy</string>
+    <string name="kake_home_today_completed">Completado hoy</string>
+    <string name="kake_home_streak_days">Racha de %1$d días</string>
+    <string name="kake_home_streak_zero">Nueva racha</string>
+    <string name="kake_home_practice_heading">Tableros de práctica</string>
+    <string name="kake_home_daily_archive">Archivo</string>
+    <string name="kake_home_solved_count">%1$d resueltos</string>
+    <string name="kake_home_best_time">Mejor %1$s</string>
+    <string name="kake_home_no_best_time">Sin tiempo aún</string>
+    <string name="kake_grid_dimensions">%1$d×%2$d</string>
+
+    <!-- Difficulties -->
+    <string name="kake_diff_zen">Zen</string>
+    <string name="kake_diff_calm">Calma</string>
+    <string name="kake_diff_craft">Oficio</string>
+    <string name="kake_diff_deep">Profundo</string>
+    <string name="kake_diff_master">Maestro</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="kake_cd_how_to_play">Cómo jugar</string>
+    <string name="kake_cd_settings">Preferencias</string>
+    <string name="kake_cd_daily_archive">Abrir calendario del archivo diario</string>
+    <string name="kake_cd_back">Volver</string>
+    <string name="kake_cd_sound_on">Silenciar efectos de sonido</string>
+    <string name="kake_cd_sound_off">Activar efectos de sonido</string>
+    <string name="kake_cd_undo">Deshacer último puente</string>
+    <string name="kake_cd_fit_board">Restablecer zoom y posición</string>
+    <string name="kake_cd_reset_board">Borrar todos los puentes</string>
+    <string name="kake_cd_hint">Ver pista lógica</string>
+    <string name="kake_cd_close">Cerrar</string>
+    <string name="kake_cd_prev_month">Mes anterior</string>
+    <string name="kake_cd_next_month">Mes siguiente</string>
+    <string name="kake_cd_board_preview">Vista previa del reto de hoy</string>
+    <string name="kake_cd_game_board">Tablero interactivo de puentes lógicos</string>
+
+    <!-- Game screen -->
+    <string name="kake_game_daily_label">Diario %1$s</string>
+    <string name="kake_game_practice_label">%1$s %2$d×%3$d</string>
+    <string name="kake_action_undo">Deshacer</string>
+    <string name="kake_action_fit">Ajustar</string>
+    <string name="kake_action_reset">Limpiar</string>
+    <string name="kake_action_hint_free">Pista (%1$d)</string>
+    <string name="kake_action_hint_ad">Pista</string>
+    <string name="kake_reset_dialog_title">¿Limpiar este tablero?</string>
+    <string name="kake_reset_dialog_body">Se quitarán todos los puentes colocados en esta carta.</string>
+    <string name="kake_reset_confirm">Limpiar tablero</string>
+    <string name="kake_cancel">Cancelar</string>
+    <string name="kake_crossing_blocked">Los puentes no pueden cruzarse entre sí.</string>
+    <string name="kake_hint_title">Paso lógico</string>
+    <string name="kake_hint_apply">Aplicar paso</string>
+    <string name="kake_hint_dismiss">Entendido</string>
+    <string name="kake_hint_ad_unavailable">No hay anuncios disponibles ahora. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="kake_hint_no_steps">Esta carta ya está completa.</string>
+
+    <!-- Explain-Why Hint Rules -->
+    <string name="kake_rule_mistake_over_limit">La isla %1$d tiene demasiados puentes conectados. Retira uno de este tramo.</string>
+    <string name="kake_rule_mistake_wrong_bridge">Este tramo supera la solución única. Ajústalo a %1$d.</string>
+    <string name="kake_rule_mistake_isolated_cluster">Estas islas forman un grupo cerrado aislado del resto de la carta. Reabre un enlace.</string>
+    <string name="kake_rule_single_neighbor_forced">La isla %1$d solo tiene una dirección libre, así que sus puentes restantes deben ir aquí.</string>
+    <string name="kake_rule_exact_saturation">La isla %1$d necesita toda la capacidad de sus %2$d direcciones abiertas. Pon este tramo en %3$d.</string>
+    <string name="kake_rule_mandatory_bridge">Aunque las demás vecinas de la isla %1$d tomen su máximo, este tramo aún requiere %2$d.</string>
+    <string name="kake_rule_isolation_avoidance">Cerrar otro enlace desde la isla %1$d aislaría un grupo pequeño; conecta hacia fuera aquí.</string>
+    <string name="kake_rule_connectivity_exit">Este grupo de islas solo tiene una salida libre hacia el resto de la carta, así que aquí va al menos un puente.</string>
+    <string name="kake_rule_direct_next_step">Desde este estado, la isla %1$d se enlaza en este tramo con %2$d.</string>
+
+    <!-- Victory Overlay & Sheet -->
+    <string name="kake_stamp_solved">Resuelto</string>
+    <string name="kake_victory_title">Carta completada</string>
+    <string name="kake_victory_metric_time">Tiempo</string>
+    <string name="kake_victory_metric_hints">Pistas</string>
+    <string name="kake_victory_metric_streak">Racha</string>
+    <string name="kake_victory_metric_best">Mejor</string>
+    <string name="kake_victory_next_puzzle">Siguiente reto</string>
+    <string name="kake_victory_done">Listo</string>
+    <string name="kake_victory_share">Compartir</string>
+    <string name="kake_victory_archive">Archivo diario</string>
+    <string name="kake_share_template">KAKÉ %1$s\nResuelto en %2$s con %3$d pistas.</string>
+    <string name="kake_share_chooser">Compartir resultado</string>
+
+    <!-- Daily Archive Sheet -->
+    <string name="kake_archive_title">Archivo diario</string>
+    <string name="kake_archive_subtitle">Elige cualquier fecha anterior para jugar o revisitar.</string>
+    <string name="kake_archive_legend_done">Completado</string>
+    <string name="kake_archive_legend_today">Hoy</string>
+    <string name="kake_archive_day_cd">%1$s, %2$s</string>
+    <string name="kake_archive_status_done">completado</string>
+    <string name="kake_archive_status_open">disponible</string>
+    <string name="kake_archive_status_locked">próximo</string>
+
+    <!-- How To Play Sheet -->
+    <string name="kake_guide_title">Cómo funcionan los puentes</string>
+    <string name="kake_guide_rule1_title">Iguala el número de cada isla</string>
+    <string name="kake_guide_rule1_body">Cada isla necesita ese número exacto de puentes conectados. Las islas completas cambian a verde marino.</string>
+    <string name="kake_guide_rule2_title">Hasta dos puentes, sin cruces</string>
+    <string name="kake_guide_rule2_body">Arrastra entre islas o toca un tramo para alternar uno, dos o ninguno. Los puentes nunca se cruzan.</string>
+    <string name="kake_guide_rule3_title">Un solo archipiélago unido</string>
+    <string name="kake_guide_rule3_body">Todas las islas deben formar una única red conectada. Mantén pulsada una isla para ver su grupo.</string>
+    <string name="kake_guide_got_it">Empezar a trazar</string>
+
+    <!-- Settings Sheet -->
+    <string name="kake_settings_title">Preferencias</string>
+    <string name="kake_settings_section_paper">Papel de dibujo</string>
+    <string name="kake_theme_porcelain">Porcelana Índigo</string>
+    <string name="kake_theme_harbor">Puerto Profundo</string>
+    <string name="kake_theme_cedar">Cedro Solar</string>
+    <string name="kake_theme_unlock_ad">Desbloquear con un anuncio corto</string>
+    <string name="kake_theme_unlocked_toast">Papel Cedro Solar desbloqueado.</string>
+    <string name="kake_settings_section_feel">Respuesta táctil</string>
+    <string name="kake_settings_sound">Sonidos acústicos de madera</string>
+    <string name="kake_settings_haptics">Vibración háptica sutil</string>
+    <string name="kake_settings_section_language">Idioma</string>
+    <string name="kake_lang_system">Predeterminado del sistema</string>
+    <string name="kake_settings_section_support">Apoyo y privacidad</string>
+    <string name="kake_settings_remove_ads">Quitar anuncios</string>
+    <string name="kake_settings_remove_ads_desc">Pago único, sin banners ni pausas (%1$s)</string>
+    <string name="kake_settings_ads_removed">Anuncios eliminados</string>
+    <string name="kake_settings_ads_removed_desc">Gracias por apoyar el diseño independiente de lógica.</string>
+    <string name="kake_settings_restore">Restaurar compras</string>
+    <string name="kake_settings_restore_found">Compra restaurada. Los anuncios están desactivados.</string>
+    <string name="kake_settings_restore_none">No se encontró una compra anterior de Quitar anuncios.</string>
+    <string name="kake_settings_privacy_options">Opciones de privacidad</string>
+    <string name="kake_settings_privacy_policy">Política de privacidad</string>
+    <string name="kake_browser_unavailable">No se encontró un navegador web en este dispositivo.</string>
+</resources>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">KAKÉ</string>
+
+    <!-- Native language names (untranslated so users always recognize their language) -->
+    <string name="kake_lang_en" translatable="false">English</string>
+    <string name="kake_lang_de" translatable="false">Deutsch</string>
+    <string name="kake_lang_fr" translatable="false">Français</string>
+    <string name="kake_lang_ja" translatable="false">日本語</string>
+    <string name="kake_lang_es" translatable="false">Español</string>
+    <string name="kake_lang_ar" translatable="false">العربية</string>
+
+    <!-- Home screen -->
+    <string name="kake_home_today_title">Today\'s puzzle</string>
+    <string name="kake_home_play_today">Play today\'s puzzle</string>
+    <string name="kake_home_continue_today">Continue today\'s puzzle</string>
+    <string name="kake_home_replay_today">Review today\'s chart</string>
+    <string name="kake_home_today_completed">Completed today</string>
+    <string name="kake_home_streak_days">%1$d day streak</string>
+    <string name="kake_home_streak_zero">New streak</string>
+    <string name="kake_home_practice_heading">Practice boards</string>
+    <string name="kake_home_daily_archive">Archive</string>
+    <string name="kake_home_solved_count">%1$d solved</string>
+    <string name="kake_home_best_time">Best %1$s</string>
+    <string name="kake_home_no_best_time">No time yet</string>
+    <string name="kake_grid_dimensions">%1$d×%2$d</string>
+
+    <!-- Difficulties -->
+    <string name="kake_diff_zen">Zen</string>
+    <string name="kake_diff_calm">Calm</string>
+    <string name="kake_diff_craft">Craft</string>
+    <string name="kake_diff_deep">Deep</string>
+    <string name="kake_diff_master">Master</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="kake_cd_how_to_play">How to play</string>
+    <string name="kake_cd_settings">Preferences</string>
+    <string name="kake_cd_daily_archive">Open daily archive calendar</string>
+    <string name="kake_cd_back">Go back</string>
+    <string name="kake_cd_sound_on">Mute sound effects</string>
+    <string name="kake_cd_sound_off">Enable sound effects</string>
+    <string name="kake_cd_undo">Undo last bridge</string>
+    <string name="kake_cd_fit_board">Reset board zoom and position</string>
+    <string name="kake_cd_reset_board">Clear all bridges</string>
+    <string name="kake_cd_hint">Get logic hint</string>
+    <string name="kake_cd_close">Close</string>
+    <string name="kake_cd_prev_month">Previous month</string>
+    <string name="kake_cd_next_month">Next month</string>
+    <string name="kake_cd_board_preview">Preview of today\'s puzzle chart</string>
+    <string name="kake_cd_game_board">Interactive bridges puzzle board</string>
+
+    <!-- Game screen -->
+    <string name="kake_game_daily_label">Daily %1$s</string>
+    <string name="kake_game_practice_label">%1$s %2$d×%3$d</string>
+    <string name="kake_action_undo">Undo</string>
+    <string name="kake_action_fit">Fit</string>
+    <string name="kake_action_reset">Reset</string>
+    <string name="kake_action_hint_free">Hint (%1$d)</string>
+    <string name="kake_action_hint_ad">Hint</string>
+    <string name="kake_reset_dialog_title">Clear this board?</string>
+    <string name="kake_reset_dialog_body">All bridges placed on this puzzle will be removed.</string>
+    <string name="kake_reset_confirm">Clear board</string>
+    <string name="kake_cancel">Cancel</string>
+    <string name="kake_crossing_blocked">Bridges cannot cross each other.</string>
+    <string name="kake_hint_title">Logic step</string>
+    <string name="kake_hint_apply">Apply step</string>
+    <string name="kake_hint_dismiss">Got it</string>
+    <string name="kake_hint_ad_unavailable">No ad available right now. Check your connection and try again.</string>
+    <string name="kake_hint_no_steps">This chart is already complete.</string>
+
+    <!-- Explain-Why Hint Rules -->
+    <string name="kake_rule_mistake_over_limit">Island %1$d has too many bridges attached. Remove one bridge from this span.</string>
+    <string name="kake_rule_mistake_wrong_bridge">This span exceeds the unique solution. Set it to %1$d.</string>
+    <string name="kake_rule_mistake_isolated_cluster">These islands form a closed group cut off from the rest of the chart. Reopen a link.</string>
+    <string name="kake_rule_single_neighbor_forced">Island %1$d has only one open direction left, so its remaining bridges must go here.</string>
+    <string name="kake_rule_exact_saturation">Island %1$d needs full capacity across its %2$d open directions. Set this span to %3$d.</string>
+    <string name="kake_rule_mandatory_bridge">Even if the other neighbors of island %1$d take their maximum, this span still requires %2$d.</string>
+    <string name="kake_rule_isolation_avoidance">Closing a smaller link from island %1$d would trap an isolated group, so connect outward here.</string>
+    <string name="kake_rule_connectivity_exit">This group of islands has only one open route to the rest of the chart, so at least one bridge belongs here.</string>
+    <string name="kake_rule_direct_next_step">From this state, island %1$d connects along this span with %2$d.</string>
+
+    <!-- Victory Overlay & Sheet -->
+    <string name="kake_stamp_solved">Solved</string>
+    <string name="kake_victory_title">Chart complete</string>
+    <string name="kake_victory_metric_time">Time</string>
+    <string name="kake_victory_metric_hints">Hints</string>
+    <string name="kake_victory_metric_streak">Streak</string>
+    <string name="kake_victory_metric_best">Best</string>
+    <string name="kake_victory_next_puzzle">Next puzzle</string>
+    <string name="kake_victory_done">Done</string>
+    <string name="kake_victory_share">Share</string>
+    <string name="kake_victory_archive">Daily archive</string>
+    <string name="kake_share_template">KAKÉ %1$s\nSolved in %2$s with %3$d hints.</string>
+    <string name="kake_share_chooser">Share result</string>
+
+    <!-- Daily Archive Sheet -->
+    <string name="kake_archive_title">Daily archive</string>
+    <string name="kake_archive_subtitle">Select any past date to play or revisit.</string>
+    <string name="kake_archive_legend_done">Completed</string>
+    <string name="kake_archive_legend_today">Today</string>
+    <string name="kake_archive_day_cd">%1$s, %2$s</string>
+    <string name="kake_archive_status_done">completed</string>
+    <string name="kake_archive_status_open">available</string>
+    <string name="kake_archive_status_locked">upcoming</string>
+
+    <!-- How To Play Sheet -->
+    <string name="kake_guide_title">How bridges work</string>
+    <string name="kake_guide_rule1_title">Match each island\'s number</string>
+    <string name="kake_guide_rule1_body">Every island needs that exact number of connected bridges. Satisfied islands turn sea-pine.</string>
+    <string name="kake_guide_rule2_title">Up to two bridges, never crossing</string>
+    <string name="kake_guide_rule2_body">Drag between two islands or tap a span to cycle one, two, or none. Bridges never cross.</string>
+    <string name="kake_guide_rule3_title">One connected archipelago</string>
+    <string name="kake_guide_rule3_body">All islands must form a single connected network. Long-press an island to inspect its group.</string>
+    <string name="kake_guide_got_it">Start drafting</string>
+
+    <!-- Settings Sheet -->
+    <string name="kake_settings_title">Preferences</string>
+    <string name="kake_settings_section_paper">Drafting paper</string>
+    <string name="kake_theme_porcelain">Porcelain Indigo</string>
+    <string name="kake_theme_harbor">Deep Harbor</string>
+    <string name="kake_theme_cedar">Sunlit Cedar</string>
+    <string name="kake_theme_unlock_ad">Unlock with short ad</string>
+    <string name="kake_theme_unlocked_toast">Sunlit Cedar paper unlocked.</string>
+    <string name="kake_settings_section_feel">Tactile feedback</string>
+    <string name="kake_settings_sound">Acoustic woodblock sounds</string>
+    <string name="kake_settings_haptics">Subtle haptic ticks</string>
+    <string name="kake_settings_section_language">Language</string>
+    <string name="kake_lang_system">System default</string>
+    <string name="kake_settings_section_support">Support and privacy</string>
+    <string name="kake_settings_remove_ads">Remove ads</string>
+    <string name="kake_settings_remove_ads_desc">One-time purchase, no banners or breaks (%1$s)</string>
+    <string name="kake_settings_ads_removed">Ads removed</string>
+    <string name="kake_settings_ads_removed_desc">Thank you for supporting independent puzzle craft.</string>
+    <string name="kake_settings_restore">Restore purchases</string>
+    <string name="kake_settings_restore_found">Purchase restored. Ads are disabled.</string>
+    <string name="kake_settings_restore_none">No previous Remove Ads purchase was found.</string>
+    <string name="kake_settings_privacy_options">Privacy options</string>
+    <string name="kake_settings_privacy_policy">Privacy policy</string>
+    <string name="kake_browser_unavailable">No web browser was found on this device.</string>
+</resources>

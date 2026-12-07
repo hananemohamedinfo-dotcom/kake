@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen -->
+    <string name="kake_home_today_title">لغز اليوم</string>
+    <string name="kake_home_play_today">ابدأ لغز اليوم</string>
+    <string name="kake_home_continue_today">أكمل لغز اليوم</string>
+    <string name="kake_home_replay_today">استعرض خريطة اليوم</string>
+    <string name="kake_home_today_completed">أُنجز اليوم</string>
+    <string name="kake_home_streak_days">سلسلة %1$d أيام</string>
+    <string name="kake_home_streak_zero">ابدأ سلسلتك</string>
+    <string name="kake_home_practice_heading">ألواح التدريب</string>
+    <string name="kake_home_daily_archive">الأرشيف</string>
+    <string name="kake_home_solved_count">%1$d مكتمل</string>
+    <string name="kake_home_best_time">الأفضل %1$s</string>
+    <string name="kake_home_no_best_time">بلا وقت بعد</string>
+    <string name="kake_grid_dimensions">%1$d×%2$d</string>
+
+    <!-- Difficulties -->
+    <string name="kake_diff_zen">صفاء</string>
+    <string name="kake_diff_calm">هدوء</string>
+    <string name="kake_diff_craft">إتقان</string>
+    <string name="kake_diff_deep">عمق</string>
+    <string name="kake_diff_master">براعة</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="kake_cd_how_to_play">طريقة اللعب</string>
+    <string name="kake_cd_settings">الإعدادات</string>
+    <string name="kake_cd_daily_archive">فتح تقويم الأرشيف اليومي</string>
+    <string name="kake_cd_back">رجوع</string>
+    <string name="kake_cd_sound_on">كتم المؤثرات الصوتية</string>
+    <string name="kake_cd_sound_off">تشغيل المؤثرات الصوتية</string>
+    <string name="kake_cd_undo">تراجع عن آخر جسر</string>
+    <string name="kake_cd_fit_board">إعادة ضبط التكبير والموضع</string>
+    <string name="kake_cd_reset_board">مسح جميع الجسور</string>
+    <string name="kake_cd_hint">طلب تلميح منطقي</string>
+    <string name="kake_cd_close">إغلاق</string>
+    <string name="kake_cd_prev_month">الشهر السابق</string>
+    <string name="kake_cd_next_month">الشهر التالي</string>
+    <string name="kake_cd_board_preview">معاينة خريطة لغز اليوم</string>
+    <string name="kake_cd_game_board">لوحة لغز الجسور التفاعلية</string>
+
+    <!-- Game screen -->
+    <string name="kake_game_daily_label">يومي %1$s</string>
+    <string name="kake_game_practice_label">%1$s %2$d×%3$d</string>
+    <string name="kake_action_undo">تراجع</string>
+    <string name="kake_action_fit">ملاءمة</string>
+    <string name="kake_action_reset">مسح</string>
+    <string name="kake_action_hint_free">تلميح (%1$d)</string>
+    <string name="kake_action_hint_ad">تلميح</string>
+    <string name="kake_reset_dialog_title">مسح هذه اللوحة؟</string>
+    <string name="kake_reset_dialog_body">ستُزال جميع الجسور المرسومة على هذه الخريطة.</string>
+    <string name="kake_reset_confirm">مسح اللوحة</string>
+    <string name="kake_cancel">إلغاء</string>
+    <string name="kake_crossing_blocked">لا يمكن للجسور أن تتقاطع مع بعضها.</string>
+    <string name="kake_hint_title">خطوة منطقية</string>
+    <string name="kake_hint_apply">تطبيق الخطوة</string>
+    <string name="kake_hint_dismiss">فهمت</string>
+    <string name="kake_hint_ad_unavailable">لا يتوفر إعلان حالياً. تحقّق من اتصالك وحاول مجدداً.</string>
+    <string name="kake_hint_no_steps">هذه الخريطة مكتملة بالفعل.</string>
+
+    <!-- Explain-Why Hint Rules -->
+    <string name="kake_rule_mistake_over_limit">الجزيرة %1$d تتصل بعدد أكبر من الجسور المسموح به. أزل جسراً من هذا المسار.</string>
+    <string name="kake_rule_mistake_wrong_bridge">هذا المسار يتجاوز الحل الوحيد الصحيح. اضبطه على %1$d.</string>
+    <string name="kake_rule_mistake_isolated_cluster">هذه الجزر تشكّل مجموعة مغلقة ومعزولة عن بقية الخريطة. أعد فتح أحد الروابط.</string>
+    <string name="kake_rule_single_neighbor_forced">لا يبقى أمام الجزيرة %1$d سوى اتجاه واحد مفتوح، لذا يجب أن تتجه الجسور المتبقية هنا.</string>
+    <string name="kake_rule_exact_saturation">تحتاج الجزيرة %1$d إلى كامل سعة اتجاهاتها المفتوحة (%2$d). اضبط هذا المسار على %3$d.</string>
+    <string name="kake_rule_mandatory_bridge">حتى لو استنفدت الجزر المجاورة للجزيرة %1$d حدّها الأقصى، يظل هذا المسار بحاجة إلى %2$d على الأقل.</string>
+    <string name="kake_rule_isolation_avoidance">إغلاق رابط آخر عند الجزيرة %1$d سيعزل مجموعة صغيرة، لذا صِل نحو الخارج هنا.</string>
+    <string name="kake_rule_connectivity_exit">لا تملك هذه المجموعة من الجزر سوى مخرج واحد إلى بقية الخريطة، لذا يلزم وضع جسر واحد هنا على الأقل.</string>
+    <string name="kake_rule_direct_next_step">انطلاقاً من الوضع الحالي، تتصل الجزيرة %1$d عبر هذا المسار بـ %2$d.</string>
+
+    <!-- Victory Overlay & Sheet -->
+    <string name="kake_stamp_solved">مكتمل</string>
+    <string name="kake_victory_title">اكتملت الخريطة</string>
+    <string name="kake_victory_metric_time">الوقت</string>
+    <string name="kake_victory_metric_hints">التلميحات</string>
+    <string name="kake_victory_metric_streak">السلسلة</string>
+    <string name="kake_victory_metric_best">الأفضل</string>
+    <string name="kake_victory_next_puzzle">اللغز التالي</string>
+    <string name="kake_victory_done">تم</string>
+    <string name="kake_victory_share">مشاركة</string>
+    <string name="kake_victory_archive">الأرشيف اليومي</string>
+    <string name="kake_share_template">KAKÉ %1$s\nأُنجز خلال %2$s مع %3$d تلميحات.</string>
+    <string name="kake_share_chooser">مشاركة النتيجة</string>
+
+    <!-- Daily Archive Sheet -->
+    <string name="kake_archive_title">الأرشيف اليومي</string>
+    <string name="kake_archive_subtitle">اختر أي تاريخ سابق للعب أو المراجعة.</string>
+    <string name="kake_archive_legend_done">مكتمل</string>
+    <string name="kake_archive_legend_today">اليوم</string>
+    <string name="kake_archive_day_cd">%1$s، %2$s</string>
+    <string name="kake_archive_status_done">مكتمل</string>
+    <string name="kake_archive_status_open">متاح</string>
+    <string name="kake_archive_status_locked">قادم</string>
+
+    <!-- How To Play Sheet -->
+    <string name="kake_guide_title">قواعد رسم الجسور</string>
+    <string name="kake_guide_rule1_title">طابق رقم كل جزيرة</string>
+    <string name="kake_guide_rule1_body">تحتاج كل جزيرة إلى العدد نفسه تماماً من الجسور المتصلة بها، ثم تتحوّل إلى أخضر الصنوبر.</string>
+    <string name="kake_guide_rule2_title">جسران كحد أقصى دون تقاطع</string>
+    <string name="kake_guide_rule2_body">اسحب بين جزيرتين أو انقر على المسار للتبديل بين جسر أو جسرين أو إزالة. لا تتقاطع الجسور أبداً.</string>
+    <string name="kake_guide_rule3_title">أرخبيل واحد متصل</string>
+    <string name="kake_guide_rule3_body">يجب أن ترتبط جميع الجزر في شبكة واحدة. اضغط مطولاً على أي جزيرة لمعاينة مجموعتها المتصلة.</string>
+    <string name="kake_guide_got_it">ابدأ الرسم</string>
+
+    <!-- Settings Sheet -->
+    <string name="kake_settings_title">الإعدادات</string>
+    <string name="kake_settings_section_paper">ورق الرسم</string>
+    <string name="kake_theme_porcelain">خزف نيلي</string>
+    <string name="kake_theme_harbor">ميناء عميق</string>
+    <string name="kake_theme_cedar">أرز مشمس</string>
+    <string name="kake_theme_unlock_ad">افتح عبر إعلان قصير</string>
+    <string name="kake_theme_unlocked_toast">تم فتح ورق الأرز المشمس.</string>
+    <string name="kake_settings_section_feel">الاستجابة اللمسية</string>
+    <string name="kake_settings_sound">أصوات الخشب الهادئة</string>
+    <string name="kake_settings_haptics">اهتزازات لمسية دقيقة</string>
+    <string name="kake_settings_section_language">اللغة</string>
+    <string name="kake_lang_system">لغة الجهاز</string>
+    <string name="kake_settings_section_support">الدعم والخصوصية</string>
+    <string name="kake_settings_remove_ads">إزالة الإعلانات</string>
+    <string name="kake_settings_remove_ads_desc">شراء لمرة واحدة، دون لافتات أو فواصل (%1$s)</string>
+    <string name="kake_settings_ads_removed">الإعلانات مُزالة</string>
+    <string name="kake_settings_ads_removed_desc">شكراً لدعمك صناعة ألغاز المنطق المستقلة.</string>
+    <string name="kake_settings_restore">استعادة المشتريات</string>
+    <string name="kake_settings_restore_found">تمت استعادة الشراء وإيقاف الإعلانات.</string>
+    <string name="kake_settings_restore_none">لم يُعثر على شراء سابق لإزالة الإعلانات.</string>
+    <string name="kake_settings_privacy_options">خيارات الخصوصية</string>
+    <string name="kake_settings_privacy_policy">سياسة الخصوصية</string>
+    <string name="kake_browser_unavailable">لم يُعثر على متصفح ويب على هذا الجهاز.</string>
+</resources>

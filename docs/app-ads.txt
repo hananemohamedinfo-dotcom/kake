@@ -1,0 +1,22 @@
+# ==============================================================================
+# app-ads.txt — KAKÉ — Pure Logic Bridges (com.kakeatelier.bridges)
+# ==============================================================================
+# HOW TO ACTIVATE BEFORE GOOGLE PLAY PRODUCTION LAUNCH:
+# 1. Host this `docs/` folder via GitHub Pages (free forever) and set the root
+#    URL (e.g., https://<your-github-username>.github.io/kake-bridges/ or your
+#    custom root domain) as your Developer Website in Google Play Console.
+#    NOTE: Per IAB Tech Lab spec, crawlers look for /app-ads.txt at the ROOT of
+#    the developer domain (e.g., https://<username>.github.io/app-ads.txt if using
+#    a github.io user site, OR https://yourdomain.com/app-ads.txt on a custom domain).
+#    Tip: Create a GitHub repo named `<username>.github.io` and place `app-ads.txt`
+#    at its root so AdMob's crawler verifies it 100% automatically!
+# 2. In Google AdMob Console -> Apps -> View all apps -> app-ads.txt ->
+#    "How to set up app-ads.txt", copy your exact publisher snippet and replace
+#    `pub-XXXXXXXXXXXXXXXX` below with your 16-digit Publisher ID.
+# 3. Never alter the certification authority ID `f08c47fec0942fa0` (Google's
+#    official TAG-ID).
+# 4. If you later enable AdMob Bidding mediation (e.g. AppLovin MAX or Mintegral),
+#    append the exact authorized seller lines provided inside those dashboards.
+# ==============================================================================
+
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

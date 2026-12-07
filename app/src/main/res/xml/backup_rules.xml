@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Back up player puzzle progress, streaks, unlocked themes, and Remove-Ads cache -->
+    <include domain="sharedpref" path="." />
+    <!-- Exclude advertising SDK internal identifiers/caches and session cooldown timestamps from cloud backup -->
+    <exclude domain="sharedpref" path="admob.xml" />
+    <exclude domain="sharedpref" path="com.google.android.gms.appid.xml" />
+    <exclude domain="sharedpref" path="kake_ad_policy_prefs.xml" />
+</full-backup-content>

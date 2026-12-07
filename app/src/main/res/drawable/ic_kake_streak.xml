@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Maritime compass diamond mark for daily streak -->
+    <path
+        android:strokeColor="#FFB5822A"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:pathData="M12,3.5 L15.2,9.8 L20.5,12 L15.2,14.2 L12,20.5 L8.8,14.2 L3.5,12 L8.8,9.8 Z" />
+    <path
+        android:fillColor="#FFB5822A"
+        android:pathData="M12,10.3 A1.7,1.7 0 1,1 11.99,10.3 Z" />
+</vector>
