@@ -2,6 +2,7 @@ package com.kakeatelier.bridges
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -9,6 +10,7 @@ import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -92,11 +94,22 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         applyTheme(progressRepo.getSelectedTheme())
         loadPuzzle()
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (binding.hintCard.isVisible) {
+                    dismissHintCard()
+                } else {
+                    persistCurrentBoard()
+                    finish()
+                }
+            }
+        })
+
         if (!progressRepo.isTutorialSeen()) {
             progressRepo.setTutorialSeen(true)
             binding.root.post {
                 if (!isFinishing && !isDestroyed) {
-                    HowToPlaySheet.show(this, currentPalette)
+                    startActivity(TutorialActivity.createIntent(this, launchZenAfter = false))
                 }
             }
         }
@@ -320,7 +333,31 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
             strokeWidthDp = 0f
         )
 
-        // Bottom dock items
+        // Bottom sculpted tactile dock items
+        val dockBtnBg = {
+            palette.interactiveSurface(
+                context = this,
+                fillColor = palette.canvas,
+                strokeColor = palette.gridLine,
+                cornerRadiusDp = 12f,
+                strokeWidthDp = 1f
+            )
+        }
+        binding.btnUndo.background = dockBtnBg()
+        binding.btnFit.background = dockBtnBg()
+        binding.btnReset.background = dockBtnBg()
+        binding.btnHint.background = palette.interactiveSurface(
+            context = this,
+            fillColor = ThemePalette.withAlpha(palette.brassPin, if (palette.isDark) 36 else 26),
+            strokeColor = palette.brassPin,
+            cornerRadiusDp = 12f,
+            strokeWidthDp = 1.25f
+        )
+
+        binding.islandProgressBar.progressTintList = ColorStateList.valueOf(palette.satisfiedRim)
+        binding.islandProgressBar.progressBackgroundTintList = ColorStateList.valueOf(palette.gridLine)
+        binding.tvIslandProgress.setTextColor(palette.mutedText)
+
         binding.ivUndo.setColorFilter(palette.numeral)
         binding.tvUndo.setTextColor(palette.numeral)
         binding.ivFit.setColorFilter(palette.numeral)
@@ -364,6 +401,14 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
         binding.btnHint.isEnabled = state != null && !isSolvedSession
         binding.btnHint.alpha = if (state != null && !isSolvedSession) 1f else 0.36f
+
+        if (state != null) {
+            val total = state.puzzle.islands.size.coerceAtLeast(1)
+            val satisfied = state.puzzle.islands.count { state.isIslandSatisfied(it.id) }
+            binding.islandProgressBar.max = total
+            binding.islandProgressBar.progress = satisfied
+            binding.tvIslandProgress.text = getString(R.string.kake_game_island_progress, satisfied, total)
+        }
     }
 
     private fun updateHintButtonLabel() {

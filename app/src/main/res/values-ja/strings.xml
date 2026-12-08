@@ -127,4 +127,32 @@
     <string name="kake_settings_privacy_options">プライバシー設定</string>
     <string name="kake_settings_privacy_policy">プライバシーポリシー</string>
     <string name="kake_browser_unavailable">この端末にブラウザが見つかりませんでした。</string>
+
+    <!-- V2 Interactive Tutorial & UX -->
+    <string name="kake_press_back_again_exit">もう一度戻ると終了します</string>
+    <string name="kake_home_total_solved">%1$d 問クリア</string>
+    <string name="kake_home_tutorial_title">初めてですか？</string>
+    <string name="kake_home_tutorial_desc">30秒の体験チュートリアルでルールを学ぶ</string>
+    <string name="kake_home_tutorial_cta">体験する</string>
+    <string name="kake_game_island_progress">%1$d / %2$d 島</string>
+    <string name="kake_tut_skip">スキップ</string>
+    <string name="kake_tut_step_counter">レッスン %1$d / %2$d</string>
+    <string name="kake_tut_next">次のレッスン</string>
+    <string name="kake_tut_start_playing">パズルを始める</string>
+    <string name="kake_tut_step_done">完了！島の数字と橋の本数が一致しました。</string>
+    <string name="kake_tut_all_done">準備完了！本番のパズルに挑戦しましょう。</string>
+    <string name="kake_tut_step2_second_tap">もう一回！もう一度引くと2本橋になります。</string>
+    <string name="kake_tut_1_title">最初の橋をかける</string>
+    <string name="kake_tut_1_body">島から島へドラッグするか、点線をタップして橋を引きます。島の数字は必要な橋の本数です。</string>
+    <string name="kake_tut_1_status">2つの「1」の間をドラッグ（またはタップ）</string>
+    <string name="kake_tut_2_title">2本橋をかける</string>
+    <string name="kake_tut_2_body">島と島の間には最大2本まで橋をかけられます。もう一度ドラッグかタップしてください。</string>
+    <string name="kake_tut_2_status">2つの「2」を2本橋でつなぐ</string>
+    <string name="kake_tut_3_title">すべての数字をそろえる</string>
+    <string name="kake_tut_3_body">必要な本数がそろうと島が緑になります。3つの島すべてを緑にしましょう。</string>
+    <string name="kake_tut_3_status">2・3・1をつないですべて完成させる</string>
+    <string name="kake_tut_4_title">1つの島々につなげる</string>
+    <string name="kake_tut_4_body">橋は交差できず、すべての島が1つにつながる必要があります。仕上げてみましょう！</string>
+    <string name="kake_tut_4_status">4つの島を1つのネットワークにつなぐ</string>
 </resources>
+

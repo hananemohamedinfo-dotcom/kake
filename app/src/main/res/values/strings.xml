@@ -137,4 +137,32 @@
     <string name="kake_settings_privacy_options">Privacy options</string>
     <string name="kake_settings_privacy_policy">Privacy policy</string>
     <string name="kake_browser_unavailable">No web browser was found on this device.</string>
+
+    <!-- V2 Interactive Tutorial & UX -->
+    <string name="kake_press_back_again_exit">Press back again to exit</string>
+    <string name="kake_home_total_solved">%1$d puzzles solved</string>
+    <string name="kake_home_tutorial_title">New to Bridges?</string>
+    <string name="kake_home_tutorial_desc">Learn the rules interactively in 30 seconds</string>
+    <string name="kake_home_tutorial_cta">Play guide</string>
+    <string name="kake_game_island_progress">%1$d / %2$d islands</string>
+    <string name="kake_tut_skip">Skip</string>
+    <string name="kake_tut_step_counter">Lesson %1$d of %2$d</string>
+    <string name="kake_tut_next">Next lesson</string>
+    <string name="kake_tut_start_playing">Start playing</string>
+    <string name="kake_tut_step_done">Well done! Both islands match their numbers.</string>
+    <string name="kake_tut_all_done">You mastered Bridges! Ready for real puzzles.</string>
+    <string name="kake_tut_step2_second_tap">One more! Drag or tap again for a double bridge.</string>
+    <string name="kake_tut_1_title">Build your first bridge</string>
+    <string name="kake_tut_1_body">Drag from one island to the other, or tap the dotted line between them. Each island needs the exact number of bridges shown.</string>
+    <string name="kake_tut_1_status">Drag between the two 1s (or tap the dotted line)</string>
+    <string name="kake_tut_2_title">Double bridges</string>
+    <string name="kake_tut_2_body">You can connect two islands with up to 2 parallel bridges. Drag or tap a second time to add the second bridge.</string>
+    <string name="kake_tut_2_status">Connect the two 2s with a double bridge</string>
+    <string name="kake_tut_3_title">Match every number</string>
+    <string name="kake_tut_3_body">Islands turn green when their bridge count matches their number. Connect this corner so all three islands turn green.</string>
+    <string name="kake_tut_3_status">Connect 2, 3, and 1 to satisfy all islands</string>
+    <string name="kake_tut_4_title">One connected network</string>
+    <string name="kake_tut_4_body">Bridges can never cross, and all islands must link into a single connected group. Finish this 4-island map!</string>
+    <string name="kake_tut_4_status">Link all 4 islands into one network</string>
 </resources>
+

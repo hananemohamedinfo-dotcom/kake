@@ -127,4 +127,32 @@
     <string name="kake_settings_privacy_options">خيارات الخصوصية</string>
     <string name="kake_settings_privacy_policy">سياسة الخصوصية</string>
     <string name="kake_browser_unavailable">لم يُعثر على متصفح ويب على هذا الجهاز.</string>
+
+    <!-- V2 Interactive Tutorial & UX -->
+    <string name="kake_press_back_again_exit">اضغط رجوع مرة أخرى للخروج</string>
+    <string name="kake_home_total_solved">%1$d لغز مكتمل</string>
+    <string name="kake_home_tutorial_title">جديد في لعبة الجسور؟</string>
+    <string name="kake_home_tutorial_desc">تعلّم القواعد عملياً في 30 ثانية فقط</string>
+    <string name="kake_home_tutorial_cta">ابدأ الشرح</string>
+    <string name="kake_game_island_progress">%1$d / %2$d جزر</string>
+    <string name="kake_tut_skip">تخطي</string>
+    <string name="kake_tut_step_counter">الدرس %1$d من %2$d</string>
+    <string name="kake_tut_next">الدرس التالي</string>
+    <string name="kake_tut_start_playing">ابدأ اللعب الآن</string>
+    <string name="kake_tut_step_done">أحسنت! الجزر الآن مكتملة باللون الأخضر.</string>
+    <string name="kake_tut_all_done">رائع! أتقنت اللعبة وأصبحت جاهزاً للألغاز الحقيقية.</string>
+    <string name="kake_tut_step2_second_tap">مرة أخرى! اسحب أو انقر ثانيةً لرسم جسر مزدوج.</string>
+    <string name="kake_tut_1_title">ارسم أول جسر لك</string>
+    <string name="kake_tut_1_body">اسحب إصبعك من جزيرة إلى أخرى، أو انقر على الخط المنقّط بينهما. كل رقم يحدّد عدد الجسور المطلوبة.</string>
+    <string name="kake_tut_1_status">اسحب بين الرقمين 1 و1 (أو انقر على الخط المنقّط)</string>
+    <string name="kake_tut_2_title">الجسور المزدوجة</string>
+    <string name="kake_tut_2_body">يمكنك وصل جزيرتين بجسر واحد أو جسرين كحد أقصى. اسحب أو انقر مرة ثانية لإضافة الجسر الثاني.</string>
+    <string name="kake_tut_2_status">صِل الجزيرتين 2 و2 بجسر مزدوج</string>
+    <string name="kake_tut_3_title">طابق رقم كل جزيرة</string>
+    <string name="kake_tut_3_body">تتحوّل الجزيرة للأخضر فور اكتمال عدد جسورها. صِل هذه الزاوية حتى تتحوّل الجزر الثلاث للأخضر.</string>
+    <string name="kake_tut_3_status">صِل 2 و3 و1 حتى تكتمل كل الجزر</string>
+    <string name="kake_tut_4_title">شبكة واحدة متصلة</string>
+    <string name="kake_tut_4_body">لا يمكن للجسور أن تتقاطع، ويجب أن ترتبط كل الجزر في شبكة واحدة. أكمل هذه الخريطة الصغيرة!</string>
+    <string name="kake_tut_4_status">اربط الجزر الأربع في شبكة واحدة</string>
 </resources>
+

@@ -77,3 +77,8 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
+
+// Automatically activate Firebase Google Services when app/google-services.json (kake-app-7f4dd) is placed in app/
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}

@@ -163,7 +163,7 @@ object SettingsSheet {
                     activity,
                     fillColor = palette.primaryButton,
                     strokeColor = palette.primaryButton,
-                    cornerRadiusDp = 6f,
+                    cornerRadiusDp = 12f,
                     strokeWidthDp = 0f
                 )
                 binding.tvRemoveAdsTitle.setText(R.string.kake_settings_remove_ads)
@@ -182,7 +182,7 @@ object SettingsSheet {
                 activity,
                 fillColor = palette.canvas,
                 strokeColor = palette.gridLine,
-                cornerRadiusDp = 6f,
+                cornerRadiusDp = 12f,
                 strokeWidthDp = 1f
             )
             binding.btnRestorePurchases.background = rowBg
@@ -194,7 +194,7 @@ object SettingsSheet {
                 activity,
                 fillColor = palette.canvas,
                 strokeColor = palette.gridLine,
-                cornerRadiusDp = 6f,
+                cornerRadiusDp = 12f,
                 strokeWidthDp = 1f
             )
             binding.btnPrivacyOptions.setTextColor(palette.numeral)
@@ -203,7 +203,7 @@ object SettingsSheet {
                 activity,
                 fillColor = palette.canvas,
                 strokeColor = palette.gridLine,
-                cornerRadiusDp = 6f,
+                cornerRadiusDp = 12f,
                 strokeWidthDp = 1f
             )
             binding.tvPrivacyPolicyLabel.setTextColor(palette.numeral)
@@ -333,8 +333,8 @@ object SettingsSheet {
             context = ctx,
             fillColor = swatchPalette.canvas,
             strokeColor = if (isSelected) activeAccent else swatchPalette.gridLine,
-            cornerRadiusDp = 6f,
-            strokeWidthDp = if (isSelected) 2f else 1f
+            cornerRadiusDp = 12f,
+            strokeWidthDp = if (isSelected) 2.2f else 1f
         )
         dot.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL

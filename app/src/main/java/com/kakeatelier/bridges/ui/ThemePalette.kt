@@ -62,12 +62,27 @@ data class ThemePalette(
         context: Context,
         @ColorInt fillColor: Int = surfaceTile,
         @ColorInt strokeColor: Int = gridLine,
-        cornerRadiusDp: Float = 6f,
+        cornerRadiusDp: Float = 12f,
         strokeWidthDp: Float = 1f
     ): RippleDrawable {
         val content = hairlineSurface(context, fillColor, strokeColor, cornerRadiusDp, strokeWidthDp)
         return RippleDrawable(ColorStateList.valueOf(rippleTint), content, content)
     }
+
+    fun sculptedCard(
+        context: Context,
+        @ColorInt fillColor: Int = surfaceTile,
+        @ColorInt strokeColor: Int = gridLine,
+        cornerRadiusDp: Float = 14f,
+        strokeWidthDp: Float = 1f
+    ): GradientDrawable = hairlineSurface(context, fillColor, strokeColor, cornerRadiusDp, strokeWidthDp)
+
+    fun pillSurface(
+        context: Context,
+        @ColorInt fillColor: Int = surfaceSubtle,
+        @ColorInt strokeColor: Int = gridLine,
+        strokeWidthDp: Float = 1f
+    ): RippleDrawable = interactiveSurface(context, fillColor, strokeColor, cornerRadiusDp = 999f, strokeWidthDp = strokeWidthDp)
 
     @Suppress("DEPRECATION")
     fun applySystemBars(activity: Activity) {

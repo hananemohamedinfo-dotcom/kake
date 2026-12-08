@@ -127,4 +127,32 @@
     <string name="kake_settings_privacy_options">Options de confidentialité</string>
     <string name="kake_settings_privacy_policy">Politique de confidentialité</string>
     <string name="kake_browser_unavailable">Aucun navigateur Web détecté sur cet appareil.</string>
+
+    <!-- V2 Interactive Tutorial & UX -->
+    <string name="kake_press_back_again_exit">Appuyez à nouveau pour quitter</string>
+    <string name="kake_home_total_solved">%1$d grilles résolues</string>
+    <string name="kake_home_tutorial_title">Nouveau sur Ponts ?</string>
+    <string name="kake_home_tutorial_desc">Apprenez les règles en 30 secondes en jouant</string>
+    <string name="kake_home_tutorial_cta">Tutoriel</string>
+    <string name="kake_game_island_progress">%1$d / %2$d îles</string>
+    <string name="kake_tut_skip">Passer</string>
+    <string name="kake_tut_step_counter">Leçon %1$d sur %2$d</string>
+    <string name="kake_tut_next">Leçon suivante</string>
+    <string name="kake_tut_start_playing">Commencer à jouer</string>
+    <string name="kake_tut_step_done">Bravo ! Les îles correspondent à leur chiffre.</string>
+    <string name="kake_tut_all_done">Maîtrisé ! Vous êtes prêt pour les vraies grilles.</string>
+    <string name="kake_tut_step2_second_tap">Encore une fois ! Glissez ou touchez pour un pont double.</string>
+    <string name="kake_tut_1_title">Tracez votre premier pont</string>
+    <string name="kake_tut_1_body">Glissez d\'une île à l\'autre, ou touchez la ligne pointillée. Chaque chiffre indique le nombre exact de ponts requis.</string>
+    <string name="kake_tut_1_status">Glissez entre les deux 1 (ou touchez le trait)</string>
+    <string name="kake_tut_2_title">Ponts doubles</string>
+    <string name="kake_tut_2_body">Vous pouvez relier deux îles avec jusqu\'à 2 ponts parallèles. Glissez ou touchez une seconde fois.</string>
+    <string name="kake_tut_2_status">Reliez les deux 2 par un pont double</string>
+    <string name="kake_tut_3_title">Respectez chaque chiffre</string>
+    <string name="kake_tut_3_body">Une île devient verte dès qu\'elle a le bon nombre de ponts. Complétez cet angle.</string>
+    <string name="kake_tut_3_status">Reliez 2, 3 et 1 pour valider chaque île</string>
+    <string name="kake_tut_4_title">Un seul réseau connecté</string>
+    <string name="kake_tut_4_body">Les ponts ne se croisent jamais et toutes les îles doivent former un seul groupe. Terminez cette carte !</string>
+    <string name="kake_tut_4_status">Reliez les 4 îles en un seul réseau</string>
 </resources>
+

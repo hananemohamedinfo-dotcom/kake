@@ -5,13 +5,16 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
+import android.os.Build
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
+import androidx.core.view.ViewCompat
 import com.kakeatelier.bridges.engine.BoardState
 import com.kakeatelier.bridges.engine.EdgeKey
 import com.kakeatelier.bridges.engine.HintStep
@@ -115,9 +118,25 @@ class HashiBoardView @JvmOverloads constructor(
     private var hintPulseFraction: Float = 0f
     private var hintPulseAnimator: ValueAnimator? = null
 
+    // Interactive tutorial animated drag-arrow cue
+    private var tutorialTargetEdge: EdgeKey? = null
+    private var tutorialFlowFraction: Float = 0f
+    private var tutorialAnimator: ValueAnimator? = null
+
     private var resetViewportAnimator: ValueAnimator? = null
 
     // Reusable Paints (zero allocations in onDraw)
+    private val corridorDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val tutorialDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val tutorialTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
     private val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
@@ -226,6 +245,9 @@ class HashiBoardView @JvmOverloads constructor(
         palette = newPalette
         grainPaint.color = ThemePalette.withAlpha(newPalette.rim, if (newPalette.isDark) 18 else 14)
         gridPaint.color = newPalette.gridLine
+        corridorDotPaint.color = ThemePalette.withAlpha(newPalette.bridge, if (newPalette.isDark) 62 else 48)
+        tutorialTrackPaint.color = ThemePalette.withAlpha(newPalette.brassPin, 145)
+        tutorialDotPaint.color = newPalette.brassPin
         frameTickPaint.color = ThemePalette.withAlpha(newPalette.rim, if (newPalette.isDark) 75 else 60)
         sightlinePaint.color = ThemePalette.withAlpha(newPalette.bridge, 120)
         bridgePaint.color = newPalette.bridge
@@ -303,6 +325,28 @@ class HashiBoardView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun setTutorialTargetEdge(edge: EdgeKey?) {
+        tutorialTargetEdge = edge
+        tutorialAnimator?.cancel()
+        if (edge != null) {
+            tutorialAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 1250L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.RESTART
+                interpolator = DecelerateInterpolator()
+                addUpdateListener { anim ->
+                    tutorialFlowFraction = anim.animatedValue as Float
+                    invalidate()
+                }
+                start()
+            }
+        } else {
+            tutorialAnimator = null
+            tutorialFlowFraction = 0f
+        }
+        invalidate()
+    }
+
     fun triggerCrossingBlockedFlash(edge: EdgeKey) {
         blockedFlashEdge = edge
         blockedFlashAnimator?.cancel()
@@ -367,6 +411,25 @@ class HashiBoardView @JvmOverloads constructor(
         computeBaseMetrics()
         generatePaperGrain(w, h)
         clampPan()
+        updateGestureExclusion(w, h)
+    }
+
+    private fun updateGestureExclusion(w: Int, h: Int) {
+        if (previewMode || w <= 0 || h <= 0) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Android limits exclusion to 200dp vertical per edge; center band covers main drag area
+            val edgeWidth = (36f * density).toInt().coerceAtMost(w / 4)
+            val maxBand = (196f * density).toInt().coerceAtMost(h)
+            val topY = ((h - maxBand) / 2).coerceAtLeast(0)
+            val botY = (topY + maxBand).coerceAtMost(h)
+            ViewCompat.setSystemGestureExclusionRects(
+                this,
+                listOf(
+                    Rect(0, topY, edgeWidth, botY),
+                    Rect((w - edgeWidth).coerceAtLeast(0), topY, w, botY)
+                )
+            )
+        }
     }
 
     private fun computeBaseMetrics() {
@@ -450,6 +513,11 @@ class HashiBoardView @JvmOverloads constructor(
         // 1. Faint hydrographic drafting chart grid & registration corners
         drawDraftingGrid(canvas, puzzle, cell)
 
+        // 1b. Subtle dotted bridge corridor guides so players immediately see valid connections
+        if (!previewMode) {
+            drawCorridorGuides(canvas, state, radius)
+        }
+
         // 2. Active island selection sightlines
         if (!previewMode) {
             drawSelectionSightlines(canvas, state, cell)
@@ -457,6 +525,12 @@ class HashiBoardView @JvmOverloads constructor(
 
         // 3. Placed bridges (single & parallel double) + brass anchor rivets
         drawPlacedBridges(canvas, state, cell, radius)
+
+        // 3b. Interactive tutorial animated drag cue
+        val tutEdge = tutorialTargetEdge
+        if (!previewMode && tutEdge != null) {
+            drawTutorialCue(canvas, tutEdge, cell, radius)
+        }
 
         // 4. Live drag candidate preview bridge
         val candidate = dragCandidateEdge
@@ -518,6 +592,65 @@ class HashiBoardView @JvmOverloads constructor(
             canvas.drawLine(right - tick, bottom, right, bottom, frameTickPaint)
             canvas.drawLine(right, bottom - tick, right, bottom, frameTickPaint)
         }
+    }
+
+    private fun drawCorridorGuides(canvas: Canvas, state: BoardState, radius: Float) {
+        corridorDotPaint.strokeWidth = (1.35f * density).coerceAtLeast(1f)
+        corridorDotPaint.pathEffect = DashPathEffect(floatArrayOf(2.5f * density, 6.5f * density), 0f)
+        val inset = radius * 1.15f
+
+        for (edge in state.puzzle.validEdges) {
+            if (state.countOn(edge) > 0) continue
+            if (state.wouldCrossExisting(edge)) continue
+            val a = islandById[edge.a] ?: continue
+            val b = islandById[edge.b] ?: continue
+            val ax = screenX(a.col)
+            val ay = screenY(a.row)
+            val bx = screenX(b.col)
+            val by = screenY(b.row)
+            val dx = bx - ax
+            val dy = by - ay
+            val dist = hypot(dx, dy)
+            if (dist <= inset * 2f) continue
+            val ux = dx / dist
+            val uy = dy / dist
+            canvas.drawLine(ax + ux * inset, ay + uy * inset, bx - ux * inset, by - uy * inset, corridorDotPaint)
+        }
+        corridorDotPaint.pathEffect = null
+    }
+
+    private fun drawTutorialCue(canvas: Canvas, edge: EdgeKey, cell: Float, radius: Float) {
+        val a = islandById[edge.a] ?: return
+        val b = islandById[edge.b] ?: return
+        val ax = screenX(a.col)
+        val ay = screenY(a.row)
+        val bx = screenX(b.col)
+        val by = screenY(b.row)
+        val dx = bx - ax
+        val dy = by - ay
+        val dist = hypot(dx, dy)
+        if (dist <= radius * 2f) return
+        val ux = dx / dist
+        val uy = dy / dist
+        val sx = ax + ux * (radius * 1.1f)
+        val sy = ay + uy * (radius * 1.1f)
+        val ex = bx - ux * (radius * 1.1f)
+        val ey = by - uy * (radius * 1.1f)
+
+        tutorialTrackPaint.strokeWidth = (cell * 0.08f).coerceIn(2.5f * density, 5.5f * density)
+        tutorialTrackPaint.pathEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
+        canvas.drawLine(sx, sy, ex, ey, tutorialTrackPaint)
+        tutorialTrackPaint.pathEffect = null
+
+        // Gliding brass beacon showing drag direction A -> B
+        val t = tutorialFlowFraction
+        val gx = sx + (ex - sx) * t
+        val gy = sy + (ey - sy) * t
+        val fadeAlpha = (kotlin.math.sin(t * Math.PI).toFloat() * 235f).toInt().coerceIn(30, 235)
+        tutorialDotPaint.color = ThemePalette.withAlpha(palette.brassPin, fadeAlpha)
+        canvas.drawCircle(gx, gy, (8f * density).coerceIn(6f * density, radius * 0.45f), tutorialDotPaint)
+        tutorialDotPaint.color = ThemePalette.withAlpha(palette.surfaceTile, fadeAlpha)
+        canvas.drawCircle(gx, gy, (3.2f * density), tutorialDotPaint)
     }
 
     private fun drawSelectionSightlines(canvas: Canvas, state: BoardState, cell: Float) {
@@ -1161,6 +1294,7 @@ class HashiBoardView @JvmOverloads constructor(
         pulseAnimator?.cancel()
         blockedFlashAnimator?.cancel()
         hintPulseAnimator?.cancel()
+        tutorialAnimator?.cancel()
         resetViewportAnimator?.cancel()
     }
 

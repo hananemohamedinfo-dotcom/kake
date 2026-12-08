@@ -7,32 +7,47 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Calm architectural top bar -->
+    <!-- Top studio header bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:minHeight="58dp"
+        android:minHeight="60dp"
         android:orientation="horizontal"
         android:paddingStart="20dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="10dp">
 
-        <TextView
-            android:id="@+id/brandTitle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.14"
-            android:text="@string/app_name"
-            android:textColor="@color/kake_porcelain_numeral"
-            android:textSize="22sp" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/brandTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.14"
+                android:text="@string/app_name"
+                android:textColor="@color/kake_porcelain_numeral"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvBrandSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/kake_porcelain_muted"
+                android:textSize="12sp"
+                tools:text="0 puzzles solved" />
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnHowToPlay"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_marginEnd="6dp"
             android:contentDescription="@string/kake_cd_how_to_play"
             android:minWidth="48dp"
             android:minHeight="48dp"
@@ -44,7 +59,6 @@
             android:id="@+id/btnSettings"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/kake_cd_settings"
             android:minWidth="48dp"
             android:minHeight="48dp"
@@ -71,16 +85,79 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingTop="18dp"
-            android:paddingEnd="20dp"
+            android:paddingStart="18dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="18dp"
             android:paddingBottom="24dp">
 
-            <!-- Hero-first focal panel: Today's Daily Puzzle -->
+            <!-- Interactive Tutorial Launch Banner (prominent for new players, compact after) -->
+            <LinearLayout
+                android:id="@+id/tutorialBannerCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:clickable="true"
+                android:elevation="2dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="62dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
+
+                <ImageView
+                    android:id="@+id/ivTutorialIcon"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_kake_hint" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvTutorialCardTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/kake_home_tutorial_title"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tvTutorialCardDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/kake_home_tutorial_desc"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvTutorialPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="12dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/kake_home_tutorial_cta"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <!-- Hero-first elevated card: Today's Daily Puzzle -->
             <LinearLayout
                 android:id="@+id/dailyHeroPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:elevation="3dp"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -120,7 +197,7 @@
                                 android:fontFeatureSettings="tnum"
                                 android:textColor="@color/kake_porcelain_muted"
                                 android:textSize="13sp"
-                                tools:text="Dec 7, 2026" />
+                                tools:text="Dec 8, 2026" />
 
                             <TextView
                                 android:id="@+id/tvDailyDifficultyBadge"
@@ -129,13 +206,13 @@
                                 android:layout_marginStart="10dp"
                                 android:fontFamily="sans-serif-medium"
                                 android:fontFeatureSettings="tnum"
-                                android:paddingStart="8dp"
-                                android:paddingTop="2dp"
-                                android:paddingEnd="8dp"
-                                android:paddingBottom="2dp"
+                                android:paddingStart="10dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="3dp"
                                 android:textColor="@color/kake_porcelain_numeral"
                                 android:textSize="12sp"
-                                tools:text="Craft 9×11" />
+                                tools:text="Calm 7×9" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -175,9 +252,9 @@
                 <FrameLayout
                     android:id="@+id/dailyPreviewFrame"
                     android:layout_width="match_parent"
-                    android:layout_height="164dp"
+                    android:layout_height="176dp"
                     android:layout_marginTop="14dp"
-                    android:padding="1dp">
+                    android:padding="2dp">
 
                     <com.kakeatelier.bridges.ui.HashiBoardView
                         android:id="@+id/dailyPreviewBoard"
@@ -215,17 +292,18 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:clickable="true"
+                        android:elevation="2dp"
                         android:focusable="true"
                         android:fontFamily="sans-serif-medium"
                         android:gravity="center"
-                        android:minHeight="48dp"
+                        android:minHeight="52dp"
                         android:paddingStart="16dp"
-                        android:paddingTop="12dp"
+                        android:paddingTop="13dp"
                         android:paddingEnd="16dp"
-                        android:paddingBottom="12dp"
+                        android:paddingBottom="13dp"
                         android:text="@string/kake_home_play_today"
                         android:textColor="@color/kake_porcelain_on_primary"
-                        android:textSize="15sp" />
+                        android:textSize="15.5sp" />
 
                     <LinearLayout
                         android:id="@+id/btnDailyArchive"
@@ -237,7 +315,7 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:minWidth="48dp"
-                        android:minHeight="48dp"
+                        android:minHeight="52dp"
                         android:orientation="horizontal"
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp">
@@ -267,340 +345,375 @@
                 android:id="@+id/tvPracticeHeading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="22dp"
                 android:layout_marginBottom="10dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/kake_home_practice_heading"
                 android:textColor="@color/kake_porcelain_numeral"
-                android:textSize="16sp" />
+                android:textSize="17sp" />
 
-            <!-- Asymmetric 2-1-2 architectural drafting bay (hairline grid, zero SaaS card clones) -->
+            <!-- Individual sculpted difficulty cards -->
             <LinearLayout
-                android:id="@+id/practiceRosterFrame"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="1dp">
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <!-- Top bay: Zen & Calm -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/tierZen"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/tierZen"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:minHeight="88dp"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvZenName"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="@string/kake_diff_zen"
-                                android:textSize="16sp" />
-
-                            <TextView
-                                android:id="@+id/tvZenDims"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textSize="13sp"
-                                tools:text="6×6" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvZenSolved"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12.5sp"
-                            tools:text="12 solved" />
-
-                        <TextView
-                            android:id="@+id/tvZenBest"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12sp"
-                            tools:text="Best 0:42" />
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/dividerZenCalm"
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/kake_porcelain_grid" />
-
-                    <LinearLayout
-                        android:id="@+id/tierCalm"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:minHeight="88dp"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvCalmName"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="@string/kake_diff_calm"
-                                android:textSize="16sp" />
-
-                            <TextView
-                                android:id="@+id/tvCalmDims"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textSize="13sp"
-                                tools:text="7×9" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvCalmSolved"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12.5sp"
-                            tools:text="5 solved" />
-
-                        <TextView
-                            android:id="@+id/tvCalmBest"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12sp"
-                            tools:text="Best 1:58" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:id="@+id/dividerRow12"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/kake_porcelain_grid" />
-
-                <!-- Signature full-width middle bay: Craft -->
-                <LinearLayout
-                    android:id="@+id/tierCraft"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
                     android:clickable="true"
+                    android:elevation="2dp"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:minHeight="74dp"
-                    android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="14dp">
+                    android:minHeight="96dp"
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/dotZen"
+                            android:layout_width="9dp"
+                            android:layout_height="9dp"
+                            android:layout_marginEnd="7dp" />
 
                         <TextView
-                            android:id="@+id/tvCraftName"
+                            android:id="@+id/tvZenName"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/kake_diff_zen"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/tvZenDims"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="@string/kake_diff_craft"
-                            android:textSize="17sp" />
-
-                        <TextView
-                            android:id="@+id/tvCraftDims"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
                             android:fontFeatureSettings="tnum"
-                            android:textSize="13sp"
-                            tools:text="9×11" />
+                            android:paddingStart="7dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="7dp"
+                            android:paddingBottom="2dp"
+                            android:textSize="11.5sp"
+                            tools:text="6×6" />
                     </LinearLayout>
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tvZenSolved"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:orientation="vertical">
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="13sp"
+                        tools:text="12 solved" />
 
-                        <TextView
-                            android:id="@+id/tvCraftSolved"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="13sp"
-                            tools:text="3 solved" />
-
-                        <TextView
-                            android:id="@+id/tvCraftBest"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12sp"
-                            tools:text="Best 3:14" />
-                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvZenBest"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="12sp"
+                        tools:text="Best 0:42" />
                 </LinearLayout>
 
-                <View
-                    android:id="@+id/dividerRow23"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/kake_porcelain_grid" />
-
-                <!-- Bottom bay: Deep & Master -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:id="@+id/tierCalm"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:elevation="2dp"
+                    android:focusable="true"
+                    android:minHeight="96dp"
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
                     <LinearLayout
-                        android:id="@+id/tierDeep"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:minHeight="88dp"
-                        android:orientation="vertical"
-                        android:padding="14dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvDeepName"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="@string/kake_diff_deep"
-                                android:textSize="16sp" />
-
-                            <TextView
-                                android:id="@+id/tvDeepDims"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textSize="13sp"
-                                tools:text="10×13" />
-                        </LinearLayout>
+                        <View
+                            android:id="@+id/dotCalm"
+                            android:layout_width="9dp"
+                            android:layout_height="9dp"
+                            android:layout_marginEnd="7dp" />
 
                         <TextView
-                            android:id="@+id/tvDeepSolved"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvCalmName"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12.5sp"
-                            tools:text="0 solved" />
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/kake_diff_calm"
+                            android:textSize="16sp" />
 
                         <TextView
-                            android:id="@+id/tvDeepBest"
+                            android:id="@+id/tvCalmDims"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif-medium"
                             android:fontFeatureSettings="tnum"
-                            android:textSize="12sp"
-                            tools:text="No time yet" />
+                            android:paddingStart="7dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="7dp"
+                            android:paddingBottom="2dp"
+                            android:textSize="11.5sp"
+                            tools:text="7×9" />
                     </LinearLayout>
 
-                    <View
-                        android:id="@+id/dividerDeepMaster"
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/kake_porcelain_grid" />
+                    <TextView
+                        android:id="@+id/tvCalmSolved"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="13sp"
+                        tools:text="5 solved" />
+
+                    <TextView
+                        android:id="@+id/tvCalmBest"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="12sp"
+                        tools:text="Best 1:58" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Craft full-width signature card -->
+            <LinearLayout
+                android:id="@+id/tierCraft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:clickable="true"
+                android:elevation="2dp"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="76dp"
+                android:orientation="horizontal"
+                android:padding="15dp">
+
+                <View
+                    android:id="@+id/dotCraft"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_marginEnd="10dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvCraftName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/kake_diff_craft"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/tvCraftDims"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:paddingStart="7dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="7dp"
+                        android:paddingBottom="2dp"
+                        android:textSize="11.5sp"
+                        tools:text="9×11" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvCraftSolved"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="13.5sp"
+                        tools:text="3 solved" />
+
+                    <TextView
+                        android:id="@+id/tvCraftBest"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="12sp"
+                        tools:text="Best 3:14" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Deep & Master cards -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/tierDeep"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:elevation="2dp"
+                    android:focusable="true"
+                    android:minHeight="96dp"
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
                     <LinearLayout
-                        android:id="@+id/tierMaster"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:minHeight="88dp"
-                        android:orientation="vertical"
-                        android:padding="14dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/tvMasterName"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="@string/kake_diff_master"
-                                android:textSize="16sp" />
-
-                            <TextView
-                                android:id="@+id/tvMasterDims"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFeatureSettings="tnum"
-                                android:textSize="13sp"
-                                tools:text="11×15" />
-                        </LinearLayout>
+                        <View
+                            android:id="@+id/dotDeep"
+                            android:layout_width="9dp"
+                            android:layout_height="9dp"
+                            android:layout_marginEnd="7dp" />
 
                         <TextView
-                            android:id="@+id/tvMasterSolved"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/tvDeepName"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:fontFeatureSettings="tnum"
-                            android:textSize="12.5sp"
-                            tools:text="0 solved" />
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/kake_diff_deep"
+                            android:textSize="16sp" />
 
                         <TextView
-                            android:id="@+id/tvMasterBest"
+                            android:id="@+id/tvDeepDims"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif-medium"
                             android:fontFeatureSettings="tnum"
-                            android:textSize="12sp"
-                            tools:text="No time yet" />
+                            android:paddingStart="7dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="7dp"
+                            android:paddingBottom="2dp"
+                            android:textSize="11.5sp"
+                            tools:text="10×13" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDeepSolved"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="13sp"
+                        tools:text="0 solved" />
+
+                    <TextView
+                        android:id="@+id/tvDeepBest"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="12sp"
+                        tools:text="No time yet" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tierMaster"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:elevation="2dp"
+                    android:focusable="true"
+                    android:minHeight="96dp"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/dotMaster"
+                            android:layout_width="9dp"
+                            android:layout_height="9dp"
+                            android:layout_marginEnd="7dp" />
+
+                        <TextView
+                            android:id="@+id/tvMasterName"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/kake_diff_master"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/tvMasterDims"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:fontFeatureSettings="tnum"
+                            android:paddingStart="7dp"
+                            android:paddingTop="2dp"
+                            android:paddingEnd="7dp"
+                            android:paddingBottom="2dp"
+                            android:textSize="11.5sp"
+                            tools:text="11×15" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvMasterSolved"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="13sp"
+                        tools:text="0 solved" />
+
+                    <TextView
+                        android:id="@+id/tvMasterBest"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFeatureSettings="tnum"
+                        android:textSize="12sp"
+                        tools:text="No time yet" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

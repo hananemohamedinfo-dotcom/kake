@@ -127,4 +127,32 @@
     <string name="kake_settings_privacy_options">Opciones de privacidad</string>
     <string name="kake_settings_privacy_policy">Política de privacidad</string>
     <string name="kake_browser_unavailable">No se encontró un navegador web en este dispositivo.</string>
+
+    <!-- V2 Interactive Tutorial & UX -->
+    <string name="kake_press_back_again_exit">Pulsa atrás otra vez para salir</string>
+    <string name="kake_home_total_solved">%1$d puzles resueltos</string>
+    <string name="kake_home_tutorial_title">¿Nuevo en Puentes?</string>
+    <string name="kake_home_tutorial_desc">Aprende las reglas jugando en 30 segundos</string>
+    <string name="kake_home_tutorial_cta">Tutorial</string>
+    <string name="kake_game_island_progress">%1$d / %2$d islas</string>
+    <string name="kake_tut_skip">Saltar</string>
+    <string name="kake_tut_step_counter">Lección %1$d de %2$d</string>
+    <string name="kake_tut_next">Siguiente lección</string>
+    <string name="kake_tut_start_playing">Empezar a jugar</string>
+    <string name="kake_tut_step_done">¡Bien hecho! Las islas coinciden con su número.</string>
+    <string name="kake_tut_all_done">¡Dominado! Ya estás listo para los tableros reales.</string>
+    <string name="kake_tut_step2_second_tap">¡Una más! Arrastra o toca otra vez para un puente doble.</string>
+    <string name="kake_tut_1_title">Crea tu primer puente</string>
+    <string name="kake_tut_1_body">Arrastra de una isla a otra o toca la línea punteada. Cada número indica cuántos puentes necesita esa isla.</string>
+    <string name="kake_tut_1_status">Arrastra entre los dos 1 (o toca la línea punteada)</string>
+    <string name="kake_tut_2_title">Puentes dobles</string>
+    <string name="kake_tut_2_body">Puedes unir dos islas con hasta 2 puentes paralelos. Arrastra o toca una segunda vez.</string>
+    <string name="kake_tut_2_status">Une los dos 2 con un puente doble</string>
+    <string name="kake_tut_3_title">Completa cada número</string>
+    <string name="kake_tut_3_body">Las islas se vuelven verdes al completar sus puentes. Conecta esta esquina hasta que las tres estén en verde.</string>
+    <string name="kake_tut_3_status">Conecta 2, 3 y 1 para completar todas las islas</string>
+    <string name="kake_tut_4_title">Una sola red conectada</string>
+    <string name="kake_tut_4_body">Los puentes nunca se cruzan y todas las islas deben formar un único grupo. ¡Completa este mapa!</string>
+    <string name="kake_tut_4_status">Une las 4 islas en una sola red</string>
 </resources>
+

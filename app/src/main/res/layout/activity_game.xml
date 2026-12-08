@@ -74,6 +74,38 @@
         android:layout_height="1dp"
         android:background="@color/kake_porcelain_grid" />
 
+    <!-- Live island progress bar + counter strip -->
+    <LinearLayout
+        android:id="@+id/progressStrip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="6dp">
+
+        <ProgressBar
+            android:id="@+id/islandProgressBar"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_weight="1"
+            android:max="100"
+            android:progress="0" />
+
+        <TextView
+            android:id="@+id/tvIslandProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:textSize="12.5sp"
+            tools:text="4 / 12 islands" />
+    </LinearLayout>
+
     <!-- Full-bleed hydrographic drafting stage -->
     <FrameLayout
         android:layout_width="match_parent"
@@ -192,26 +224,26 @@
         android:layout_height="1dp"
         android:background="@color/kake_porcelain_grid" />
 
-    <!-- Thumb-reachable tactile drafting instrument bar -->
+    <!-- Thumb-reachable sculpted tactile instrument bar -->
     <LinearLayout
         android:id="@+id/instrumentDock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false"
         android:gravity="center_vertical"
-        android:minHeight="62dp"
+        android:minHeight="68dp"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:id="@+id/btnUndo"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/kake_cd_undo"
             android:focusable="true"
@@ -219,13 +251,13 @@
             android:minWidth="48dp"
             android:minHeight="52dp"
             android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/ivUndo"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_kake_undo" />
 
@@ -234,6 +266,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="@string/kake_action_undo"
                 android:textSize="11.5sp" />
@@ -243,8 +276,8 @@
             android:id="@+id/btnFit"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/kake_cd_fit_board"
             android:focusable="true"
@@ -252,13 +285,13 @@
             android:minWidth="48dp"
             android:minHeight="52dp"
             android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/ivFit"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_kake_fit" />
 
@@ -267,6 +300,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="@string/kake_action_fit"
                 android:textSize="11.5sp" />
@@ -276,8 +310,8 @@
             android:id="@+id/btnReset"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/kake_cd_reset_board"
             android:focusable="true"
@@ -285,13 +319,13 @@
             android:minWidth="48dp"
             android:minHeight="52dp"
             android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
                 android:id="@+id/ivReset"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_kake_reset" />
 
@@ -300,6 +334,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="@string/kake_action_reset"
                 android:textSize="11.5sp" />
@@ -309,8 +344,7 @@
             android:id="@+id/btnHint"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1.25"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_weight="1.35"
             android:clickable="true"
             android:contentDescription="@string/kake_cd_hint"
             android:focusable="true"
@@ -318,8 +352,8 @@
             android:minWidth="48dp"
             android:minHeight="52dp"
             android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"

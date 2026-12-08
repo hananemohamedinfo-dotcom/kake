@@ -127,4 +127,32 @@
     <string name="kake_settings_privacy_options">Datenschutzoptionen</string>
     <string name="kake_settings_privacy_policy">Datenschutzerklärung</string>
     <string name="kake_browser_unavailable">Auf diesem Gerät wurde kein Webbrowser gefunden.</string>
+
+    <!-- V2 Interactive Tutorial & UX -->
+    <string name="kake_press_back_again_exit">Zum Beenden erneut drücken</string>
+    <string name="kake_home_total_solved">%1$d Rätsel gelöst</string>
+    <string name="kake_home_tutorial_title">Neu bei Brücken?</string>
+    <string name="kake_home_tutorial_desc">Lerne die Regeln interaktiv in 30 Sekunden</string>
+    <string name="kake_home_tutorial_cta">Tutorial</string>
+    <string name="kake_game_island_progress">%1$d / %2$d Inseln</string>
+    <string name="kake_tut_skip">Überspringen</string>
+    <string name="kake_tut_step_counter">Lektion %1$d von %2$d</string>
+    <string name="kake_tut_next">Nächste Lektion</string>
+    <string name="kake_tut_start_playing">Jetzt spielen</string>
+    <string name="kake_tut_step_done">Sehr gut! Die Inseln sind vollständig.</string>
+    <string name="kake_tut_all_done">Geschafft! Du bist bereit für echte Rätsel.</string>
+    <string name="kake_tut_step2_second_tap">Noch einmal! Ziehe oder tippe für eine Doppelbrücke.</string>
+    <string name="kake_tut_1_title">Baue deine erste Brücke</string>
+    <string name="kake_tut_1_body">Ziehe von einer Insel zur anderen oder tippe auf die gepunktete Linie. Jede Zahl gibt die genaue Brückenanzahl an.</string>
+    <string name="kake_tut_1_status">Ziehe zwischen beiden Einsen (oder tippe dazwischen)</string>
+    <string name="kake_tut_2_title">Doppelbrücken</string>
+    <string name="kake_tut_2_body">Zwischen zwei Inseln sind bis zu 2 parallele Brücken erlaubt. Ziehe oder tippe ein zweites Mal.</string>
+    <string name="kake_tut_2_status">Verbinde beide Zweien mit einer Doppelbrücke</string>
+    <string name="kake_tut_3_title">Jede Zahl erfüllen</string>
+    <string name="kake_tut_3_body">Erfüllte Inseln färben sich grün. Verbinde diese Ecke, bis alle drei Inseln grün sind.</string>
+    <string name="kake_tut_3_status">Verbinde 2, 3 und 1 vollständig</string>
+    <string name="kake_tut_4_title">Ein verbundenes Netz</string>
+    <string name="kake_tut_4_body">Brücken kreuzen sich nie und alle Inseln müssen ein einziges Netz bilden. Löse diese 4-Insel-Karte!</string>
+    <string name="kake_tut_4_status">Verbinde alle 4 Inseln zu einem Netz</string>
 </resources>
+
