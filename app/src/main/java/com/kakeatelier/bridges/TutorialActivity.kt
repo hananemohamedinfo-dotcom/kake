@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.kakeatelier.bridges.analytics.AnalyticsTracker
 import com.kakeatelier.bridges.audio.TactileAudioEngine
 import com.kakeatelier.bridges.data.ProgressRepository
 import com.kakeatelier.bridges.databinding.ActivityTutorialBinding
@@ -44,6 +45,7 @@ class TutorialActivity : AppCompatActivity(), HashiBoardView.BoardInteractionLis
     private var boardState: BoardState? = null
     private var stepCompleted: Boolean = false
     private var launchZenAfterFinish: Boolean = false
+    private var launchCampaignLevel1AfterFinish: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         progressRepo = ProgressRepository(applicationContext)
@@ -54,6 +56,7 @@ class TutorialActivity : AppCompatActivity(), HashiBoardView.BoardInteractionLis
         setContentView(binding.root)
 
         launchZenAfterFinish = intent.getBooleanExtra(EXTRA_LAUNCH_ZEN_AFTER, false)
+        launchCampaignLevel1AfterFinish = intent.getBooleanExtra(EXTRA_LAUNCH_CAMPAIGN_LEVEL_1, false)
         audioEngine = TactileAudioEngine()
         lessons = buildLessons()
 
@@ -91,9 +94,15 @@ class TutorialActivity : AppCompatActivity(), HashiBoardView.BoardInteractionLis
     }
 
     private fun completeAndExit() {
-        if (launchZenAfterFinish) {
-            val seed = progressRepo.nextPuzzleSeed(Difficulty.ZEN)
-            startActivity(GameActivity.createPracticeIntent(this, Difficulty.ZEN, seed))
+        AnalyticsTracker.logTutorialCompleted()
+        when {
+            launchCampaignLevel1AfterFinish -> {
+                startActivity(GameActivity.createCampaignIntent(this, 1))
+            }
+            launchZenAfterFinish -> {
+                val seed = progressRepo.nextPuzzleSeed(Difficulty.ZEN)
+                startActivity(GameActivity.createPracticeIntent(this, Difficulty.ZEN, seed))
+            }
         }
         finish()
     }
@@ -307,10 +316,17 @@ class TutorialActivity : AppCompatActivity(), HashiBoardView.BoardInteractionLis
 
     companion object {
         private const val EXTRA_LAUNCH_ZEN_AFTER = "extra_launch_zen_after"
+        private const val EXTRA_LAUNCH_CAMPAIGN_LEVEL_1 = "extra_launch_campaign_level_1"
 
         fun createIntent(context: Context, launchZenAfter: Boolean = false): Intent {
             return Intent(context, TutorialActivity::class.java).apply {
                 putExtra(EXTRA_LAUNCH_ZEN_AFTER, launchZenAfter)
+            }
+        }
+
+        fun createOnboardingIntent(context: Context): Intent {
+            return Intent(context, TutorialActivity::class.java).apply {
+                putExtra(EXTRA_LAUNCH_CAMPAIGN_LEVEL_1, true)
             }
         }
     }

@@ -15,8 +15,11 @@ enum class Difficulty(
 
 enum class PaperTheme(val id: String, val requiresUnlock: Boolean) {
     PORCELAIN_INDIGO("porcelain_indigo", false),
-    DEEP_HARBOR("deep_harbor", false),
-    SUNLIT_CEDAR("sunlit_cedar", true)
+    BAMBOO_MIST("bamboo_mist", false),
+    SUNLIT_CEDAR("sunlit_cedar", true),
+    ALPINE_BLUEPRINT("alpine_blueprint", false),
+    SAKURA_DAWN("sakura_dawn", false),
+    DEEP_HARBOR("deep_harbor", false)
 }
 
 data class Island(

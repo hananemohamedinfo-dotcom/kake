@@ -154,5 +154,70 @@
     <string name="kake_tut_4_title">1つの島々につなげる</string>
     <string name="kake_tut_4_body">橋は交差できず、すべての島が1つにつながる必要があります。仕上げてみましょう！</string>
     <string name="kake_tut_4_status">4つの島を1つのネットワークにつなぐ</string>
+
+    <!-- V3 Seasonal Worlds (12 Contract Keys) -->
+    <string name="kake_season_kyoto">京都の港</string>
+    <string name="kake_season_kyoto_sub">白磁の潮と静かな始まり</string>
+    <string name="kake_season_bamboo">竹林の霧</string>
+    <string name="kake_season_bamboo_sub">朝の竹林と調和の橋</string>
+    <string name="kake_season_amber">琥珀の灯り</string>
+    <string name="kake_season_amber_sub">杉の温もりと冴える推理</string>
+    <string name="kake_season_alpine">アルプス設計図</string>
+    <string name="kake_season_alpine_sub">澄んだ稜線と奥深い連携</string>
+    <string name="kake_season_sakura">桜の夜明け</string>
+    <string name="kake_season_sakura_sub">花明かりの紙と緻密な連鎖</string>
+    <string name="kake_season_midnight">真夜中の天文台</string>
+    <string name="kake_season_midnight_sub">星降る水面と達人の網</string>
+
+    <!-- V3 Additional Theme Names -->
+    <string name="kake_theme_bamboo">竹林の霧</string>
+    <string name="kake_theme_alpine">アルプス設計図</string>
+    <string name="kake_theme_sakura">桜の夜明け</string>
+
+    <!-- V3 Onboarding Privacy Gate -->
+    <string name="kake_privacy_gate_title">KAKÉへようこそ</string>
+    <string name="kake_privacy_gate_subtitle">静かな集中を生む純論理の橋かけパズルです。始める前にプライバシー方針をご確認ください。</string>
+    <string name="kake_privacy_card1_title" formatted="false">100% オフライン対応</string>
+    <string name="kake_privacy_card1_body">すべてのステージと100年分のデイリーパズルが端末内で動作し、記録も端末内に保存されます。</string>
+    <string name="kake_privacy_card2_title">配慮された広告と同意管理</string>
+    <string name="kake_privacy_card2_body">無料プレイはGDPR/CCPA対応のGoogle AdMobで支えられています。買い切りで広告を非表示にできます。</string>
+    <string name="kake_privacy_card3_title">アカウント登録不要</string>
+    <string name="kake_privacy_card3_body">ログインもメールも不要な権限もありません。純粋な論理パズルだけを楽しめます。</string>
+    <string name="kake_privacy_read_full_policy">プライバシーポリシー全文を読む</string>
+    <string name="kake_privacy_agree_checkbox">プライバシーポリシーに同意する</string>
+    <string name="kake_privacy_accept_cta">同意して続ける</string>
+
+    <!-- V3 Studio Hub & Infinite Chapters -->
+    <string name="kake_home_stars_and_solved">★ %1$d · %2$d問クリア</string>
+    <string name="kake_chapter_header_format">第%1$d章 · %2$s</string>
+    <string name="kake_level_short_badge">Lv %1$d</string>
+    <string name="kake_chapter_progress_fraction">%1$d / %2$d</string>
+    <string name="kake_home_continue_level">レベル %1$d を続ける</string>
+    <string name="kake_home_all_chapters">すべての章とレベル</string>
+
+    <!-- V3 Chapters & Levels Map -->
+    <string name="kake_levels_title">章とレベル</string>
+    <string name="kake_stars_count_pill">★ %1$d</string>
+    <string name="kake_chapter_range_kicker">第%1$d章 · Lv %2$d–%3$d</string>
+    <string name="kake_chapter_tab_label">第%1$d章</string>
+    <string name="kake_level_number_label">レベル %1$d</string>
+    <string name="kake_levels_next_badge">挑戦中</string>
+    <string name="kake_levels_locked_short">ロック中</string>
+    <string name="kake_levels_play_short">プレイ</string>
+    <string name="kake_levels_locked_toast">レベル %1$d をクリアすると解放されます</string>
+
+    <!-- V3 Settings Screen -->
+    <string name="kake_settings_section_appearance">外観</string>
+    <string name="kake_settings_auto_chapter_theme">章ごとにテーマを自動切替</string>
+    <string name="kake_settings_auto_chapter_theme_desc">各章の季節パレットに自動で合わせます</string>
+    <string name="kake_settings_section_learning">学習</string>
+    <string name="kake_settings_replay_tutorial">チュートリアルをもう一度遊ぶ</string>
+
+    <!-- V3 Game Campaign Celebration -->
+    <string name="kake_game_campaign_label">Lv %1$d · %2$s</string>
+    <string name="kake_level_complete_headline">レベル %1$d クリア</string>
+    <string name="kake_chapter_unlocked_headline">第%1$d章 解放！</string>
+    <string name="kake_chapter_unlocked_toast">第%1$d章「%2$s」が解放されました！</string>
+    <string name="kake_victory_next_level">次のレベル (Lv %1$d)</string>
 </resources>
 

@@ -6,6 +6,7 @@ import com.kakeatelier.bridges.engine.BoardState
 import com.kakeatelier.bridges.engine.DailySeed
 import com.kakeatelier.bridges.engine.Difficulty
 import com.kakeatelier.bridges.engine.EdgeKey
+import com.kakeatelier.bridges.engine.InfiniteCampaign
 import com.kakeatelier.bridges.engine.PaperTheme
 import com.kakeatelier.bridges.engine.Puzzle
 import com.kakeatelier.bridges.engine.SplitMix64
@@ -228,6 +229,81 @@ class ProgressRepository(context: Context) {
         )
     }
 
+    // --- V3 Privacy, Auto-Chapter Theme & Infinite Campaign Persistence ---
+
+    fun isPrivacyAccepted(): Boolean = prefs.getBoolean(KEY_PRIVACY_ACCEPTED, false)
+
+    fun setPrivacyAccepted(accepted: Boolean) {
+        prefs.edit().putBoolean(KEY_PRIVACY_ACCEPTED, accepted).apply()
+    }
+
+    fun isAutoChapterThemeEnabled(): Boolean = prefs.getBoolean(KEY_AUTO_CHAPTER_THEME, true)
+
+    fun setAutoChapterThemeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_CHAPTER_THEME, enabled).apply()
+    }
+
+    fun getHighestUnlockedLevel(): Int =
+        prefs.getInt(KEY_HIGHEST_UNLOCKED_LEVEL, 1).coerceAtLeast(1)
+
+    fun isLevelUnlocked(levelNumber: Int): Boolean =
+        levelNumber >= 1 && levelNumber <= getHighestUnlockedLevel()
+
+    fun getLevelStars(levelNumber: Int): Int {
+        if (levelNumber < 1) return 0
+        return prefs.getInt(KEY_LEVEL_STARS_PREFIX + levelNumber, 0).coerceIn(0, 3)
+    }
+
+    fun getLevelBestSeconds(levelNumber: Int): Int? {
+        if (levelNumber < 1) return null
+        val raw = prefs.getInt(KEY_LEVEL_BEST_SECONDS_PREFIX + levelNumber, NO_BEST_TIME)
+        return if (raw == NO_BEST_TIME) null else raw
+    }
+
+    fun getTotalStarsEarned(): Int =
+        prefs.getInt(KEY_TOTAL_STARS_EARNED, 0).coerceAtLeast(0)
+
+    fun getCompletedCountInChapter(chapterNumber: Int): Int {
+        var count = 0
+        for (level in InfiniteCampaign.levelRangeForChapter(chapterNumber)) {
+            if (getLevelStars(level) > 0) {
+                count++
+            }
+        }
+        return count
+    }
+
+    /** Marks level solved, unlocks levelNumber+1 if needed, returns true if a brand-new chapter unlocked. */
+    fun recordLevelSolved(levelNumber: Int, elapsedSeconds: Int, hintsUsed: Int): Boolean {
+        val safeLevel = levelNumber.coerceAtLeast(1)
+        val safeSeconds = elapsedSeconds.coerceAtLeast(0)
+        val earnedStars = InfiniteCampaign.starsForCompletion(hintsUsed)
+
+        val prevStars = getLevelStars(safeLevel)
+        val bestStars = maxOf(prevStars, earnedStars)
+        val starDelta = (bestStars - prevStars).coerceAtLeast(0)
+
+        val prevBest = prefs.getInt(KEY_LEVEL_BEST_SECONDS_PREFIX + safeLevel, NO_BEST_TIME)
+        val nextBest = if (prevBest == NO_BEST_TIME || safeSeconds < prevBest) safeSeconds else prevBest
+
+        val prevHighest = getHighestUnlockedLevel()
+        val nextHighest = maxOf(prevHighest, safeLevel + 1)
+        val unlockedNewChapter =
+            InfiniteCampaign.chapterForLevel(nextHighest) > InfiniteCampaign.chapterForLevel(prevHighest)
+
+        val nextTotalStars = getTotalStarsEarned() + starDelta
+
+        prefs.edit()
+            .putInt(KEY_LEVEL_STARS_PREFIX + safeLevel, bestStars)
+            .putInt(KEY_LEVEL_BEST_SECONDS_PREFIX + safeLevel, nextBest)
+            .putInt(KEY_HIGHEST_UNLOCKED_LEVEL, nextHighest)
+            .putInt(KEY_TOTAL_STARS_EARNED, nextTotalStars)
+            .remove(KEY_SAVED_BOARD_PREFIX + "campaign_lv_$safeLevel")
+            .apply()
+
+        return unlockedNewChapter
+    }
+
     companion object {
         private const val PREFS_NAME = "kake_bridges_progress_v1"
 
@@ -239,12 +315,18 @@ class ProgressRepository(context: Context) {
         private const val KEY_TUTORIAL_SEEN = "tutorial_seen"
         private const val KEY_ADS_REMOVED = "ads_removed"
         private const val KEY_COMPLETED_DAILIES = "completed_daily_dates"
+        private const val KEY_PRIVACY_ACCEPTED = "privacy_accepted"
+        private const val KEY_AUTO_CHAPTER_THEME = "auto_chapter_theme"
+        private const val KEY_HIGHEST_UNLOCKED_LEVEL = "highest_unlocked_level"
+        private const val KEY_TOTAL_STARS_EARNED = "total_stars_earned"
 
         private const val KEY_FREE_HINT_PREFIX = "free_hint_used_"
         private const val KEY_SOLVED_COUNT_PREFIX = "solved_count_"
         private const val KEY_BEST_SECONDS_PREFIX = "best_seconds_"
         private const val KEY_SAVED_BOARD_PREFIX = "saved_board_"
         private const val KEY_SEED_COUNTER_PREFIX = "seed_counter_"
+        private const val KEY_LEVEL_STARS_PREFIX = "campaign_stars_"
+        private const val KEY_LEVEL_BEST_SECONDS_PREFIX = "campaign_best_seconds_"
 
         private const val FREE_DAILY_HINTS_PER_DAY = 1
         private const val NO_BEST_TIME = -1

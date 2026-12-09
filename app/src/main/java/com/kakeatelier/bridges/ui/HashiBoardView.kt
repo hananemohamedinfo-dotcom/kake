@@ -1,11 +1,18 @@
 package com.kakeatelier.bridges.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.Build
 import android.util.AttributeSet
@@ -16,27 +23,32 @@ import android.view.ViewConfiguration
 import android.view.animation.DecelerateInterpolator
 import androidx.core.view.ViewCompat
 import com.kakeatelier.bridges.engine.BoardState
+import com.kakeatelier.bridges.engine.ChapterSeason
 import com.kakeatelier.bridges.engine.EdgeKey
 import com.kakeatelier.bridges.engine.HintStep
 import com.kakeatelier.bridges.engine.Island
+import com.kakeatelier.bridges.engine.PaperTheme
 import com.kakeatelier.bridges.engine.Puzzle
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
- * Custom high-FPS hydrographic drafting board view for KAKÉ.
+ * Custom high-FPS studio drafting board view for KAKÉ V3.
  *
- * Supports:
- * - Procedural maritime porcelain grain & chart coordinate hairlines
- * - Glazed island tiles with crisp rim elevation, tabular numerals, sea-pine satisfied pulse,
- *   and colorblind-accessible crimson dashed error rings
+ * Features:
+ * - 6 procedural chapter atmosphere canvas backdrops (Seigaiha waves, Bamboo Mist, Kumiko lattice,
+ *   Alpine compass ticks, Sakura blossom watermarks, Midnight Observatory orbital arcs)
+ * - 3D sculpted ceramic/stone island discs with dual-layer shadows, radial specular glaze sheen,
+ *   live radial progress arc (currentDegree / targetDegree), satisfied metallic double rim + pip,
+ *   and colorblind-accessible crimson dashed error halos
  * - Single & parallel double bridges with warm-brass anchor rivets
- * - Three fluid input methods: drag island-to-island, tap span corridor, tap-island then tap-neighbor
- * - Long-press cluster inspection highlighting connected components
- * - Pinch-to-zoom, panning, and animated resetViewport()
- * - Hint pulse reticle and live previewOnly mode for the Home screen hero panel
+ * - BFS celebratory luminous completion wave sweeping across bridges and islands
+ * - Fluid drag, tap-corridor, tap-island-to-neighbor, long-press cluster highlight, pinch/pan
  */
 class HashiBoardView @JvmOverloads constructor(
     context: Context,
@@ -61,6 +73,7 @@ class HashiBoardView @JvmOverloads constructor(
         }
 
     private var palette: ThemePalette = ThemePalette.PORCELAIN_INDIGO
+    private var chapterSeason: ChapterSeason? = null
     private var boardState: BoardState? = null
     private var islandById: Map<Int, Island> = emptyMap()
     private var activeHint: HintStep? = null
@@ -123,9 +136,36 @@ class HashiBoardView @JvmOverloads constructor(
     private var tutorialFlowFraction: Float = 0f
     private var tutorialAnimator: ValueAnimator? = null
 
+    // Celebratory BFS completion wave state
+    private var completionWaveProgress: Float = -1f
+    private var completionWaveAnimator: ValueAnimator? = null
+    private val completionIslandDepth = HashMap<Int, Float>()
+
     private var resetViewportAnimator: ValueAnimator? = null
 
+    // Reusable geometry & shaders (zero allocations in onDraw)
+    private val arcRect = RectF()
+    private val motifRect = RectF()
+    private val motifPath = Path()
+    private val sheenMatrix = Matrix()
+    private var lightSheenShader: RadialGradient = createSheenShader(isDark = false)
+    private var darkSheenShader: RadialGradient = createSheenShader(isDark = true)
+    private val corridorDashEffect = DashPathEffect(floatArrayOf(2.5f * density, 6.5f * density), 0f)
+    private val tutorialDashEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
+    private val sightlineDashEffect = DashPathEffect(floatArrayOf(4f * density, 5f * density), 0f)
+    private val blockedDashEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
+    private val previewBlockedDashEffect = DashPathEffect(floatArrayOf(5f * density, 5f * density), 0f)
+    private val hintDashEffect = DashPathEffect(floatArrayOf(6f * density, 4.5f * density), 0f)
+    private val errorDashEffect = DashPathEffect(floatArrayOf(4.5f * density, 3.5f * density), 0f)
+
     // Reusable Paints (zero allocations in onDraw)
+    private val backdropStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val backdropFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val corridorDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -155,6 +195,10 @@ class HashiBoardView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
+    private val bridgeGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
     private val bridgePreviewPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -166,16 +210,39 @@ class HashiBoardView @JvmOverloads constructor(
     private val brassPinPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val ambientShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val islandShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val islandFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val islandSheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val islandBevelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
     private val islandRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
+    private val progressArcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val progressTipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val islandInnerRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+    }
+    private val pipFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val pipStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
     private val errorDashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -184,7 +251,7 @@ class HashiBoardView @JvmOverloads constructor(
     }
     private val numeralPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         fontFeatureSettings = "tnum"
     }
     private val pulseRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -241,6 +308,20 @@ class HashiBoardView @JvmOverloads constructor(
         isFocusable = true
     }
 
+    private fun createSheenShader(isDark: Boolean): RadialGradient {
+        val highlight = if (isDark) 0x30FFFFFF else 0xA8FFFFFF.toInt()
+        val mid = if (isDark) 0x0AFFFFFF else 0x1EFFFFFF
+        val edge = if (isDark) 0x26000000 else 0x1218283C
+        return RadialGradient(
+            -0.34f,
+            -0.34f,
+            1.28f,
+            intArrayOf(highlight, mid, edge),
+            floatArrayOf(0f, 0.56f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
+
     fun applyPalette(newPalette: ThemePalette) {
         palette = newPalette
         grainPaint.color = ThemePalette.withAlpha(newPalette.rim, if (newPalette.isDark) 18 else 14)
@@ -255,9 +336,104 @@ class HashiBoardView @JvmOverloads constructor(
         clusterBridgePaint.color = ThemePalette.withAlpha(newPalette.brassPin, 115)
         brassPinPaint.color = newPalette.brassPin
         islandShadowPaint.color = newPalette.islandShadow
+        ambientShadowPaint.color = ThemePalette.withAlpha(
+            newPalette.rim,
+            if (newPalette.isDark) 42 else 18
+        )
+        islandBevelPaint.color = ThemePalette.withAlpha(
+            newPalette.rim,
+            if (newPalette.isDark) 58 else 26
+        )
         errorDashPaint.color = newPalette.errorCrimson
         blockedFlashPaint.color = newPalette.errorCrimson
         invalidate()
+    }
+
+    fun setChapterSeason(season: ChapterSeason?) {
+        chapterSeason = season
+        invalidate()
+    }
+
+    /**
+     * Sweeps a luminous golden-emerald BFS cascade wave across all bridges and islands over ~650ms,
+     * with subtle island scale-pop & glowing halos when a board is solved.
+     */
+    fun playCompletionWave(onComplete: (() -> Unit)? = null) {
+        completionWaveAnimator?.cancel()
+        val state = boardState
+        if (state == null || state.puzzle.islands.isEmpty()) {
+            completionWaveProgress = -1f
+            onComplete?.invoke()
+            return
+        }
+
+        // Compute BFS hop distance from the island closest to the geometric center of the grid
+        val islands = state.puzzle.islands
+        val centerCol = (state.puzzle.cols - 1) * 0.5f
+        val centerRow = (state.puzzle.rows - 1) * 0.5f
+        val startIsland = islands.minByOrNull {
+            hypot((it.col - centerCol).toDouble(), (it.row - centerRow).toDouble())
+        } ?: islands.first()
+
+        val adj = HashMap<Int, MutableList<Int>>(islands.size * 2)
+        for ((edge, count) in state.bridges) {
+            if (count > 0) {
+                adj.getOrPut(edge.a) { ArrayList(4) }.add(edge.b)
+                adj.getOrPut(edge.b) { ArrayList(4) }.add(edge.a)
+            }
+        }
+
+        val depthMap = HashMap<Int, Int>(islands.size * 2)
+        val queue = ArrayDeque<Int>()
+        depthMap[startIsland.id] = 0
+        queue.addLast(startIsland.id)
+        var maxDepth = 0
+
+        while (queue.isNotEmpty()) {
+            val curr = queue.removeFirst()
+            val currD = depthMap[curr] ?: 0
+            val neighbors = adj[curr] ?: continue
+            for (next in neighbors) {
+                if (!depthMap.containsKey(next)) {
+                    val nd = currD + 1
+                    depthMap[next] = nd
+                    if (nd > maxDepth) maxDepth = nd
+                    queue.addLast(next)
+                }
+            }
+        }
+
+        val denom = maxDepth.coerceAtLeast(1).toFloat()
+        completionIslandDepth.clear()
+        for (island in islands) {
+            val d = depthMap[island.id]
+            completionIslandDepth[island.id] = if (d != null) d / denom else 1f
+        }
+
+        var cancelled = false
+        completionWaveProgress = 0f
+        completionWaveAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = COMPLETION_WAVE_DURATION_MS
+            interpolator = DecelerateInterpolator(1.15f)
+            addUpdateListener { anim ->
+                completionWaveProgress = anim.animatedValue as Float
+                invalidate()
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationCancel(animation: Animator) {
+                    cancelled = true
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    completionWaveProgress = -1f
+                    invalidate()
+                    if (!cancelled) {
+                        onComplete?.invoke()
+                    }
+                }
+            })
+            start()
+        }
     }
 
     fun setBoardState(newState: BoardState, resetView: Boolean = false) {
@@ -272,6 +448,9 @@ class HashiBoardView @JvmOverloads constructor(
             activeHint = null
             stopHintPulse()
             pulseStartTimes.clear()
+            completionWaveAnimator?.cancel()
+            completionWaveProgress = -1f
+            completionIslandDepth.clear()
         }
 
         val nowSatisfied = newState.puzzle.islands
@@ -417,7 +596,6 @@ class HashiBoardView @JvmOverloads constructor(
     private fun updateGestureExclusion(w: Int, h: Int) {
         if (previewMode || w <= 0 || h <= 0) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Android limits exclusion to 200dp vertical per edge; center band covers main drag area
             val edgeWidth = (36f * density).toInt().coerceAtMost(w / 4)
             val maxBand = (196f * density).toInt().coerceAtMost(h)
             val topY = ((h - maxBand) / 2).coerceAtLeast(0)
@@ -474,7 +652,7 @@ class HashiBoardView @JvmOverloads constructor(
     private fun screenX(col: Int): Float = (baseOriginX + col * baseCellSize) * zoomScale + panX
     private fun screenY(row: Int): Float = (baseOriginY + row * baseCellSize) * zoomScale + panY
     private fun scaledCell(): Float = baseCellSize * zoomScale
-    private fun islandRadius(): Float = scaledCell() * if (previewMode) 0.35f else 0.36f
+    private fun islandRadius(): Float = scaledCell() * if (previewMode) 0.36f else 0.39f
 
     private fun clampPan() {
         val puzzle = boardState?.puzzle ?: return
@@ -493,6 +671,18 @@ class HashiBoardView @JvmOverloads constructor(
         listener?.onViewportTransformChanged(isViewportTransformed())
     }
 
+    private fun resolveActiveSeason(): ChapterSeason {
+        chapterSeason?.let { return it }
+        return when (palette.theme) {
+            PaperTheme.PORCELAIN_INDIGO -> ChapterSeason.KYOTO_HARBOR
+            PaperTheme.BAMBOO_MIST -> ChapterSeason.BAMBOO_MIST
+            PaperTheme.SUNLIT_CEDAR -> ChapterSeason.AMBER_LANTERN
+            PaperTheme.ALPINE_BLUEPRINT -> ChapterSeason.ALPINE_BLUEPRINT
+            PaperTheme.SAKURA_DAWN -> ChapterSeason.SAKURA_DAWN
+            PaperTheme.DEEP_HARBOR -> ChapterSeason.MIDNIGHT_OBSERVATORY
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawColor(palette.canvas)
@@ -502,6 +692,9 @@ class HashiBoardView @JvmOverloads constructor(
             grainPaint.strokeWidth = 1.15f * density
             canvas.drawPoints(grainPoints, grainPaint)
         }
+
+        // 0. Procedural chapter atmosphere corner/margin motifs
+        drawChapterBackdrop(canvas, resolveActiveSeason())
 
         val state = boardState ?: return
         val puzzle = state.puzzle
@@ -520,10 +713,10 @@ class HashiBoardView @JvmOverloads constructor(
 
         // 2. Active island selection sightlines
         if (!previewMode) {
-            drawSelectionSightlines(canvas, state, cell)
+            drawSelectionSightlines(canvas, state)
         }
 
-        // 3. Placed bridges (single & parallel double) + brass anchor rivets
+        // 3. Placed bridges (single & parallel double) + brass anchor rivets + completion wave glow
         drawPlacedBridges(canvas, state, cell, radius)
 
         // 3b. Interactive tutorial animated drag cue
@@ -535,13 +728,13 @@ class HashiBoardView @JvmOverloads constructor(
         // 4. Live drag candidate preview bridge
         val candidate = dragCandidateEdge
         if (!previewMode && candidate != null) {
-            drawCandidateBridgePreview(canvas, state, candidate, cell, radius)
+            drawCandidateBridgePreview(canvas, state, candidate, cell)
         }
 
         // 5. Blocked crossing flash feedback
         val blocked = blockedFlashEdge
         if (!previewMode && blocked != null && blockedFlashAlpha > 0.01f) {
-            drawBlockedFlash(canvas, blocked, cell, radius)
+            drawBlockedFlash(canvas, blocked, cell)
         }
 
         // 6. Hint target span dashed guide
@@ -550,13 +743,216 @@ class HashiBoardView @JvmOverloads constructor(
             drawHintEdgeGuide(canvas, hint, cell, radius)
         }
 
-        // 7. Glazed islands, tabular numerals, satisfied pulses, and colorblind error rings
+        // 7. 3D sculpted ceramic islands, live progress arcs, numerals, satisfied pulses & wave pop
         drawIslands(canvas, state, cell, radius)
 
         // 8. Hint primary island reticle
         if (!previewMode && hint != null) {
             drawHintIslandReticle(canvas, hint, radius)
         }
+    }
+
+    private fun drawChapterBackdrop(canvas: Canvas, season: ChapterSeason) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+
+        val strokeAlpha = if (palette.isDark) 34 else 24
+        val accentAlpha = if (palette.isDark) 28 else 18
+        backdropStrokePaint.color = ThemePalette.withAlpha(palette.bridge, strokeAlpha)
+        backdropStrokePaint.strokeWidth = (if (previewMode) 0.9f else 1.25f) * density
+        backdropFillPaint.color = ThemePalette.withAlpha(palette.brassPin, accentAlpha)
+
+        when (season) {
+            ChapterSeason.KYOTO_HARBOR -> drawSeigaihaWaves(canvas, w, h)
+            ChapterSeason.BAMBOO_MIST -> drawBambooStalks(canvas, w, h)
+            ChapterSeason.AMBER_LANTERN -> drawKumikoLattice(canvas, w, h)
+            ChapterSeason.ALPINE_BLUEPRINT -> drawAlpineCompass(canvas, w, h)
+            ChapterSeason.SAKURA_DAWN -> drawSakuraWatermarks(canvas, w, h)
+            ChapterSeason.MIDNIGHT_OBSERVATORY -> drawObservatoryArcs(canvas, w, h)
+        }
+    }
+
+    private fun drawSeigaihaWaves(canvas: Canvas, w: Float, h: Float) {
+        val unit = min(w, h) * (if (previewMode) 0.16f else 0.115f)
+        // Bottom-left concentric wave scallops
+        for (row in 0..1) {
+            val y = h - row * unit * 0.58f
+            val xOffset = if (row % 2 == 0) 0f else unit * 0.85f
+            for (col in 0..2) {
+                val cx = xOffset + col * unit * 1.7f
+                for (ring in 1..3) {
+                    val r = unit * (0.34f * ring)
+                    motifRect.set(cx - r, y - r, cx + r, y + r)
+                    canvas.drawArc(motifRect, 180f, 180f, false, backdropStrokePaint)
+                }
+            }
+        }
+        // Top-right mirrored wave scallops
+        for (col in 0..1) {
+            val cx = w - col * unit * 1.65f - unit * 0.35f
+            val cy = unit * 0.15f
+            for (ring in 1..3) {
+                val r = unit * (0.32f * ring)
+                motifRect.set(cx - r, cy - r, cx + r, cy + r)
+                canvas.drawArc(motifRect, 0f, 180f, false, backdropStrokePaint)
+            }
+        }
+    }
+
+    private fun drawBambooStalks(canvas: Canvas, w: Float, h: Float) {
+        val margin = min(w, h) * 0.045f
+        val seg = h * 0.22f
+        val stalkPositions = floatArrayOf(margin, margin * 2.1f, w - margin * 1.3f)
+        for (idx in stalkPositions.indices) {
+            val sx = stalkPositions[idx]
+            val tilt = if (idx == 1) 4f * density else -3f * density
+            backdropStrokePaint.strokeWidth = (if (idx == 0) 1.6f else 1.15f) * density
+            canvas.drawLine(sx, h * 0.08f, sx + tilt, h * 0.92f, backdropStrokePaint)
+            var ny = h * 0.18f + (idx * seg * 0.27f)
+            while (ny < h * 0.88f) {
+                val t = (ny - h * 0.08f) / (h * 0.84f)
+                val cx = sx + tilt * t
+                // Bamboo internode joint
+                canvas.drawLine(cx - 4.5f * density, ny, cx + 4.5f * density, ny, backdropStrokePaint)
+                // Delicate bamboo leaf stroke
+                val dir = if (idx == 2) -1f else 1f
+                val leafLen = (if (previewMode) 12f else 22f) * density
+                canvas.drawLine(cx, ny, cx + dir * leafLen, ny - leafLen * 0.55f, backdropStrokePaint)
+                canvas.drawLine(cx, ny + 3f * density, cx + dir * leafLen * 0.72f, ny - leafLen * 0.12f, backdropStrokePaint)
+                ny += seg
+            }
+        }
+    }
+
+    private fun drawKumikoLattice(canvas: Canvas, w: Float, h: Float) {
+        val step = min(w, h) * (if (previewMode) 0.14f else 0.095f)
+        // Top-left geometric kumiko diamonds
+        for (i in 0..2) {
+            for (j in 0..(2 - i)) {
+                val cx = step * (0.6f + i * 1.15f)
+                val cy = step * (0.6f + j * 1.15f)
+                drawKumikoDiamond(canvas, cx, cy, step * 0.48f)
+            }
+        }
+        // Bottom-right geometric kumiko diamonds
+        for (i in 0..2) {
+            for (j in 0..(2 - i)) {
+                val cx = w - step * (0.6f + i * 1.15f)
+                val cy = h - step * (0.6f + j * 1.15f)
+                drawKumikoDiamond(canvas, cx, cy, step * 0.48f)
+            }
+        }
+    }
+
+    private fun drawKumikoDiamond(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+        motifPath.reset()
+        motifPath.moveTo(cx, cy - r)
+        motifPath.lineTo(cx + r, cy)
+        motifPath.lineTo(cx, cy + r)
+        motifPath.lineTo(cx - r, cy)
+        motifPath.close()
+        canvas.drawPath(motifPath, backdropStrokePaint)
+        canvas.drawLine(cx - r * 0.55f, cy, cx + r * 0.55f, cy, backdropStrokePaint)
+        canvas.drawLine(cx, cy - r * 0.55f, cx, cy + r * 0.55f, backdropStrokePaint)
+    }
+
+    private fun drawAlpineCompass(canvas: Canvas, w: Float, h: Float) {
+        val r = min(w, h) * (if (previewMode) 0.24f else 0.17f)
+        // Top-right drafting protractor arc + calibrated degree ticks
+        val trX = w - r * 0.12f
+        val trY = r * 0.12f
+        motifRect.set(trX - r, trY - r, trX + r, trY + r)
+        canvas.drawArc(motifRect, 90f, 90f, false, backdropStrokePaint)
+        motifRect.set(trX - r * 0.72f, trY - r * 0.72f, trX + r * 0.72f, trY + r * 0.72f)
+        canvas.drawArc(motifRect, 90f, 90f, false, backdropStrokePaint)
+
+        for (deg in 90..180 step 15) {
+            val rad = deg * PI / 180.0
+            val inner = if (deg % 30 == 0) r * 0.80f else r * 0.88f
+            val cosA = cos(rad).toFloat()
+            val sinA = sin(rad).toFloat()
+            canvas.drawLine(
+                trX + cosA * inner,
+                trY + sinA * inner,
+                trX + cosA * r,
+                trY + sinA * r,
+                backdropStrokePaint
+            )
+        }
+
+        // Bottom-left architectural crosshair & compass arc
+        val blX = r * 0.12f
+        val blY = h - r * 0.12f
+        motifRect.set(blX - r * 0.85f, blY - r * 0.85f, blX + r * 0.85f, blY + r * 0.85f)
+        canvas.drawArc(motifRect, 270f, 90f, false, backdropStrokePaint)
+        val cross = r * 0.26f
+        canvas.drawLine(blX + r * 0.22f, blY - r * 0.35f, blX + r * 0.22f + cross, blY - r * 0.35f, backdropStrokePaint)
+        canvas.drawLine(blX + r * 0.22f + cross * 0.5f, blY - r * 0.35f - cross * 0.5f, blX + r * 0.22f + cross * 0.5f, blY - r * 0.35f + cross * 0.5f, backdropStrokePaint)
+    }
+
+    private fun drawSakuraWatermarks(canvas: Canvas, w: Float, h: Float) {
+        val petalR = min(w, h) * (if (previewMode) 0.12f else 0.085f)
+        drawSakuraBlossom(canvas, w - petalR * 1.15f, petalR * 1.15f, petalR, 14f)
+        drawSakuraBlossom(canvas, petalR * 1.25f, h - petalR * 1.2f, petalR * 0.85f, -22f)
+        // Subtle drifting single petal accents
+        canvas.drawCircle(w * 0.18f, h * 0.12f, 2.2f * density, backdropFillPaint)
+        canvas.drawCircle(w * 0.84f, h * 0.86f, 2.6f * density, backdropFillPaint)
+    }
+
+    private fun drawSakuraBlossom(canvas: Canvas, cx: Float, cy: Float, radius: Float, rotationDeg: Float) {
+        canvas.save()
+        canvas.translate(cx, cy)
+        canvas.rotate(rotationDeg)
+        for (i in 0 until 5) {
+            motifPath.reset()
+            motifPath.moveTo(0f, -radius * 0.18f)
+            motifPath.quadTo(radius * 0.42f, -radius * 0.52f, radius * 0.14f, -radius)
+            motifPath.lineTo(0f, -radius * 0.84f)
+            motifPath.lineTo(-radius * 0.14f, -radius)
+            motifPath.quadTo(-radius * 0.42f, -radius * 0.52f, 0f, -radius * 0.18f)
+            motifPath.close()
+            canvas.drawPath(motifPath, backdropStrokePaint)
+            canvas.rotate(72f)
+        }
+        canvas.drawCircle(0f, 0f, radius * 0.14f, backdropFillPaint)
+        canvas.restore()
+    }
+
+    private fun drawObservatoryArcs(canvas: Canvas, w: Float, h: Float) {
+        val r = min(w, h) * (if (previewMode) 0.28f else 0.22f)
+        // Upper-right orbital arcs
+        val ox = w * 0.94f
+        val oy = h * 0.08f
+        motifRect.set(ox - r, oy - r, ox + r, oy + r)
+        canvas.drawArc(motifRect, 80f, 110f, false, backdropStrokePaint)
+        motifRect.set(ox - r * 0.65f, oy - r * 0.65f, ox + r * 0.65f, oy + r * 0.65f)
+        canvas.drawArc(motifRect, 95f, 95f, false, backdropStrokePaint)
+
+        // Lower-left celestial meridian
+        val lx = w * 0.06f
+        val ly = h * 0.92f
+        motifRect.set(lx - r * 0.85f, ly - r * 0.85f, lx + r * 0.85f, ly + r * 0.85f)
+        canvas.drawArc(motifRect, 260f, 105f, false, backdropStrokePaint)
+
+        // 4-point star sparkles
+        val starR = (if (previewMode) 4f else 6f) * density
+        drawFourPointStar(canvas, w * 0.82f, h * 0.13f, starR)
+        drawFourPointStar(canvas, w * 0.14f, h * 0.85f, starR * 0.85f)
+        drawFourPointStar(canvas, w * 0.11f, h * 0.16f, starR * 0.6f)
+        canvas.drawCircle(w * 0.74f, h * 0.08f, 1.8f * density, backdropFillPaint)
+        canvas.drawCircle(w * 0.24f, h * 0.91f, 1.8f * density, backdropFillPaint)
+    }
+
+    private fun drawFourPointStar(canvas: Canvas, cx: Float, cy: Float, r: Float) {
+        motifPath.reset()
+        motifPath.moveTo(cx, cy - r)
+        motifPath.quadTo(cx, cy, cx + r, cy)
+        motifPath.quadTo(cx, cy, cx, cy + r)
+        motifPath.quadTo(cx, cy, cx - r, cy)
+        motifPath.quadTo(cx, cy, cx, cy - r)
+        motifPath.close()
+        canvas.drawPath(motifPath, backdropFillPaint)
     }
 
     private fun drawDraftingGrid(canvas: Canvas, puzzle: Puzzle, cell: Float) {
@@ -579,16 +975,12 @@ class HashiBoardView @JvmOverloads constructor(
         if (!previewMode) {
             val tick = (cell * 0.28f).coerceIn(6f * density, 14f * density)
             frameTickPaint.strokeWidth = 1.25f * density
-            // Top-left
             canvas.drawLine(left, top, left + tick, top, frameTickPaint)
             canvas.drawLine(left, top, left, top + tick, frameTickPaint)
-            // Top-right
             canvas.drawLine(right - tick, top, right, top, frameTickPaint)
             canvas.drawLine(right, top, right, top + tick, frameTickPaint)
-            // Bottom-left
             canvas.drawLine(left, bottom, left + tick, bottom, frameTickPaint)
             canvas.drawLine(left, bottom - tick, left, bottom, frameTickPaint)
-            // Bottom-right
             canvas.drawLine(right - tick, bottom, right, bottom, frameTickPaint)
             canvas.drawLine(right, bottom - tick, right, bottom, frameTickPaint)
         }
@@ -596,8 +988,8 @@ class HashiBoardView @JvmOverloads constructor(
 
     private fun drawCorridorGuides(canvas: Canvas, state: BoardState, radius: Float) {
         corridorDotPaint.strokeWidth = (1.35f * density).coerceAtLeast(1f)
-        corridorDotPaint.pathEffect = DashPathEffect(floatArrayOf(2.5f * density, 6.5f * density), 0f)
-        val inset = radius * 1.15f
+        corridorDotPaint.pathEffect = corridorDashEffect
+        val inset = radius * 1.14f
 
         for (edge in state.puzzle.validEdges) {
             if (state.countOn(edge) > 0) continue
@@ -638,26 +1030,25 @@ class HashiBoardView @JvmOverloads constructor(
         val ey = by - uy * (radius * 1.1f)
 
         tutorialTrackPaint.strokeWidth = (cell * 0.08f).coerceIn(2.5f * density, 5.5f * density)
-        tutorialTrackPaint.pathEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
+        tutorialTrackPaint.pathEffect = tutorialDashEffect
         canvas.drawLine(sx, sy, ex, ey, tutorialTrackPaint)
         tutorialTrackPaint.pathEffect = null
 
-        // Gliding brass beacon showing drag direction A -> B
         val t = tutorialFlowFraction
         val gx = sx + (ex - sx) * t
         val gy = sy + (ey - sy) * t
-        val fadeAlpha = (kotlin.math.sin(t * Math.PI).toFloat() * 235f).toInt().coerceIn(30, 235)
+        val fadeAlpha = (sin(t * PI).toFloat() * 235f).toInt().coerceIn(30, 235)
         tutorialDotPaint.color = ThemePalette.withAlpha(palette.brassPin, fadeAlpha)
         canvas.drawCircle(gx, gy, (8f * density).coerceIn(6f * density, radius * 0.45f), tutorialDotPaint)
         tutorialDotPaint.color = ThemePalette.withAlpha(palette.surfaceTile, fadeAlpha)
-        canvas.drawCircle(gx, gy, (3.2f * density), tutorialDotPaint)
+        canvas.drawCircle(gx, gy, 3.2f * density, tutorialDotPaint)
     }
 
-    private fun drawSelectionSightlines(canvas: Canvas, state: BoardState, cell: Float) {
+    private fun drawSelectionSightlines(canvas: Canvas, state: BoardState) {
         val activeId = dragStartIslandId ?: selectedIslandId ?: return
         val origin = islandById[activeId] ?: return
         sightlinePaint.strokeWidth = (1.5f * density).coerceAtLeast(1.2f)
-        sightlinePaint.pathEffect = DashPathEffect(floatArrayOf(4f * density, 5f * density), 0f)
+        sightlinePaint.pathEffect = sightlineDashEffect
 
         val ox = screenX(origin.col)
         val oy = screenY(origin.row)
@@ -677,14 +1068,15 @@ class HashiBoardView @JvmOverloads constructor(
         cell: Float,
         radius: Float
     ) {
-        val strokeW = (cell * if (previewMode) 0.085f else 0.082f)
-            .coerceIn(1.8f * density, 5.2f * density)
-        val doubleOffset = (cell * 0.095f).coerceIn(2.6f * density, 6.2f * density)
-        val pinRadius = (strokeW * 0.56f).coerceIn(1.5f * density, 3.2f * density)
+        val strokeW = (cell * if (previewMode) 0.085f else 0.084f)
+            .coerceIn(1.8f * density, 5.4f * density)
+        val doubleOffset = (cell * 0.098f).coerceIn(2.6f * density, 6.4f * density)
+        val pinRadius = (strokeW * 0.56f).coerceIn(1.5f * density, 3.3f * density)
         val inset = radius * 0.96f
 
         bridgePaint.strokeWidth = strokeW
         clusterBridgePaint.strokeWidth = strokeW * 2.5f
+        val waveActive = completionWaveProgress >= 0f
 
         for ((edge, count) in state.bridges) {
             if (count <= 0) continue
@@ -715,6 +1107,34 @@ class HashiBoardView @JvmOverloads constructor(
             if (inCluster) {
                 canvas.drawLine(sx, sy, ex, ey, clusterBridgePaint)
             }
+
+            // Celebratory BFS wave golden-emerald glow on bridges
+            var waveGlow = 0f
+            if (waveActive) {
+                val depthA = completionIslandDepth[edge.a] ?: 0f
+                val depthB = completionIslandDepth[edge.b] ?: 0f
+                val edgeStart = min(depthA, depthB) * 0.62f
+                val local = ((completionWaveProgress - edgeStart) / 0.36f).coerceIn(0f, 1f)
+                if (local > 0f && local < 1f) {
+                    waveGlow = sin(local * PI).toFloat()
+                }
+            }
+
+            if (waveGlow > 0.02f) {
+                bridgeGlowPaint.strokeWidth = strokeW * (2.3f + waveGlow * 0.9f)
+                bridgeGlowPaint.color = ThemePalette.withAlpha(
+                    palette.brassPin,
+                    (waveGlow * 170f).toInt().coerceIn(0, 255)
+                )
+                if (count == 1) {
+                    canvas.drawLine(sx, sy, ex, ey, bridgeGlowPaint)
+                } else {
+                    canvas.drawLine(sx + px * doubleOffset, sy + py * doubleOffset, ex + px * doubleOffset, ey + py * doubleOffset, bridgeGlowPaint)
+                    canvas.drawLine(sx - px * doubleOffset, sy - py * doubleOffset, ex - px * doubleOffset, ey - py * doubleOffset, bridgeGlowPaint)
+                }
+            }
+
+            bridgePaint.color = if (waveGlow > 0.25f) palette.satisfiedRim else palette.bridge
 
             if (count == 1) {
                 canvas.drawLine(sx, sy, ex, ey, bridgePaint)
@@ -768,14 +1188,14 @@ class HashiBoardView @JvmOverloads constructor(
                 }
             }
         }
+        bridgePaint.color = palette.bridge
     }
 
     private fun drawCandidateBridgePreview(
         canvas: Canvas,
         state: BoardState,
         edge: EdgeKey,
-        cell: Float,
-        radius: Float
+        cell: Float
     ) {
         val a = islandById[edge.a] ?: return
         val b = islandById[edge.b] ?: return
@@ -791,21 +1211,17 @@ class HashiBoardView @JvmOverloads constructor(
             ThemePalette.withAlpha(palette.brassPin, 210)
         }
         bridgePreviewPaint.strokeWidth = (cell * 0.10f).coerceIn(2.4f * density, 5.6f * density)
-        bridgePreviewPaint.pathEffect = if (blocked) {
-            DashPathEffect(floatArrayOf(5f * density, 5f * density), 0f)
-        } else {
-            null
-        }
+        bridgePreviewPaint.pathEffect = if (blocked) previewBlockedDashEffect else null
         canvas.drawLine(ax, ay, bx, by, bridgePreviewPaint)
         bridgePreviewPaint.pathEffect = null
     }
 
-    private fun drawBlockedFlash(canvas: Canvas, edge: EdgeKey, cell: Float, radius: Float) {
+    private fun drawBlockedFlash(canvas: Canvas, edge: EdgeKey, cell: Float) {
         val a = islandById[edge.a] ?: return
         val b = islandById[edge.b] ?: return
         blockedFlashPaint.alpha = (blockedFlashAlpha * 230).toInt().coerceIn(0, 255)
         blockedFlashPaint.strokeWidth = (cell * 0.095f).coerceIn(2.5f * density, 5f * density)
-        blockedFlashPaint.pathEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
+        blockedFlashPaint.pathEffect = blockedDashEffect
         canvas.drawLine(screenX(a.col), screenY(a.row), screenX(b.col), screenY(b.row), blockedFlashPaint)
         blockedFlashPaint.pathEffect = null
     }
@@ -837,7 +1253,7 @@ class HashiBoardView @JvmOverloads constructor(
         val alpha = (145 + (95 * hintPulseFraction)).toInt().coerceIn(0, 255)
         hintReticlePaint.color = ThemePalette.withAlpha(guideColor, alpha)
         hintReticlePaint.strokeWidth = (cell * 0.095f).coerceIn(2.4f * density, 5.2f * density)
-        hintReticlePaint.pathEffect = DashPathEffect(floatArrayOf(6f * density, 4.5f * density), 0f)
+        hintReticlePaint.pathEffect = hintDashEffect
 
         val doubleOff = (cell * 0.095f).coerceIn(2.6f * density, 6.2f * density)
         if (hint.recommendedCount == 2) {
@@ -855,13 +1271,17 @@ class HashiBoardView @JvmOverloads constructor(
         cell: Float,
         radius: Float
     ) {
-        val rimStroke = (cell * if (previewMode) 0.055f else 0.052f)
-            .coerceIn(1.3f * density, 3.0f * density)
-        val shadowOffX = (1.2f * density) * zoomScale.coerceAtMost(1.4f)
-        val shadowOffY = (2.2f * density) * zoomScale.coerceAtMost(1.4f)
+        val rimStroke = (cell * if (previewMode) 0.052f else 0.050f)
+            .coerceIn(1.3f * density, 2.9f * density)
+        val progressStroke = (rimStroke * 1.45f).coerceIn(2.2f * density, 4.2f * density)
+        val shadowOffX = (1.3f * density) * zoomScale.coerceAtMost(1.4f)
+        val shadowOffY = (2.6f * density) * zoomScale.coerceAtMost(1.4f)
         val now = System.currentTimeMillis()
+        val activeSheen = if (palette.isDark) darkSheenShader else lightSheenShader
+        islandSheenPaint.shader = activeSheen
+        val waveActive = completionWaveProgress >= 0f
 
-        numeralPaint.textSize = (radius * 1.18f).coerceIn(8.5f * density, 34f * density)
+        numeralPaint.textSize = (radius * 1.12f).coerceIn(8.5f * density, 34f * density)
         val fm = numeralPaint.fontMetrics
         val textCenterOffset = -(fm.ascent + fm.descent) * 0.5f
 
@@ -869,8 +1289,10 @@ class HashiBoardView @JvmOverloads constructor(
             val cx = screenX(island.col)
             val cy = screenY(island.row)
 
-            val isSatisfied = state.isIslandSatisfied(island.id)
-            val isOver = state.isIslandOverConnected(island.id)
+            val currentDeg = state.currentDegree(island.id)
+            val targetDeg = island.targetDegree.coerceAtLeast(1)
+            val isSatisfied = currentDeg == island.targetDegree
+            val isOver = currentDeg > island.targetDegree
             val isSelected = !previewMode && (island.id == selectedIslandId || island.id == dragStartIslandId)
             val isClustered = !previewMode && island.id in highlightedCluster
 
@@ -888,7 +1310,25 @@ class HashiBoardView @JvmOverloads constructor(
                     )
                     pulseRingPaint.strokeWidth = 2.2f * density * (1f - eased * 0.5f)
                     canvas.drawCircle(cx, cy, radius * (1.02f + eased * 0.52f), pulseRingPaint)
-                    scaleBoost = 1f + 0.07f * kotlin.math.sin(progress * Math.PI).toFloat()
+                    scaleBoost = 1f + 0.075f * sin(progress * PI).toFloat()
+                }
+            }
+
+            // Celebratory BFS completion wave island scale-pop & golden-emerald halo
+            var wavePop = 0f
+            if (waveActive) {
+                val depth = completionIslandDepth[island.id] ?: 0f
+                val startT = depth * 0.65f
+                val local = ((completionWaveProgress - startT) / 0.34f).coerceIn(0f, 1f)
+                if (local > 0f && local < 1f) {
+                    wavePop = sin(local * PI).toFloat()
+                    scaleBoost *= (1f + 0.12f * wavePop)
+                    pulseRingPaint.color = ThemePalette.withAlpha(
+                        palette.brassPin,
+                        ((1f - local) * 205f).toInt().coerceIn(0, 255)
+                    )
+                    pulseRingPaint.strokeWidth = (2.6f * density) * (1f - local * 0.45f)
+                    canvas.drawCircle(cx, cy, radius * (1.04f + local * 0.58f), pulseRingPaint)
                 }
             }
 
@@ -908,10 +1348,11 @@ class HashiBoardView @JvmOverloads constructor(
                 canvas.drawCircle(cx, cy, r + 3.2f * density, pulseRingPaint)
             }
 
-            // Directional glazed tile shadow
+            // 1. Multi-layer directional ceramic drop shadow (soft ambient + crisp contact)
+            canvas.drawCircle(cx + shadowOffX * 0.55f, cy + shadowOffY * 1.55f, r * 1.035f, ambientShadowPaint)
             canvas.drawCircle(cx + shadowOffX, cy + shadowOffY, r, islandShadowPaint)
 
-            // Tile glaze fill
+            // 2. Ceramic glaze base fill
             islandFillPaint.color = when {
                 isOver -> palette.errorFill
                 isSatisfied -> palette.satisfiedFill
@@ -919,32 +1360,85 @@ class HashiBoardView @JvmOverloads constructor(
             }
             canvas.drawCircle(cx, cy, r, islandFillPaint)
 
-            // Tile outer rim
+            // 3. Subtle top-left radial specular ceramic sheen (zero-allocation Matrix transform)
+            sheenMatrix.setScale(r, r)
+            sheenMatrix.postTranslate(cx, cy)
+            activeSheen.setLocalMatrix(sheenMatrix)
+            canvas.drawCircle(cx, cy, r, islandSheenPaint)
+
+            // 4. Subtle bottom-right inner bevel arc for 3D stone/ceramic tactile depth
+            val bevelR = r - rimStroke * 0.85f
+            if (bevelR > 2f) {
+                arcRect.set(cx - bevelR, cy - bevelR, cx + bevelR, cy + bevelR)
+                islandBevelPaint.strokeWidth = (1.1f * density).coerceAtMost(rimStroke * 0.8f)
+                canvas.drawArc(arcRect, 18f, 92f, false, islandBevelPaint)
+            }
+
+            // 5. Crisp outer rim (softened slightly when showing partial live radial progress arc)
+            val hasPartialProgress = currentDeg > 0 && !isSatisfied && !isOver
             islandRimPaint.strokeWidth = rimStroke
             islandRimPaint.color = when {
                 isOver -> palette.errorCrimson
-                isSatisfied -> palette.satisfiedRim
+                isSatisfied -> if (wavePop > 0.25f) palette.brassPin else palette.satisfiedRim
                 isSelected -> palette.brassPin
+                hasPartialProgress -> ThemePalette.withAlpha(palette.rim, if (palette.isDark) 115 else 85)
                 else -> palette.rim
             }
             canvas.drawCircle(cx, cy, r, islandRimPaint)
 
-            // Subtle inner porcelain glaze ring on satisfied islands (non-color redundancy)
-            if (isSatisfied && !previewMode) {
-                islandInnerRingPaint.strokeWidth = 1.0f * density
-                islandInnerRingPaint.color = ThemePalette.withAlpha(palette.satisfiedRim, 95)
-                canvas.drawCircle(cx, cy, r * 0.78f, islandInnerRingPaint)
+            // 6. LIVE RADIAL PROGRESS ARC (sweeps from -90° proportional to currentDegree / targetDegree)
+            if (hasPartialProgress) {
+                val fraction = (currentDeg.toFloat() / targetDeg.toFloat()).coerceIn(0f, 1f)
+                val sweep = 360f * fraction
+                arcRect.set(cx - r, cy - r, cx + r, cy + r)
+                progressArcPaint.strokeWidth = progressStroke
+                progressArcPaint.color = palette.bridge
+                canvas.drawArc(arcRect, -90f, sweep, false, progressArcPaint)
+
+                // Gleaming leading bead at arc tip
+                if (!previewMode) {
+                    val tipRad = (-90.0 + sweep) * PI / 180.0
+                    val tx = cx + cos(tipRad).toFloat() * r
+                    val ty = cy + sin(tipRad).toFloat() * r
+                    progressTipPaint.color = palette.brassPin
+                    canvas.drawCircle(tx, ty, progressStroke * 0.52f, progressTipPaint)
+                }
             }
 
-            // Colorblind accessibility: dashed crimson halo on over-connected islands
+            // 7. Satisfied ceramic double metallic rim + subtle top-right completion pip
+            if (isSatisfied) {
+                islandInnerRingPaint.strokeWidth = (1.15f * density).coerceAtLeast(1f)
+                islandInnerRingPaint.color = ThemePalette.withAlpha(
+                    if (wavePop > 0.25f) palette.brassPin else palette.satisfiedRim,
+                    if (palette.isDark) 145 else 115
+                )
+                canvas.drawCircle(cx, cy, r * 0.81f, islandInnerRingPaint)
+
+                if (!previewMode) {
+                    val pipDist = r * 0.78f
+                    val pipX = cx + pipDist * 0.7071f
+                    val pipY = cy - pipDist * 0.7071f
+                    val pipR = (r * 0.21f).coerceIn(3.0f * density, 5.2f * density)
+
+                    pipFillPaint.color = palette.satisfiedRim
+                    canvas.drawCircle(pipX, pipY, pipR, pipFillPaint)
+                    pipStrokePaint.color = palette.surfaceTile
+                    pipStrokePaint.strokeWidth = (1.25f * density)
+                    canvas.drawCircle(pipX, pipY, pipR, pipStrokePaint)
+                    pipFillPaint.color = palette.surfaceTile
+                    canvas.drawCircle(pipX, pipY, pipR * 0.34f, pipFillPaint)
+                }
+            }
+
+            // 8. Colorblind accessibility: dashed crimson halo on over-connected islands
             if (isOver && !previewMode) {
                 errorDashPaint.strokeWidth = 2.0f * density
-                errorDashPaint.pathEffect = DashPathEffect(floatArrayOf(4.5f * density, 3.5f * density), 0f)
+                errorDashPaint.pathEffect = errorDashEffect
                 canvas.drawCircle(cx, cy, r + 3.6f * density, errorDashPaint)
                 errorDashPaint.pathEffect = null
             }
 
-            // Crisp tabular numeral
+            // 9. Crisp bold tabular numeral
             numeralPaint.color = when {
                 isOver -> palette.errorCrimson
                 isSatisfied -> palette.satisfiedRim
@@ -1040,7 +1534,6 @@ class HashiBoardView @JvmOverloads constructor(
                     return true
                 }
 
-                // Single-finger pan when dragging on empty chart water (especially while zoomed)
                 if (startId == null && (isPanning || moved > touchSlop * 1.15f)) {
                     isPanning = true
                     panX += curX - lastPanX
@@ -1077,7 +1570,6 @@ class HashiBoardView @JvmOverloads constructor(
                     return true
                 }
 
-                // 1. Completed drag from Island A toward valid orthogonal neighbor B
                 if (candidate != null) {
                     selectedIslandId = null
                     clearClusterHighlight()
@@ -1086,7 +1578,6 @@ class HashiBoardView @JvmOverloads constructor(
                     return true
                 }
 
-                // 2. Tap interaction
                 val moved = hypot(event.x - downX, event.y - downY)
                 if (moved <= touchSlop * 1.4f) {
                     handleTap(state, event.x, event.y, startId)
@@ -1134,7 +1625,6 @@ class HashiBoardView @JvmOverloads constructor(
             return
         }
 
-        // Not on an island -> check direct corridor tap between two visible orthogonal islands
         val tappedEdge = findEdgeAt(state, x, y)
         if (tappedEdge != null) {
             selectedIslandId = null
@@ -1142,7 +1632,6 @@ class HashiBoardView @JvmOverloads constructor(
             return
         }
 
-        // Tapped empty chart water -> deselect
         selectedIslandId = null
     }
 
@@ -1295,6 +1784,7 @@ class HashiBoardView @JvmOverloads constructor(
         blockedFlashAnimator?.cancel()
         hintPulseAnimator?.cancel()
         tutorialAnimator?.cancel()
+        completionWaveAnimator?.cancel()
         resetViewportAnimator?.cancel()
     }
 
@@ -1302,5 +1792,6 @@ class HashiBoardView @JvmOverloads constructor(
         private const val MIN_SCALE = 0.85f
         private const val MAX_SCALE = 3.2f
         private const val PULSE_DURATION_MS = 340L
+        private const val COMPLETION_WAVE_DURATION_MS = 650L
     }
 }

@@ -154,5 +154,70 @@
     <string name="kake_tut_4_title">شبكة واحدة متصلة</string>
     <string name="kake_tut_4_body">لا يمكن للجسور أن تتقاطع، ويجب أن ترتبط كل الجزر في شبكة واحدة. أكمل هذه الخريطة الصغيرة!</string>
     <string name="kake_tut_4_status">اربط الجزر الأربع في شبكة واحدة</string>
+
+    <!-- V3 Seasonal Worlds (12 Contract Keys) -->
+    <string name="kake_season_kyoto">ميناء كيوتو</string>
+    <string name="kake_season_kyoto_sub">أمواج الخزف وبدايات هادئة</string>
+    <string name="kake_season_bamboo">ضباب الخيزران</string>
+    <string name="kake_season_bamboo_sub">غابة الصباح وجسور متوازنة</string>
+    <string name="kake_season_amber">فانوس العنبر</string>
+    <string name="kake_season_amber_sub">دفء خشب الأرز واستنتاج دقيق</string>
+    <string name="kake_season_alpine">مخطط الألب</string>
+    <string name="kake_season_alpine_sub">قمم هندسية وروابط عميقة</string>
+    <string name="kake_season_sakura">فجر الساكورا</string>
+    <string name="kake_season_sakura_sub">أوراق الزهر وسلاسل متقنة</string>
+    <string name="kake_season_midnight">مرصد منتصف الليل</string>
+    <string name="kake_season_midnight_sub">مياه النجوم وشبكات الأساتذة</string>
+
+    <!-- V3 Additional Theme Names -->
+    <string name="kake_theme_bamboo">ضباب الخيزران</string>
+    <string name="kake_theme_alpine">مخطط الألب</string>
+    <string name="kake_theme_sakura">فجر الساكورا</string>
+
+    <!-- V3 Onboarding Privacy Gate -->
+    <string name="kake_privacy_gate_title">مرحباً بك في KAKÉ</string>
+    <string name="kake_privacy_gate_subtitle">ألغاز جسور منطقية خالصة صُممت لصفاء الذهن. قبل البدء، يرجى مراجعة كيفية احترامنا لخصوصيتك.</string>
+    <string name="kake_privacy_card1_title" formatted="false">لعب بدون إنترنت 100%</string>
+    <string name="kake_privacy_card1_body">كل مراحل الفصول و100 عام من الألغاز اليومية تعمل محلياً على جهازك، وتُحفظ بياناتك على هاتفك.</string>
+    <string name="kake_privacy_card2_title">إعلانات محترمة وموافقة واضحة</string>
+    <string name="kake_privacy_card2_body">يُدعم اللعب المجاني عبر Google AdMob مع خيارات الخصوصية الكاملة، ويمكنك إزالة الإعلانات بشراء لمرة واحدة.</string>
+    <string name="kake_privacy_card3_title">بدون حساب أو تسجيل</string>
+    <string name="kake_privacy_card3_body">لا حاجة لتسجيل الدخول أو البريد الإلكتروني ولا أذونات مزعجة. فقط ألغاز منطقية نقية.</string>
+    <string name="kake_privacy_read_full_policy">قراءة سياسة الخصوصية الكاملة</string>
+    <string name="kake_privacy_agree_checkbox">أوافق على سياسة الخصوصية</string>
+    <string name="kake_privacy_accept_cta">موافقة ومتابعة</string>
+
+    <!-- V3 Studio Hub & Infinite Chapters -->
+    <string name="kake_home_stars_and_solved">★ %1$d · %2$d محلولة</string>
+    <string name="kake_chapter_header_format">الفصل %1$d · %2$s</string>
+    <string name="kake_level_short_badge">مرحلة %1$d</string>
+    <string name="kake_chapter_progress_fraction">%1$d / %2$d</string>
+    <string name="kake_home_continue_level">متابعة المرحلة %1$d</string>
+    <string name="kake_home_all_chapters">جميع الفصول والمراحل</string>
+
+    <!-- V3 Chapters & Levels Map -->
+    <string name="kake_levels_title">الفصول والمراحل</string>
+    <string name="kake_stars_count_pill">★ %1$d</string>
+    <string name="kake_chapter_range_kicker">الفصل %1$d · المراحل %2$d–%3$d</string>
+    <string name="kake_chapter_tab_label">الفصل %1$d</string>
+    <string name="kake_level_number_label">المرحلة %1$d</string>
+    <string name="kake_levels_next_badge">التالي</string>
+    <string name="kake_levels_locked_short">مغلق</string>
+    <string name="kake_levels_play_short">العب</string>
+    <string name="kake_levels_locked_toast">أكمل المرحلة %1$d لفتح هذه المرحلة</string>
+
+    <!-- V3 Settings Screen -->
+    <string name="kake_settings_section_appearance">المظهر</string>
+    <string name="kake_settings_auto_chapter_theme">تبديل السمة تلقائياً حسب الفصل</string>
+    <string name="kake_settings_auto_chapter_theme_desc">مطابقة ألوان كل فصل موسمي تلقائياً</string>
+    <string name="kake_settings_section_learning">التعلّم</string>
+    <string name="kake_settings_replay_tutorial">إعادة الدليل التفاعلي</string>
+
+    <!-- V3 Game Campaign Celebration -->
+    <string name="kake_game_campaign_label">مرحلة %1$d · %2$s</string>
+    <string name="kake_level_complete_headline">اكتملت المرحلة %1$d</string>
+    <string name="kake_chapter_unlocked_headline">تم فتح الفصل %1$d!</string>
+    <string name="kake_chapter_unlocked_toast">تم فتح الفصل %1$d: %2$s!</string>
+    <string name="kake_victory_next_level">المرحلة التالية (%1$d)</string>
 </resources>
 

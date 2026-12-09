@@ -9,28 +9,30 @@ import android.os.Handler
 import android.os.Looper
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.kakeatelier.bridges.analytics.AnalyticsTracker
 import com.kakeatelier.bridges.audio.TactileAudioEngine
 import com.kakeatelier.bridges.data.ProgressRepository
 import com.kakeatelier.bridges.databinding.ActivityGameBinding
 import com.kakeatelier.bridges.engine.BoardState
+import com.kakeatelier.bridges.engine.ChapterSeason
 import com.kakeatelier.bridges.engine.DailySeed
 import com.kakeatelier.bridges.engine.DeductionRule
 import com.kakeatelier.bridges.engine.Difficulty
 import com.kakeatelier.bridges.engine.EdgeKey
 import com.kakeatelier.bridges.engine.HintStep
+import com.kakeatelier.bridges.engine.InfiniteCampaign
 import com.kakeatelier.bridges.engine.LogicalSolver
-import com.kakeatelier.bridges.engine.PaperTheme
 import com.kakeatelier.bridges.engine.Puzzle
 import com.kakeatelier.bridges.engine.PuzzleGenerator
 import com.kakeatelier.bridges.monetization.ConsentAndAdsManager
 import com.kakeatelier.bridges.ui.DailyArchiveSheet
 import com.kakeatelier.bridges.ui.HashiBoardView
-import com.kakeatelier.bridges.ui.HowToPlaySheet
 import com.kakeatelier.bridges.ui.ThemePalette
 import com.kakeatelier.bridges.ui.VictorySummarySheet
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +59,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     private var isSolvedSession: Boolean = false
 
     // Active puzzle parameters (preserved across configuration changes)
+    private var currentCampaignLevel: Int = 0
     private var currentDailyDateKey: String? = null
     private var currentDifficulty: Difficulty = Difficulty.CRAFT
     private var currentSeed: Long = 0L
@@ -91,7 +94,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
         restoreLaunchParams(savedInstanceState)
         setupControls()
-        applyTheme(progressRepo.getSelectedTheme())
+        applyActivePalette()
         loadPuzzle()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -117,7 +120,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
     override fun onResume() {
         super.onResume()
-        applyTheme(progressRepo.getSelectedTheme())
+        applyActivePalette()
         updateSoundIcon()
         updateHintButtonLabel()
         startTimerIfEligible()
@@ -131,6 +134,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putInt(EXTRA_CAMPAIGN_LEVEL, currentCampaignLevel)
         outState.putString(EXTRA_DAILY_DATE_KEY, currentDailyDateKey)
         outState.putString(EXTRA_DIFFICULTY_ID, currentDifficulty.id)
         outState.putLong(EXTRA_SEED, currentSeed)
@@ -145,14 +149,27 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     }
 
     private fun restoreLaunchParams(savedInstanceState: Bundle?) {
+        val campaignLevel = savedInstanceState?.getInt(EXTRA_CAMPAIGN_LEVEL, 0)
+            ?: intent.getIntExtra(EXTRA_CAMPAIGN_LEVEL, 0)
+        if (campaignLevel > 0) {
+            currentCampaignLevel = campaignLevel
+            currentDailyDateKey = null
+            val cfg = InfiniteCampaign.levelConfig(campaignLevel)
+            currentDifficulty = cfg.difficulty
+            currentSeed = cfg.seed
+            return
+        }
+
         val dailyKey = savedInstanceState?.getString(EXTRA_DAILY_DATE_KEY)
             ?: intent.getStringExtra(EXTRA_DAILY_DATE_KEY)
         if (!dailyKey.isNullOrBlank()) {
+            currentCampaignLevel = 0
             currentDailyDateKey = dailyKey
             currentSeed = DailySeed.seedForDateKey(dailyKey)
             return
         }
 
+        currentCampaignLevel = 0
         val diffId = savedInstanceState?.getString(EXTRA_DIFFICULTY_ID)
             ?: intent.getStringExtra(EXTRA_DIFFICULTY_ID)
         currentDifficulty = Difficulty.entries.firstOrNull { it.id == diffId } ?: Difficulty.CRAFT
@@ -232,22 +249,35 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         dismissHintCard()
         binding.victoryStampOverlay.hideStamp()
 
+        val campaignLevel = currentCampaignLevel
         val dailyKey = currentDailyDateKey
         val difficulty = currentDifficulty
         val seed = currentSeed
 
+        val campaignCfg = if (campaignLevel > 0) InfiniteCampaign.levelConfig(campaignLevel) else null
+        applyActivePalette()
+        binding.hashiBoardView.setChapterSeason(campaignCfg?.season)
+
         loadJob?.cancel()
         loadJob = activityScope.launch {
             val puzzle = withContext(Dispatchers.Default) {
-                if (dailyKey != null) {
-                    PuzzleGenerator.generateDailyForDateKey(dailyKey)
-                } else {
-                    PuzzleGenerator.generate(difficulty, seed)
+                when {
+                    campaignCfg != null -> InfiniteCampaign.generateLevelPuzzle(campaignCfg.levelNumber)
+                    dailyKey != null -> PuzzleGenerator.generateDailyForDateKey(dailyKey)
+                    else -> PuzzleGenerator.generate(difficulty, seed)
                 }
             }
 
             currentDifficulty = puzzle.difficulty
             currentSeed = puzzle.seed
+
+            if (campaignCfg != null) {
+                AnalyticsTracker.logLevelStart(
+                    levelNumber = campaignCfg.levelNumber,
+                    chapterNumber = campaignCfg.chapterNumber,
+                    seasonId = campaignCfg.season.id
+                )
+            }
 
             val saved = progressRepo.loadSavedBoard(puzzle.id)
             val initialState = if (saved != null) {
@@ -273,6 +303,14 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     }
 
     private fun buildPuzzleLabel(puzzle: Puzzle): String {
+        if (currentCampaignLevel > 0) {
+            val cfg = InfiniteCampaign.levelConfig(currentCampaignLevel)
+            return getString(
+                R.string.kake_game_campaign_label,
+                cfg.levelNumber,
+                ThemePalette.seasonTitle(this, cfg.season)
+            )
+        }
         val dailyKey = puzzle.dailyDateKey
         return if (!dailyKey.isNullOrBlank()) {
             getString(R.string.kake_game_daily_label, dailyKey)
@@ -286,8 +324,22 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         }
     }
 
-    private fun applyTheme(theme: PaperTheme) {
-        val palette = ThemePalette.forTheme(theme)
+    private fun applyActivePalette() {
+        val season: ChapterSeason? = if (currentCampaignLevel > 0) {
+            InfiniteCampaign.levelConfig(currentCampaignLevel).season
+        } else {
+            null
+        }
+        val palette = if (season != null && progressRepo.isAutoChapterThemeEnabled()) {
+            ThemePalette.forSeason(season)
+        } else {
+            ThemePalette.forTheme(progressRepo.getSelectedTheme())
+        }
+        applyThemePalette(palette)
+        binding.hashiBoardView.setChapterSeason(season)
+    }
+
+    private fun applyThemePalette(palette: ThemePalette) {
         currentPalette = palette
         palette.applySystemBars(this)
 
@@ -560,6 +612,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         val updated = state.copy(hintsUsed = state.hintsUsed + 1)
         boardState = updated
         progressRepo.saveBoard(updated)
+        AnalyticsTracker.logHintUsed(hint.rule.name)
 
         activeHint = hint
         binding.hashiBoardView.setActiveHint(hint)
@@ -662,56 +715,133 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         updateToolbarStates()
 
         val puzzle = solvedState.puzzle
-        progressRepo.recordSolved(puzzle, solvedState.elapsedSeconds)
-        progressRepo.clearSavedBoard(puzzle.id)
+        val isCampaign = currentCampaignLevel > 0
+        val isDaily = !isCampaign && !puzzle.dailyDateKey.isNullOrBlank()
+        val stars = InfiniteCampaign.starsForCompletion(solvedState.hintsUsed)
+
+        var newChapterUnlocked = false
+        var unlockedChapterNumber = 1
+
+        if (isCampaign) {
+            val cfg = InfiniteCampaign.levelConfig(currentCampaignLevel)
+            newChapterUnlocked = progressRepo.recordLevelSolved(
+                levelNumber = cfg.levelNumber,
+                elapsedSeconds = solvedState.elapsedSeconds,
+                hintsUsed = solvedState.hintsUsed
+            )
+            progressRepo.clearSavedBoard(puzzle.id)
+            AnalyticsTracker.logLevelComplete(
+                levelNumber = cfg.levelNumber,
+                chapterNumber = cfg.chapterNumber,
+                elapsedSeconds = solvedState.elapsedSeconds,
+                hintsUsed = solvedState.hintsUsed,
+                stars = stars
+            )
+            if (newChapterUnlocked) {
+                unlockedChapterNumber = InfiniteCampaign.chapterForLevel(cfg.levelNumber + 1)
+                val nextSeason = InfiniteCampaign.seasonForChapter(unlockedChapterNumber)
+                AnalyticsTracker.logChapterUnlocked(unlockedChapterNumber, nextSeason.id)
+                Toast.makeText(
+                    this,
+                    getString(
+                        R.string.kake_chapter_unlocked_toast,
+                        unlockedChapterNumber,
+                        ThemePalette.seasonTitle(this, nextSeason)
+                    ),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        } else {
+            progressRepo.recordSolved(puzzle, solvedState.elapsedSeconds)
+            progressRepo.clearSavedBoard(puzzle.id)
+            val dailyKey = puzzle.dailyDateKey
+            if (!dailyKey.isNullOrBlank()) {
+                AnalyticsTracker.logDailyComplete(dailyKey, solvedState.elapsedSeconds)
+            }
+        }
 
         playAudio { audioEngine.playVictoryStamp() }
         performSubtleHaptic(HapticKind.CONFIRM)
 
-        val isDaily = !puzzle.dailyDateKey.isNullOrBlank()
+        val celebrationHeadline = when {
+            isCampaign && newChapterUnlocked ->
+                getString(R.string.kake_chapter_unlocked_headline, unlockedChapterNumber)
+            isCampaign ->
+                getString(R.string.kake_level_complete_headline, currentCampaignLevel)
+            else ->
+                getString(R.string.kake_stamp_solved)
+        }
+
+        val bestSec = if (isCampaign) {
+            progressRepo.getLevelBestSeconds(currentCampaignLevel)
+        } else {
+            progressRepo.getStats(puzzle.difficulty).bestSeconds
+        }
+
         val summaryData = VictorySummarySheet.SummaryData(
             puzzleLabel = buildPuzzleLabel(puzzle),
             elapsedSeconds = solvedState.elapsedSeconds,
             hintsUsed = solvedState.hintsUsed,
             isDaily = isDaily,
             streakDays = progressRepo.getCurrentDailyStreak(DailySeed.todayDateKey()),
-            bestSeconds = progressRepo.getStats(puzzle.difficulty).bestSeconds
+            bestSeconds = bestSec
         )
 
-        binding.victoryStampOverlay.playStamp {
-            if (isFinishing || isDestroyed) return@playStamp
-            VictorySummarySheet.show(
-                context = this,
-                palette = currentPalette,
-                data = summaryData,
-                onNextOrDone = {
-                    // Policy-safe: ONLY show capped interstitial AFTER player exits celebration
-                    adsManager.maybeShowPostVictoryInterstitial(this) {
-                        runOnUiThread {
-                            if (isFinishing || isDestroyed) return@runOnUiThread
-                            if (isDaily) {
-                                finish()
-                            } else {
-                                currentDailyDateKey = null
-                                currentSeed = progressRepo.nextPuzzleSeed(currentDifficulty)
-                                loadPuzzle()
+        binding.hashiBoardView.playCompletionWave {
+            if (isFinishing || isDestroyed) return@playCompletionWave
+            binding.victoryStampOverlay.playCelebration(
+                headline = celebrationHeadline,
+                stars = stars
+            ) {
+                if (isFinishing || isDestroyed) return@playCelebration
+                val dialog = VictorySummarySheet.show(
+                    context = this,
+                    palette = currentPalette,
+                    data = summaryData,
+                    onNextOrDone = {
+                        // Policy-safe: ONLY show capped interstitial AFTER player exits celebration
+                        adsManager.maybeShowPostVictoryInterstitial(this) {
+                            runOnUiThread {
+                                if (isFinishing || isDestroyed) return@runOnUiThread
+                                when {
+                                    isCampaign -> {
+                                        currentCampaignLevel += 1
+                                        val nextCfg = InfiniteCampaign.levelConfig(currentCampaignLevel)
+                                        currentDifficulty = nextCfg.difficulty
+                                        currentSeed = nextCfg.seed
+                                        loadPuzzle()
+                                    }
+                                    isDaily -> {
+                                        finish()
+                                    }
+                                    else -> {
+                                        currentDailyDateKey = null
+                                        currentSeed = progressRepo.nextPuzzleSeed(currentDifficulty)
+                                        loadPuzzle()
+                                    }
+                                }
                             }
                         }
+                    },
+                    onOpenArchive = {
+                        DailyArchiveSheet.show(
+                            context = this,
+                            palette = currentPalette,
+                            progressRepo = progressRepo,
+                            onDateSelected = { pickedDate ->
+                                currentCampaignLevel = 0
+                                currentDailyDateKey = pickedDate
+                                currentSeed = DailySeed.seedForDateKey(pickedDate)
+                                loadPuzzle()
+                            }
+                        )
                     }
-                },
-                onOpenArchive = {
-                    DailyArchiveSheet.show(
-                        context = this,
-                        palette = currentPalette,
-                        progressRepo = progressRepo,
-                        onDateSelected = { pickedDate ->
-                            currentDailyDateKey = pickedDate
-                            currentSeed = DailySeed.seedForDateKey(pickedDate)
-                            loadPuzzle()
-                        }
-                    )
+                )
+                if (isCampaign) {
+                    dialog.findViewById<TextView>(R.id.btnVictoryNext)?.text =
+                        getString(R.string.kake_victory_next_level, currentCampaignLevel + 1)
                 }
-            )
+            }
         }
     }
 
@@ -765,9 +895,16 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     }
 
     companion object {
+        private const val EXTRA_CAMPAIGN_LEVEL = "extra_campaign_level"
         private const val EXTRA_DAILY_DATE_KEY = "extra_daily_date_key"
         private const val EXTRA_DIFFICULTY_ID = "extra_difficulty_id"
         private const val EXTRA_SEED = "extra_seed"
+
+        fun createCampaignIntent(context: Context, levelNumber: Int): Intent {
+            return Intent(context, GameActivity::class.java).apply {
+                putExtra(EXTRA_CAMPAIGN_LEVEL, levelNumber.coerceAtLeast(1))
+            }
+        }
 
         fun createDailyIntent(context: Context, dateKey: String): Intent {
             return Intent(context, GameActivity::class.java).apply {

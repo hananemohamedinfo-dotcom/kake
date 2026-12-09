@@ -154,5 +154,70 @@
     <string name="kake_tut_4_title">Un seul réseau connecté</string>
     <string name="kake_tut_4_body">Les ponts ne se croisent jamais et toutes les îles doivent former un seul groupe. Terminez cette carte !</string>
     <string name="kake_tut_4_status">Reliez les 4 îles en un seul réseau</string>
+
+    <!-- V3 Seasonal Worlds (12 Contract Keys) -->
+    <string name="kake_season_kyoto">Port de Kyoto</string>
+    <string name="kake_season_kyoto_sub">Marées de porcelaine &amp; débuts calmes</string>
+    <string name="kake_season_bamboo">Brume de Bambou</string>
+    <string name="kake_season_bamboo_sub">Bosquet matinal &amp; ponts équilibrés</string>
+    <string name="kake_season_amber">Lanterne d\'Ambre</string>
+    <string name="kake_season_amber_sub">Cèdre doré &amp; déductions nettes</string>
+    <string name="kake_season_alpine">Plan Alpin</string>
+    <string name="kake_season_alpine_sub">Crêtes d\'architecte &amp; liens profonds</string>
+    <string name="kake_season_sakura">Aube Sakura</string>
+    <string name="kake_season_sakura_sub">Papier fleuri &amp; chaînes subtiles</string>
+    <string name="kake_season_midnight">Observatoire de Minuit</string>
+    <string name="kake_season_midnight_sub">Eaux étoilées &amp; réseaux experts</string>
+
+    <!-- V3 Additional Theme Names -->
+    <string name="kake_theme_bamboo">Brume de Bambou</string>
+    <string name="kake_theme_alpine">Plan Alpin</string>
+    <string name="kake_theme_sakura">Aube Sakura</string>
+
+    <!-- V3 Onboarding Privacy Gate -->
+    <string name="kake_privacy_gate_title">Bienvenue dans KAKÉ</string>
+    <string name="kake_privacy_gate_subtitle">Des puzzles de ponts purement logiques conçus pour le calme. Avant de commencer, vérifiez comment nous protégeons votre vie privée.</string>
+    <string name="kake_privacy_card1_title" formatted="false">Jeu 100 % hors ligne</string>
+    <string name="kake_privacy_card1_body">Tous les niveaux de campagne et 100 ans de défis quotidiens fonctionnent localement sur votre appareil.</string>
+    <string name="kake_privacy_card2_title">Publicités respectueuses &amp; consentement</string>
+    <string name="kake_privacy_card2_body">Le jeu gratuit est financé par Google AdMob avec gestion RGPD/CCPA. Supprimez les publicités en un seul achat.</string>
+    <string name="kake_privacy_card3_title">Aucun compte requis</string>
+    <string name="kake_privacy_card3_body">Aucune inscription, aucun e-mail et aucune autorisation intrusive. Uniquement de la logique pure.</string>
+    <string name="kake_privacy_read_full_policy">Lire la politique de confidentialité</string>
+    <string name="kake_privacy_agree_checkbox">J\'accepte la politique de confidentialité</string>
+    <string name="kake_privacy_accept_cta">Accepter et continuer</string>
+
+    <!-- V3 Studio Hub & Infinite Chapters -->
+    <string name="kake_home_stars_and_solved">★ %1$d · %2$d résolus</string>
+    <string name="kake_chapter_header_format">Chapitre %1$d · %2$s</string>
+    <string name="kake_level_short_badge">Niv %1$d</string>
+    <string name="kake_chapter_progress_fraction">%1$d / %2$d</string>
+    <string name="kake_home_continue_level">Continuer le niveau %1$d</string>
+    <string name="kake_home_all_chapters">Tous les chapitres &amp; niveaux</string>
+
+    <!-- V3 Chapters & Levels Map -->
+    <string name="kake_levels_title">Chapitres &amp; Niveaux</string>
+    <string name="kake_stars_count_pill">★ %1$d</string>
+    <string name="kake_chapter_range_kicker">Chapitre %1$d · Niv %2$d–%3$d</string>
+    <string name="kake_chapter_tab_label">Chapitre %1$d</string>
+    <string name="kake_level_number_label">Niveau %1$d</string>
+    <string name="kake_levels_next_badge">Suivant</string>
+    <string name="kake_levels_locked_short">Verrouillé</string>
+    <string name="kake_levels_play_short">Jouer</string>
+    <string name="kake_levels_locked_toast">Terminez le niveau %1$d pour débloquer</string>
+
+    <!-- V3 Settings Screen -->
+    <string name="kake_settings_section_appearance">Apparence</string>
+    <string name="kake_settings_auto_chapter_theme">Thème automatique par chapitre</string>
+    <string name="kake_settings_auto_chapter_theme_desc">Adopter la palette saisonnière de chaque chapitre</string>
+    <string name="kake_settings_section_learning">Apprentissage</string>
+    <string name="kake_settings_replay_tutorial">Rejouer le tutoriel interactif</string>
+
+    <!-- V3 Game Campaign Celebration -->
+    <string name="kake_game_campaign_label">Niv %1$d · %2$s</string>
+    <string name="kake_level_complete_headline">Niveau %1$d terminé</string>
+    <string name="kake_chapter_unlocked_headline">Chapitre %1$d débloqué !</string>
+    <string name="kake_chapter_unlocked_toast">Chapitre %1$d débloqué : %2$s !</string>
+    <string name="kake_victory_next_level">Niveau suivant (Niv %1$d)</string>
 </resources>
 

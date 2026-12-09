@@ -1,23 +1,19 @@
 package com.kakeatelier.bridges
 
-import android.graphics.drawable.GradientDrawable
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.kakeatelier.bridges.analytics.AnalyticsTracker
 import com.kakeatelier.bridges.data.ProgressRepository
 import com.kakeatelier.bridges.databinding.ActivityMainBinding
 import com.kakeatelier.bridges.engine.DailySeed
-import com.kakeatelier.bridges.engine.Difficulty
-import com.kakeatelier.bridges.engine.PaperTheme
-import com.kakeatelier.bridges.engine.PuzzleGenerator
+import com.kakeatelier.bridges.engine.InfiniteCampaign
 import com.kakeatelier.bridges.monetization.BillingManager
 import com.kakeatelier.bridges.monetization.ConsentAndAdsManager
 import com.kakeatelier.bridges.ui.DailyArchiveSheet
-import com.kakeatelier.bridges.ui.SettingsSheet
 import com.kakeatelier.bridges.ui.ThemePalette
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +45,15 @@ class MainActivity : AppCompatActivity() {
         ThemePalette.applySavedLocaleIfNeeded(progressRepo.getLanguageTag())
         super.onCreate(savedInstanceState)
 
+        // First-launch Privacy Policy gate
+        if (!progressRepo.isPrivacyAccepted()) {
+            startActivity(OnboardingPrivacyActivity.createIntent(this))
+            finish()
+            return
+        }
+
+        AnalyticsTracker.init(applicationContext)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -68,7 +73,7 @@ class MainActivity : AppCompatActivity() {
 
         setupBackGuard()
         setupInteractions()
-        applyTheme(progressRepo.getSelectedTheme())
+        applyActiveTheme()
 
         adsManager.initializeWithConsent(this) {
             runOnUiThread {
@@ -82,7 +87,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        applyTheme(progressRepo.getSelectedTheme())
+        if (!::binding.isInitialized) return
+        applyActiveTheme()
         refreshDashboard()
         syncBannerContainer()
     }
@@ -90,8 +96,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         previewJob?.cancel()
         activityScope.cancel()
-        adsManager.destroyBanner()
-        billingManager.endConnection()
+        if (::adsManager.isInitialized) adsManager.destroyBanner()
+        if (::billingManager.isInitialized) billingManager.endConnection()
         super.onDestroy()
     }
 
@@ -120,35 +126,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.tutorialBannerCard.setOnClickListener {
-            startActivity(TutorialActivity.createIntent(this, launchZenAfter = !progressRepo.isTutorialSeen()))
+            startActivity(TutorialActivity.createIntent(this, launchZenAfter = false))
         }
 
         binding.btnSettings.setOnClickListener {
-            SettingsSheet.show(
-                activity = this,
-                progressRepo = progressRepo,
-                adsManager = adsManager,
-                billingManager = billingManager,
-                onThemeChanged = { newTheme ->
-                    applyTheme(newTheme)
-                    refreshDashboard()
-                },
-                onAdsRemovedChanged = {
-                    syncBannerContainer()
-                }
-            )
+            startActivity(SettingsActivity.createIntent(this))
         }
 
-        val launchToday = View.OnClickListener {
-            if (!progressRepo.isTutorialSeen()) {
-                startActivity(TutorialActivity.createIntent(this, launchZenAfter = true))
-            } else {
-                val todayKey = DailySeed.todayDateKey()
-                startActivity(GameActivity.createDailyIntent(this, todayKey))
-            }
+        val launchCampaignFrontier = View.OnClickListener {
+            val frontierLevel = progressRepo.getHighestUnlockedLevel().coerceAtLeast(1)
+            startActivity(GameActivity.createCampaignIntent(this, frontierLevel))
         }
-        binding.btnPlayDaily.setOnClickListener(launchToday)
-        binding.dailyPreviewFrame.setOnClickListener(launchToday)
+        binding.btnContinueLevel.setOnClickListener(launchCampaignFrontier)
+        binding.campaignPreviewFrame.setOnClickListener(launchCampaignFrontier)
+
+        binding.btnAllChapters.setOnClickListener {
+            val frontierLevel = progressRepo.getHighestUnlockedLevel().coerceAtLeast(1)
+            val currentChapter = InfiniteCampaign.chapterForLevel(frontierLevel)
+            startActivity(LevelsActivity.createIntent(this, currentChapter))
+        }
+
+        binding.btnPlayDaily.setOnClickListener {
+            val todayKey = DailySeed.todayDateKey()
+            startActivity(GameActivity.createDailyIntent(this, todayKey))
+        }
 
         binding.btnDailyArchive.setOnClickListener {
             DailyArchiveSheet.show(
@@ -160,21 +161,20 @@ class MainActivity : AppCompatActivity() {
                 }
             )
         }
-
-        binding.tierZen.setOnClickListener { openPractice(Difficulty.ZEN) }
-        binding.tierCalm.setOnClickListener { openPractice(Difficulty.CALM) }
-        binding.tierCraft.setOnClickListener { openPractice(Difficulty.CRAFT) }
-        binding.tierDeep.setOnClickListener { openPractice(Difficulty.DEEP) }
-        binding.tierMaster.setOnClickListener { openPractice(Difficulty.MASTER) }
     }
 
-    private fun openPractice(difficulty: Difficulty) {
-        val seed = progressRepo.nextPuzzleSeed(difficulty)
-        startActivity(GameActivity.createPracticeIntent(this, difficulty, seed))
+    private fun resolveActivePalette(): ThemePalette {
+        val frontierLevel = progressRepo.getHighestUnlockedLevel().coerceAtLeast(1)
+        val cfg = InfiniteCampaign.levelConfig(frontierLevel)
+        return if (progressRepo.isAutoChapterThemeEnabled()) {
+            ThemePalette.forSeason(cfg.season)
+        } else {
+            ThemePalette.forTheme(progressRepo.getSelectedTheme())
+        }
     }
 
-    private fun applyTheme(theme: PaperTheme) {
-        val palette = ThemePalette.forTheme(theme)
+    private fun applyActiveTheme() {
+        val palette = resolveActivePalette()
         currentPalette = palette
         palette.applySystemBars(this)
 
@@ -183,14 +183,13 @@ class MainActivity : AppCompatActivity() {
         binding.tvBrandSubtitle.setTextColor(palette.mutedText)
 
         // Sculpted header icon buttons
-        val iconBtnBg = palette.interactiveSurface(
+        binding.btnHowToPlay.background = palette.interactiveSurface(
             context = this,
             fillColor = palette.surfaceTile,
             strokeColor = palette.gridLine,
             cornerRadiusDp = 12f,
             strokeWidthDp = 1f
         )
-        binding.btnHowToPlay.background = iconBtnBg
         binding.btnHowToPlay.setColorFilter(palette.numeral)
         binding.btnSettings.background = palette.interactiveSurface(
             context = this,
@@ -205,27 +204,67 @@ class MainActivity : AppCompatActivity() {
         binding.bannerTopDivider.setBackgroundColor(palette.gridLine)
         binding.adBannerContainer.setBackgroundColor(palette.surfaceSubtle)
 
-        // Tutorial launch banner
-        binding.tutorialBannerCard.background = palette.interactiveSurface(
+        // Primary Campaign Hero Card
+        binding.campaignHeroCard.background = palette.sculptedCard(
             context = this,
             fillColor = palette.surfaceTile,
-            strokeColor = palette.brassPin,
-            cornerRadiusDp = 14f,
-            strokeWidthDp = 1.25f
+            strokeColor = palette.gridLine,
+            cornerRadiusDp = 18f,
+            strokeWidthDp = 1f
         )
-        binding.ivTutorialIcon.setColorFilter(palette.brassPin)
-        binding.tvTutorialCardTitle.setTextColor(palette.numeral)
-        binding.tvTutorialCardDesc.setTextColor(palette.mutedText)
-        binding.tvTutorialPill.setTextColor(palette.onPrimaryButton)
-        binding.tvTutorialPill.background = palette.hairlineSurface(
+        binding.tvCampaignChapterTitle.setTextColor(palette.numeral)
+        binding.tvCampaignChapterSubtitle.setTextColor(palette.mutedText)
+        binding.tvCampaignLevelBadge.setTextColor(palette.brassPin)
+        binding.tvCampaignLevelBadge.background = palette.hairlineSurface(
             context = this,
-            fillColor = palette.brassPin,
+            fillColor = palette.surfaceSubtle,
             strokeColor = palette.brassPin,
             cornerRadiusDp = 999f,
+            strokeWidthDp = 1f
+        )
+
+        binding.campaignPreviewFrame.background = palette.hairlineSurface(
+            context = this,
+            fillColor = palette.canvas,
+            strokeColor = palette.gridLine,
+            cornerRadiusDp = 12f,
+            strokeWidthDp = 1f
+        )
+        binding.campaignPreviewBoard.applyPalette(palette)
+
+        binding.tvCampaignDifficultyTag.setTextColor(palette.bridge)
+        binding.tvCampaignDifficultyTag.background = palette.hairlineSurface(
+            context = this,
+            fillColor = ThemePalette.withAlpha(palette.surfaceTile, 232),
+            strokeColor = palette.gridLine,
+            cornerRadiusDp = 999f,
+            strokeWidthDp = 1f
+        )
+
+        binding.homeChapterProgressBar.progressTintList = ColorStateList.valueOf(palette.satisfiedRim)
+        binding.homeChapterProgressBar.progressBackgroundTintList = ColorStateList.valueOf(palette.gridLine)
+        binding.tvHomeChapterProgress.setTextColor(palette.mutedText)
+
+        binding.btnContinueLevel.setTextColor(palette.onPrimaryButton)
+        binding.btnContinueLevel.background = palette.interactiveSurface(
+            context = this,
+            fillColor = palette.primaryButton,
+            strokeColor = palette.primaryButton,
+            cornerRadiusDp = 14f,
             strokeWidthDp = 0f
         )
 
-        // Hero Daily Puzzle Card
+        binding.btnAllChapters.background = palette.interactiveSurface(
+            context = this,
+            fillColor = palette.canvas,
+            strokeColor = palette.gridLine,
+            cornerRadiusDp = 12f,
+            strokeWidthDp = 1f
+        )
+        binding.tvAllChaptersLabel.setTextColor(palette.numeral)
+        binding.ivAllChaptersChevron.setColorFilter(palette.numeral)
+
+        // Compact Daily Challenge Card
         binding.dailyHeroPanel.background = palette.sculptedCard(
             context = this,
             fillColor = palette.surfaceTile,
@@ -243,6 +282,14 @@ class MainActivity : AppCompatActivity() {
             cornerRadiusDp = 999f,
             strokeWidthDp = 1f
         )
+        binding.tvDailySolvedTag.setTextColor(palette.satisfiedRim)
+        binding.tvDailySolvedTag.background = palette.hairlineSurface(
+            context = this,
+            fillColor = palette.satisfiedFill,
+            strokeColor = palette.satisfiedRim,
+            cornerRadiusDp = 999f,
+            strokeWidthDp = 1f
+        )
 
         binding.streakBadge.background = palette.hairlineSurface(
             context = this,
@@ -254,31 +301,13 @@ class MainActivity : AppCompatActivity() {
         binding.ivStreakMark.setColorFilter(palette.brassPin)
         binding.tvStreakValue.setTextColor(palette.numeral)
 
-        binding.dailyPreviewFrame.background = palette.hairlineSurface(
-            context = this,
-            fillColor = palette.canvas,
-            strokeColor = palette.gridLine,
-            cornerRadiusDp = 12f,
-            strokeWidthDp = 1f
-        )
-        binding.dailyPreviewBoard.applyPalette(palette)
-
-        binding.tvDailySolvedTag.setTextColor(palette.satisfiedRim)
-        binding.tvDailySolvedTag.background = palette.hairlineSurface(
-            context = this,
-            fillColor = palette.satisfiedFill,
-            strokeColor = palette.satisfiedRim,
-            cornerRadiusDp = 999f,
-            strokeWidthDp = 1f
-        )
-
-        binding.btnPlayDaily.setTextColor(palette.onPrimaryButton)
+        binding.btnPlayDaily.setTextColor(palette.numeral)
         binding.btnPlayDaily.background = palette.interactiveSurface(
             context = this,
-            fillColor = palette.primaryButton,
-            strokeColor = palette.primaryButton,
+            fillColor = palette.surfaceSubtle,
+            strokeColor = palette.bridge,
             cornerRadiusDp = 12f,
-            strokeWidthDp = 0f
+            strokeWidthDp = 1.2f
         )
 
         binding.btnDailyArchive.background = palette.interactiveSurface(
@@ -291,61 +320,71 @@ class MainActivity : AppCompatActivity() {
         binding.ivArchiveIcon.setColorFilter(palette.numeral)
         binding.tvArchiveLabel.setTextColor(palette.numeral)
 
-        // Practice cards
-        binding.tvPracticeHeading.setTextColor(palette.numeral)
-
-        styleDifficultyCard(binding.tierZen, binding.dotZen, binding.tvZenName, binding.tvZenDims, binding.tvZenSolved, binding.tvZenBest, palette, palette.satisfiedRim)
-        styleDifficultyCard(binding.tierCalm, binding.dotCalm, binding.tvCalmName, binding.tvCalmDims, binding.tvCalmSolved, binding.tvCalmBest, palette, palette.bridge)
-        styleDifficultyCard(binding.tierCraft, binding.dotCraft, binding.tvCraftName, binding.tvCraftDims, binding.tvCraftSolved, binding.tvCraftBest, palette, palette.primaryButton)
-        styleDifficultyCard(binding.tierDeep, binding.dotDeep, binding.tvDeepName, binding.tvDeepDims, binding.tvDeepSolved, binding.tvDeepBest, palette, palette.brassPin)
-        styleDifficultyCard(binding.tierMaster, binding.dotMaster, binding.tvMasterName, binding.tvMasterDims, binding.tvMasterSolved, binding.tvMasterBest, palette, palette.stampVermilion)
-    }
-
-    private fun styleDifficultyCard(
-        container: LinearLayout,
-        dot: View,
-        title: TextView,
-        dims: TextView,
-        solved: TextView,
-        best: TextView,
-        palette: ThemePalette,
-        dotColor: Int
-    ) {
-        container.background = palette.interactiveSurface(
+        // Compact Tutorial Card
+        binding.tutorialBannerCard.background = palette.interactiveSurface(
             context = this,
             fillColor = palette.surfaceTile,
             strokeColor = palette.gridLine,
             cornerRadiusDp = 14f,
             strokeWidthDp = 1f
         )
-        dot.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(dotColor)
-        }
-        title.setTextColor(palette.numeral)
-        dims.setTextColor(palette.bridge)
-        dims.background = palette.hairlineSurface(
+        binding.ivTutorialIcon.setColorFilter(palette.brassPin)
+        binding.tvTutorialCardTitle.setTextColor(palette.numeral)
+        binding.tvTutorialCardDesc.setTextColor(palette.mutedText)
+        binding.tvTutorialPill.setTextColor(palette.onPrimaryButton)
+        binding.tvTutorialPill.background = palette.hairlineSurface(
             context = this,
-            fillColor = palette.surfaceSubtle,
-            strokeColor = palette.gridLine,
+            fillColor = palette.brassPin,
+            strokeColor = palette.brassPin,
             cornerRadiusDp = 999f,
             strokeWidthDp = 0f
         )
-        solved.setTextColor(palette.numeral)
-        best.setTextColor(palette.mutedText)
     }
 
     private fun refreshDashboard() {
+        val totalStars = progressRepo.getTotalStarsEarned()
         val totalSolved = progressRepo.getTotalSolved()
-        binding.tvBrandSubtitle.text = getString(R.string.kake_home_total_solved, totalSolved)
+        binding.tvBrandSubtitle.text =
+            getString(R.string.kake_home_stars_and_solved, totalStars, totalSolved)
 
+        // Frontier Campaign Hero
+        val frontierLevel = progressRepo.getHighestUnlockedLevel().coerceAtLeast(1)
+        val cfg = InfiniteCampaign.levelConfig(frontierLevel)
+        val seasonPalette = ThemePalette.forSeason(cfg.season)
+        val completedInChapter = progressRepo.getCompletedCountInChapter(cfg.chapterNumber)
+
+        binding.campaignChapterBadge.configure(seasonPalette, cfg.season)
+        binding.tvCampaignChapterTitle.text = getString(
+            R.string.kake_chapter_header_format,
+            cfg.chapterNumber,
+            ThemePalette.seasonTitle(this, cfg.season)
+        )
+        binding.tvCampaignChapterSubtitle.text = ThemePalette.seasonSubtitle(this, cfg.season)
+        binding.tvCampaignLevelBadge.text = getString(R.string.kake_level_short_badge, frontierLevel)
+        binding.tvCampaignDifficultyTag.text = getString(
+            R.string.kake_game_practice_label,
+            ThemePalette.difficultyLabel(this, cfg.difficulty),
+            cfg.difficulty.cols,
+            cfg.difficulty.rows
+        )
+
+        binding.homeChapterProgressBar.max = InfiniteCampaign.LEVELS_PER_CHAPTER
+        binding.homeChapterProgressBar.progress = completedInChapter
+        binding.tvHomeChapterProgress.text = getString(
+            R.string.kake_chapter_progress_fraction,
+            completedInChapter,
+            InfiniteCampaign.LEVELS_PER_CHAPTER
+        )
+        binding.btnContinueLevel.text = getString(R.string.kake_home_continue_level, frontierLevel)
+
+        // Daily Challenge compact card
         val todayKey = DailySeed.todayDateKey()
         val cal = Calendar.getInstance()
-        val year = cal.get(Calendar.YEAR)
-        val month = cal.get(Calendar.MONTH) + 1
-        val day = cal.get(Calendar.DAY_OF_MONTH)
-        val dailyDifficulty = DailySeed.difficultyForDate(year, month, day)
-
+        val dailyDifficulty = DailySeed.difficultyForDate(
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH)
+        )
         val dateFormatter = DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault())
         binding.tvDailyDate.text = dateFormatter.format(cal.time)
         binding.tvDailyDifficultyBadge.text = getString(
@@ -364,49 +403,20 @@ class MainActivity : AppCompatActivity() {
 
         val isDailyDone = progressRepo.isDailyCompleted(todayKey)
         binding.tvDailySolvedTag.visibility = if (isDailyDone) View.VISIBLE else View.GONE
+        binding.btnPlayDaily.setText(
+            if (isDailyDone) R.string.kake_home_replay_today else R.string.kake_home_play_today
+        )
 
+        // Load live miniature preview of frontier Campaign Level N
         previewJob?.cancel()
         previewJob = activityScope.launch {
             val puzzle = withContext(Dispatchers.Default) {
-                PuzzleGenerator.generateDailyForDateKey(todayKey)
+                InfiniteCampaign.generateLevelPuzzle(frontierLevel)
             }
             val savedSnapshot = progressRepo.loadSavedBoard(puzzle.id)
-            val previewBridges = when {
-                savedSnapshot != null && savedSnapshot.bridges.isNotEmpty() -> savedSnapshot.bridges
-                isDailyDone -> puzzle.solution.filterValues { it > 0 }
-                else -> emptyMap()
-            }
-            binding.btnPlayDaily.setText(
-                when {
-                    isDailyDone -> R.string.kake_home_replay_today
-                    savedSnapshot != null && savedSnapshot.bridges.isNotEmpty() ->
-                        R.string.kake_home_continue_today
-                    else -> R.string.kake_home_play_today
-                }
-            )
-            binding.dailyPreviewBoard.setPreviewPuzzle(puzzle, previewBridges)
-        }
-
-        bindDifficultyStats(Difficulty.ZEN, binding.tvZenDims, binding.tvZenSolved, binding.tvZenBest)
-        bindDifficultyStats(Difficulty.CALM, binding.tvCalmDims, binding.tvCalmSolved, binding.tvCalmBest)
-        bindDifficultyStats(Difficulty.CRAFT, binding.tvCraftDims, binding.tvCraftSolved, binding.tvCraftBest)
-        bindDifficultyStats(Difficulty.DEEP, binding.tvDeepDims, binding.tvDeepSolved, binding.tvDeepBest)
-        bindDifficultyStats(Difficulty.MASTER, binding.tvMasterDims, binding.tvMasterSolved, binding.tvMasterBest)
-    }
-
-    private fun bindDifficultyStats(
-        difficulty: Difficulty,
-        tvDims: TextView,
-        tvSolved: TextView,
-        tvBest: TextView
-    ) {
-        val stats = progressRepo.getStats(difficulty)
-        tvDims.text = getString(R.string.kake_grid_dimensions, difficulty.cols, difficulty.rows)
-        tvSolved.text = getString(R.string.kake_home_solved_count, stats.solvedCount)
-        tvBest.text = if (stats.bestSeconds != null) {
-            getString(R.string.kake_home_best_time, ThemePalette.formatElapsed(stats.bestSeconds))
-        } else {
-            getString(R.string.kake_home_no_best_time)
+            val previewBridges = savedSnapshot?.bridges ?: emptyMap()
+            binding.campaignPreviewBoard.setChapterSeason(cfg.season)
+            binding.campaignPreviewBoard.setPreviewPuzzle(puzzle, previewBridges)
         }
     }
 

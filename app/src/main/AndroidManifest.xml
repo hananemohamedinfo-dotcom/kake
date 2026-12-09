@@ -66,6 +66,21 @@
         </activity>
 
         <activity
+            android:name=".OnboardingPrivacyActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".LevelsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".GameActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
