@@ -219,5 +219,20 @@
     <string name="kake_chapter_unlocked_headline">¡Capítulo %1$d desbloqueado!</string>
     <string name="kake_chapter_unlocked_toast">Capítulo %1$d desbloqueado: %2$s</string>
     <string name="kake_victory_next_level">Siguiente nivel (Nv %1$d)</string>
+
+    <!-- V4 Localized Billing Status Messages -->
+    <string name="kake_billing_already_removed">Los anuncios ya están eliminados en esta cuenta.</string>
+    <string name="kake_billing_unavailable">Google Play Billing no está disponible en este dispositivo ahora. Comprueba tu cuenta de Google Play y tu conexión.</string>
+    <string name="kake_billing_checkout_error">No se pudo abrir la pantalla de pago de Google Play.</string>
+    <string name="kake_billing_already_owned_restored">Eliminar anuncios ya pertenece a tu cuenta y se ha restaurado.</string>
+    <string name="kake_billing_already_owned_retry">Este artículo ya es tuyo. Pulsa Restaurar compras con conexión.</string>
+    <string name="kake_billing_no_matching">Google Play no devolvió ninguna compra coincidente.</string>
+    <string name="kake_billing_pending">Tu compra está pendiente de confirmación en Google Play. Los anuncios se eliminarán automáticamente al completarse.</string>
+    <string name="kake_billing_not_completed">La compra no se completó.</string>
+    <string name="kake_billing_canceled">Compra cancelada.</string>
+    <string name="kake_billing_success">Anuncios eliminados para siempre. Gracias por apoyar a KAKÉ.</string>
+    <string name="kake_billing_syncing">La confirmación aún se está sincronizando con Google Play. Pulsa Restaurar compras en unos instantes.</string>
+    <string name="kake_billing_item_unavailable">Eliminar anuncios aún no está disponible en esta compilación de prueba.</string>
+    <string name="kake_billing_error_code">No se pudo completar la compra ahora (código %1$d).</string>
 </resources>
 

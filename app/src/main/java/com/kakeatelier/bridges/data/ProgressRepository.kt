@@ -127,8 +127,19 @@ class ProgressRepository(context: Context) {
         )
     }
 
+    fun getCampaignSolvedCount(): Int {
+        val highest = getHighestUnlockedLevel()
+        var count = 0
+        for (lv in 1..highest) {
+            if (getLevelStars(lv) > 0) {
+                count++
+            }
+        }
+        return count
+    }
+
     fun getTotalSolved(): Int {
-        var total = 0
+        var total = getCampaignSolvedCount()
         for (difficulty in Difficulty.entries) {
             total += prefs.getInt(KEY_SOLVED_COUNT_PREFIX + difficulty.id, 0)
         }

@@ -64,6 +64,7 @@ class HashiBoardView @JvmOverloads constructor(
     }
 
     var listener: BoardInteractionListener? = null
+    var allowPanZoom: Boolean = true
     var previewMode: Boolean = false
         set(value) {
             field = value
@@ -123,6 +124,10 @@ class HashiBoardView @JvmOverloads constructor(
     private var satisfiedIslandIds: Set<Int> = emptySet()
     private val pulseStartTimes = HashMap<Int, Long>()
     private var pulseAnimator: ValueAnimator? = null
+
+    private var previousBridges: Map<EdgeKey, Int> = emptyMap()
+    private val bridgeAnimStartTimes = HashMap<EdgeKey, Long>()
+    private var bridgeDrawAnimator: ValueAnimator? = null
 
     private var blockedFlashEdge: EdgeKey? = null
     private var blockedFlashAlpha: Float = 0f
@@ -270,7 +275,7 @@ class HashiBoardView @JvmOverloads constructor(
         context,
         object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
-                if (previewMode) return false
+                if (previewMode || !allowPanZoom) return false
                 isScaling = true
                 removeCallbacks(longPressRunnable)
                 dragStartIslandId = null
@@ -439,6 +444,7 @@ class HashiBoardView @JvmOverloads constructor(
     fun setBoardState(newState: BoardState, resetView: Boolean = false) {
         val puzzleChanged = boardState?.puzzle?.id != newState.puzzle.id
         val previousSatisfied = if (puzzleChanged) emptySet() else satisfiedIslandIds
+        val oldBridges = if (puzzleChanged) emptyMap() else previousBridges
 
         boardState = newState
         if (puzzleChanged) {
@@ -448,10 +454,29 @@ class HashiBoardView @JvmOverloads constructor(
             activeHint = null
             stopHintPulse()
             pulseStartTimes.clear()
+            bridgeAnimStartTimes.clear()
+            bridgeDrawAnimator?.cancel()
             completionWaveAnimator?.cancel()
             completionWaveProgress = -1f
             completionIslandDepth.clear()
         }
+
+        // Trigger crisp 145ms bridge draw-in animation for newly added or upgraded bridges
+        if (!puzzleChanged && !previewMode) {
+            val now = System.currentTimeMillis()
+            var addedAny = false
+            for ((edge, newCount) in newState.bridges) {
+                val oldCount = oldBridges[edge] ?: 0
+                if (newCount > oldCount) {
+                    bridgeAnimStartTimes[edge] = now
+                    addedAny = true
+                }
+            }
+            if (addedAny) {
+                startBridgeDrawAnimation()
+            }
+        }
+        previousBridges = newState.bridges.toMap()
 
         val nowSatisfied = newState.puzzle.islands
             .filter { newState.isIslandSatisfied(it.id) }
@@ -757,8 +782,8 @@ class HashiBoardView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val strokeAlpha = if (palette.isDark) 34 else 24
-        val accentAlpha = if (palette.isDark) 28 else 18
+        val strokeAlpha = if (palette.isDark) 52 else 38
+        val accentAlpha = if (palette.isDark) 44 else 30
         backdropStrokePaint.color = ThemePalette.withAlpha(palette.bridge, strokeAlpha)
         backdropStrokePaint.strokeWidth = (if (previewMode) 0.9f else 1.25f) * density
         backdropFillPaint.color = ThemePalette.withAlpha(palette.brassPin, accentAlpha)
@@ -1077,6 +1102,7 @@ class HashiBoardView @JvmOverloads constructor(
         bridgePaint.strokeWidth = strokeW
         clusterBridgePaint.strokeWidth = strokeW * 2.5f
         val waveActive = completionWaveProgress >= 0f
+        val nowMs = System.currentTimeMillis()
 
         for ((edge, count) in state.bridges) {
             if (count <= 0) continue
@@ -1096,10 +1122,25 @@ class HashiBoardView @JvmOverloads constructor(
             val px = -uy
             val py = ux
 
-            val sx = ax + ux * inset
-            val sy = ay + uy * inset
-            val ex = bx - ux * inset
-            val ey = by - uy * inset
+            val fullSx = ax + ux * inset
+            val fullSy = ay + uy * inset
+            val fullEx = bx - ux * inset
+            val fullEy = by - uy * inset
+
+            // Smooth center-outward bridge draw-in animation (145ms) for newly placed spans
+            val animStart = bridgeAnimStartTimes[edge]
+            val drawFrac = if (animStart != null && !previewMode) {
+                val raw = ((nowMs - animStart).toFloat() / BRIDGE_DRAW_DURATION_MS).coerceIn(0f, 1f)
+                1f - (1f - raw) * (1f - raw) * (1f - raw) // cubic ease-out
+            } else {
+                1f
+            }
+            val midX = (fullSx + fullEx) * 0.5f
+            val midY = (fullSy + fullEy) * 0.5f
+            val sx = midX + (fullSx - midX) * drawFrac
+            val sy = midY + (fullSy - midY) * drawFrac
+            val ex = midX + (fullEx - midX) * drawFrac
+            val ey = midY + (fullEy - midY) * drawFrac
 
             // Luminous brass cluster aura on long-press highlight
             val inCluster = highlightedCluster.isNotEmpty() &&
@@ -1138,7 +1179,7 @@ class HashiBoardView @JvmOverloads constructor(
 
             if (count == 1) {
                 canvas.drawLine(sx, sy, ex, ey, bridgePaint)
-                if (!previewMode) {
+                if (!previewMode && drawFrac > 0.85f) {
                     val pinOff = inset + pinRadius * 0.65f
                     canvas.drawCircle(ax + ux * pinOff, ay + uy * pinOff, pinRadius, brassPinPaint)
                     canvas.drawCircle(bx - ux * pinOff, by - uy * pinOff, pinRadius, brassPinPaint)
@@ -1158,7 +1199,7 @@ class HashiBoardView @JvmOverloads constructor(
                     ey - py * doubleOffset,
                     bridgePaint
                 )
-                if (!previewMode) {
+                if (!previewMode && drawFrac > 0.85f) {
                     val pinOff = inset + pinRadius * 0.55f
                     val smallPin = pinRadius * 0.84f
                     canvas.drawCircle(
@@ -1219,10 +1260,20 @@ class HashiBoardView @JvmOverloads constructor(
     private fun drawBlockedFlash(canvas: Canvas, edge: EdgeKey, cell: Float) {
         val a = islandById[edge.a] ?: return
         val b = islandById[edge.b] ?: return
-        blockedFlashPaint.alpha = (blockedFlashAlpha * 230).toInt().coerceIn(0, 255)
-        blockedFlashPaint.strokeWidth = (cell * 0.095f).coerceIn(2.5f * density, 5f * density)
+        val shake = sin(blockedFlashAlpha * 4f * PI).toFloat() * 4.5f * density * blockedFlashAlpha
+        val isHorizontal = a.row == b.row
+        val ox = if (isHorizontal) 0f else shake
+        val oy = if (isHorizontal) shake else 0f
+        blockedFlashPaint.alpha = (blockedFlashAlpha * 235).toInt().coerceIn(0, 255)
+        blockedFlashPaint.strokeWidth = (cell * 0.098f).coerceIn(2.6f * density, 5.2f * density)
         blockedFlashPaint.pathEffect = blockedDashEffect
-        canvas.drawLine(screenX(a.col), screenY(a.row), screenX(b.col), screenY(b.row), blockedFlashPaint)
+        canvas.drawLine(
+            screenX(a.col) + ox,
+            screenY(a.row) + oy,
+            screenX(b.col) + ox,
+            screenY(b.row) + oy,
+            blockedFlashPaint
+        )
         blockedFlashPaint.pathEffect = null
     }
 
@@ -1296,7 +1347,7 @@ class HashiBoardView @JvmOverloads constructor(
             val isSelected = !previewMode && (island.id == selectedIslandId || island.id == dragStartIslandId)
             val isClustered = !previewMode && island.id in highlightedCluster
 
-            // Satisfied subtle ripple wave
+            // Satisfied subtle ripple wave + 8-point golden-emerald spark burst
             val pulseStart = pulseStartTimes[island.id]
             var scaleBoost = 1f
             if (pulseStart != null && !previewMode) {
@@ -1306,11 +1357,29 @@ class HashiBoardView @JvmOverloads constructor(
                     val eased = 1f - (1f - progress) * (1f - progress)
                     pulseRingPaint.color = ThemePalette.withAlpha(
                         palette.satisfiedRim,
-                        ((1f - eased) * 165f).toInt().coerceIn(0, 255)
+                        ((1f - eased) * 195f).toInt().coerceIn(0, 255)
                     )
-                    pulseRingPaint.strokeWidth = 2.2f * density * (1f - eased * 0.5f)
-                    canvas.drawCircle(cx, cy, radius * (1.02f + eased * 0.52f), pulseRingPaint)
-                    scaleBoost = 1f + 0.075f * sin(progress * PI).toFloat()
+                    pulseRingPaint.strokeWidth = 2.4f * density * (1f - eased * 0.45f)
+                    canvas.drawCircle(cx, cy, radius * (1.02f + eased * 0.58f), pulseRingPaint)
+
+                    // 8 tiny radial studio sparks bursting cleanly from rim
+                    val sparkAlpha = ((1f - progress) * 235f).toInt().coerceIn(0, 255)
+                    val sparkDist = radius * (1.08f + eased * 0.62f)
+                    val sparkR = (2.4f * density) * (1f - eased * 0.6f)
+                    for (sIdx in 0 until 8) {
+                        val ang = (sIdx * 45.0 + 22.5) * PI / 180.0
+                        pipFillPaint.color = ThemePalette.withAlpha(
+                            if (sIdx % 2 == 0) palette.brassPin else palette.satisfiedRim,
+                            sparkAlpha
+                        )
+                        canvas.drawCircle(
+                            cx + cos(ang).toFloat() * sparkDist,
+                            cy + sin(ang).toFloat() * sparkDist,
+                            sparkR,
+                            pipFillPaint
+                        )
+                    }
+                    scaleBoost = 1f + 0.095f * sin(progress * PI).toFloat()
                 }
             }
 
@@ -1405,29 +1474,14 @@ class HashiBoardView @JvmOverloads constructor(
                 }
             }
 
-            // 7. Satisfied ceramic double metallic rim + subtle top-right completion pip
+            // 7. Satisfied ceramic jewel inner metallic highlight ring (clean, zero awkward corner dot)
             if (isSatisfied) {
-                islandInnerRingPaint.strokeWidth = (1.15f * density).coerceAtLeast(1f)
+                islandInnerRingPaint.strokeWidth = (1.35f * density).coerceAtLeast(1f)
                 islandInnerRingPaint.color = ThemePalette.withAlpha(
-                    if (wavePop > 0.25f) palette.brassPin else palette.satisfiedRim,
-                    if (palette.isDark) 145 else 115
+                    if (wavePop > 0.25f) palette.brassPin else palette.satisfiedNumeral,
+                    if (wavePop > 0.25f) 210 else 92
                 )
-                canvas.drawCircle(cx, cy, r * 0.81f, islandInnerRingPaint)
-
-                if (!previewMode) {
-                    val pipDist = r * 0.78f
-                    val pipX = cx + pipDist * 0.7071f
-                    val pipY = cy - pipDist * 0.7071f
-                    val pipR = (r * 0.21f).coerceIn(3.0f * density, 5.2f * density)
-
-                    pipFillPaint.color = palette.satisfiedRim
-                    canvas.drawCircle(pipX, pipY, pipR, pipFillPaint)
-                    pipStrokePaint.color = palette.surfaceTile
-                    pipStrokePaint.strokeWidth = (1.25f * density)
-                    canvas.drawCircle(pipX, pipY, pipR, pipStrokePaint)
-                    pipFillPaint.color = palette.surfaceTile
-                    canvas.drawCircle(pipX, pipY, pipR * 0.34f, pipFillPaint)
-                }
+                canvas.drawCircle(cx, cy, r * 0.80f, islandInnerRingPaint)
             }
 
             // 8. Colorblind accessibility: dashed crimson halo on over-connected islands
@@ -1438,10 +1492,10 @@ class HashiBoardView @JvmOverloads constructor(
                 errorDashPaint.pathEffect = null
             }
 
-            // 9. Crisp bold tabular numeral
+            // 9. Crisp bold tabular numeral (pure high-contrast white on satisfied jewel glaze)
             numeralPaint.color = when {
                 isOver -> palette.errorCrimson
-                isSatisfied -> palette.satisfiedRim
+                isSatisfied -> palette.satisfiedNumeral
                 else -> palette.numeral
             }
             canvas.drawText(island.targetDegree.toString(), cx, cy + textCenterOffset, numeralPaint)
@@ -1488,6 +1542,7 @@ class HashiBoardView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
+                if (!allowPanZoom) return true
                 removeCallbacks(longPressRunnable)
                 dragStartIslandId = null
                 dragCandidateEdge = null
@@ -1499,6 +1554,7 @@ class HashiBoardView @JvmOverloads constructor(
 
             MotionEvent.ACTION_MOVE -> {
                 if (event.pointerCount >= 2) {
+                    if (!allowPanZoom) return true
                     val avgX = averageX(event)
                     val avgY = averageY(event)
                     panX += avgX - lastPanX
@@ -1534,7 +1590,7 @@ class HashiBoardView @JvmOverloads constructor(
                     return true
                 }
 
-                if (startId == null && (isPanning || moved > touchSlop * 1.15f)) {
+                if (allowPanZoom && startId == null && (isPanning || moved > touchSlop * 1.15f)) {
                     isPanning = true
                     panX += curX - lastPanX
                     panY += curY - lastPanY
@@ -1739,6 +1795,24 @@ class HashiBoardView @JvmOverloads constructor(
         return sum / event.pointerCount.coerceAtLeast(1)
     }
 
+    private fun startBridgeDrawAnimation() {
+        bridgeDrawAnimator?.cancel()
+        bridgeDrawAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = BRIDGE_DRAW_DURATION_MS + 35L
+            addUpdateListener {
+                val now = System.currentTimeMillis()
+                val itMap = bridgeAnimStartTimes.entries.iterator()
+                while (itMap.hasNext()) {
+                    if (now - itMap.next().value > BRIDGE_DRAW_DURATION_MS) {
+                        itMap.remove()
+                    }
+                }
+                invalidate()
+            }
+            start()
+        }
+    }
+
     private fun startSatisfiedPulseAnimation() {
         pulseAnimator?.cancel()
         pulseAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -1781,6 +1855,7 @@ class HashiBoardView @JvmOverloads constructor(
         super.onDetachedFromWindow()
         removeCallbacks(longPressRunnable)
         pulseAnimator?.cancel()
+        bridgeDrawAnimator?.cancel()
         blockedFlashAnimator?.cancel()
         hintPulseAnimator?.cancel()
         tutorialAnimator?.cancel()
@@ -1791,7 +1866,8 @@ class HashiBoardView @JvmOverloads constructor(
     companion object {
         private const val MIN_SCALE = 0.85f
         private const val MAX_SCALE = 3.2f
-        private const val PULSE_DURATION_MS = 340L
+        private const val PULSE_DURATION_MS = 380L
+        private const val BRIDGE_DRAW_DURATION_MS = 145L
         private const val COMPLETION_WAVE_DURATION_MS = 650L
     }
 }

@@ -132,7 +132,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="12dp" />
 
-                <!-- 2x3 Visual Theme Gallery -->
+                <!-- 2x3 Visual Theme Gallery (vertical cards prevent RTL badge/label overlap) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -144,39 +144,46 @@
                         android:id="@+id/themeCardPorcelain"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="68dp"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:gravity="center_horizontal"
+                        android:minHeight="104dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
-                        <com.kakeatelier.bridges.ui.ChapterBadgeView
-                            android:id="@+id/badgePorcelain"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:importantForAccessibility="no" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.kakeatelier.bridges.ui.ChapterBadgeView
+                                android:id="@+id/badgePorcelain"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no" />
+
+                            <ImageView
+                                android:id="@+id/checkPorcelain"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_check" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/tvThemePorcelain"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
+                            android:layout_marginTop="8dp"
                             android:ellipsize="end"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:maxLines="2"
                             android:text="@string/kake_theme_porcelain"
-                            android:textSize="12.5sp" />
-
-                        <ImageView
-                            android:id="@+id/checkPorcelain"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_check" />
+                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <!-- 2. Bamboo Mist -->
@@ -184,39 +191,46 @@
                         android:id="@+id/themeCardBamboo"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="68dp"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:gravity="center_horizontal"
+                        android:minHeight="104dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
-                        <com.kakeatelier.bridges.ui.ChapterBadgeView
-                            android:id="@+id/badgeBamboo"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:importantForAccessibility="no" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.kakeatelier.bridges.ui.ChapterBadgeView
+                                android:id="@+id/badgeBamboo"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no" />
+
+                            <ImageView
+                                android:id="@+id/checkBamboo"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_check" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/tvThemeBamboo"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
+                            android:layout_marginTop="8dp"
                             android:ellipsize="end"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:maxLines="2"
                             android:text="@string/kake_theme_bamboo"
-                            android:textSize="12.5sp" />
-
-                        <ImageView
-                            android:id="@+id/checkBamboo"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_check" />
+                            android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -232,60 +246,64 @@
                         android:id="@+id/themeCardCedar"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="68dp"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:gravity="center_horizontal"
+                        android:minHeight="104dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
-                        <com.kakeatelier.bridges.ui.ChapterBadgeView
-                            android:id="@+id/badgeCedar"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:importantForAccessibility="no" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
 
-                        <LinearLayout
-                            android:layout_width="0dp"
+                            <com.kakeatelier.bridges.ui.ChapterBadgeView
+                                android:id="@+id/badgeCedar"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no" />
+
+                            <ImageView
+                                android:id="@+id/lockCedar"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_lock" />
+
+                            <ImageView
+                                android:id="@+id/checkCedar"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_check"
+                                android:visibility="gone" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvThemeCedar"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_marginTop="8dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
+                            android:maxLines="2"
+                            android:text="@string/kake_theme_cedar"
+                            android:textSize="13sp" />
 
-                            <TextView
-                                android:id="@+id/tvThemeCedar"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:fontFamily="sans-serif-medium"
-                                android:maxLines="2"
-                                android:text="@string/kake_theme_cedar"
-                                android:textSize="12.5sp" />
-
-                            <TextView
-                                android:id="@+id/tvCedarUnlockNote"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/kake_theme_unlock_ad"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-
-                        <ImageView
-                            android:id="@+id/lockCedar"
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_lock" />
-
-                        <ImageView
-                            android:id="@+id/checkCedar"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_check"
-                            android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvCedarUnlockNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:gravity="center"
+                            android:text="@string/kake_theme_unlock_ad"
+                            android:textSize="10.5sp" />
                     </LinearLayout>
 
                     <!-- 4. Alpine Blueprint -->
@@ -293,39 +311,46 @@
                         android:id="@+id/themeCardAlpine"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="68dp"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:gravity="center_horizontal"
+                        android:minHeight="104dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
-                        <com.kakeatelier.bridges.ui.ChapterBadgeView
-                            android:id="@+id/badgeAlpine"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:importantForAccessibility="no" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.kakeatelier.bridges.ui.ChapterBadgeView
+                                android:id="@+id/badgeAlpine"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no" />
+
+                            <ImageView
+                                android:id="@+id/checkAlpine"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_check" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/tvThemeAlpine"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
+                            android:layout_marginTop="8dp"
                             android:ellipsize="end"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:maxLines="2"
                             android:text="@string/kake_theme_alpine"
-                            android:textSize="12.5sp" />
-
-                        <ImageView
-                            android:id="@+id/checkAlpine"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_check" />
+                            android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -341,39 +366,46 @@
                         android:id="@+id/themeCardSakura"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="68dp"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:gravity="center_horizontal"
+                        android:minHeight="104dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
-                        <com.kakeatelier.bridges.ui.ChapterBadgeView
-                            android:id="@+id/badgeSakura"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:importantForAccessibility="no" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.kakeatelier.bridges.ui.ChapterBadgeView
+                                android:id="@+id/badgeSakura"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no" />
+
+                            <ImageView
+                                android:id="@+id/checkSakura"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_check" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/tvThemeSakura"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
+                            android:layout_marginTop="8dp"
                             android:ellipsize="end"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:maxLines="2"
                             android:text="@string/kake_theme_sakura"
-                            android:textSize="12.5sp" />
-
-                        <ImageView
-                            android:id="@+id/checkSakura"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_check" />
+                            android:textSize="13sp" />
                     </LinearLayout>
 
                     <!-- 6. Deep Harbor -->
@@ -381,39 +413,46 @@
                         android:id="@+id/themeCardHarbor"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="68dp"
-                        android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:gravity="center_horizontal"
+                        android:minHeight="104dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
-                        <com.kakeatelier.bridges.ui.ChapterBadgeView
-                            android:id="@+id/badgeHarbor"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:importantForAccessibility="no" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+
+                            <com.kakeatelier.bridges.ui.ChapterBadgeView
+                                android:id="@+id/badgeHarbor"
+                                android:layout_width="44dp"
+                                android:layout_height="44dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no" />
+
+                            <ImageView
+                                android:id="@+id/checkHarbor"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="top|end"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_kake_check" />
+                        </FrameLayout>
 
                         <TextView
                             android:id="@+id/tvThemeHarbor"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
+                            android:layout_marginTop="8dp"
                             android:ellipsize="end"
                             android:fontFamily="sans-serif-medium"
+                            android:gravity="center"
                             android:maxLines="2"
                             android:text="@string/kake_theme_harbor"
-                            android:textSize="12.5sp" />
-
-                        <ImageView
-                            android:id="@+id/checkHarbor"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_kake_check" />
+                            android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

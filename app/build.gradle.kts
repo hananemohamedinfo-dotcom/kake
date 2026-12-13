@@ -19,8 +19,11 @@ val hasReleaseKeystore = if (keystorePropertiesFile.exists()) {
     false
 }
 
-val hasMatchingGoogleServices = file("google-services.json").exists() &&
-    file("google-services.json").readText().contains("\"package_name\": \"com.kakeatelier.bridges\"")
+val googleServicesFile = file("google-services.json")
+val googleServicesContent = if (googleServicesFile.exists()) googleServicesFile.readText() else ""
+val hasMatchingGoogleServices =
+    googleServicesContent.contains("\"package_name\": \"com.kakeatelier.bridges\"") ||
+        googleServicesContent.contains("\"package_name\": \"com.kakeatelier.bridges.debug\"")
 
 android {
     namespace = "com.kakeatelier.bridges"
@@ -108,10 +111,10 @@ dependencies {
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
     implementation("com.android.billingclient:billing-ktx:7.1.1")
 
-    if (hasMatchingGoogleServices) {
-        implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-        implementation("com.google.firebase:firebase-analytics")
-    }
+    // Firebase Remote Config (full AdMob live control) & Analytics — safe offline/no-config fallback
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-analytics")
 
     testImplementation("junit:junit:4.13.2")
 }

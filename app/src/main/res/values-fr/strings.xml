@@ -219,5 +219,20 @@
     <string name="kake_chapter_unlocked_headline">Chapitre %1$d débloqué !</string>
     <string name="kake_chapter_unlocked_toast">Chapitre %1$d débloqué : %2$s !</string>
     <string name="kake_victory_next_level">Niveau suivant (Niv %1$d)</string>
+
+    <!-- V4 Localized Billing Status Messages -->
+    <string name="kake_billing_already_removed">Les publicités sont déjà supprimées sur ce compte.</string>
+    <string name="kake_billing_unavailable">Google Play Facturation est indisponible sur cet appareil pour le moment. Vérifiez votre compte Google Play et votre connexion.</string>
+    <string name="kake_billing_checkout_error">Impossible d\'ouvrir le paiement Google Play sur cet appareil.</string>
+    <string name="kake_billing_already_owned_restored">La suppression des publicités est déjà acquise et a été restaurée.</string>
+    <string name="kake_billing_already_owned_retry">Cet article est déjà acquis. Appuyez sur Restaurer les achats en ligne.</string>
+    <string name="kake_billing_no_matching">Aucun achat correspondant n\'a été renvoyé par Google Play.</string>
+    <string name="kake_billing_pending">Votre achat est en attente de confirmation par Google Play. Les publicités seront supprimées automatiquement.</string>
+    <string name="kake_billing_not_completed">L\'achat n\'a pas été finalisé.</string>
+    <string name="kake_billing_canceled">Achat annulé.</string>
+    <string name="kake_billing_success">Publicités supprimées définitivement. Merci pour votre soutien à KAKÉ.</string>
+    <string name="kake_billing_syncing">La confirmation est encore en cours de synchronisation avec Google Play. Réessayez Restaurer les achats sous peu.</string>
+    <string name="kake_billing_item_unavailable">La suppression des publicités n\'est pas encore disponible dans cette version test.</string>
+    <string name="kake_billing_error_code">Impossible de finaliser l\'achat pour le moment (code %1$d).</string>
 </resources>
 

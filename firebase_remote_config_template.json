@@ -1,0 +1,59 @@
+{
+  "parameters": {
+    "ads_enabled": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Master kill switch for ALL AdMob ads (Banner, Interstitial, Rewarded). Set to false to turn off all ads instantly."
+    },
+    "ads_test_mode": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "When true, forces official Google AdMob TEST unit IDs even in release builds. Set to false when ready to serve real production ads."
+    },
+    "admob_banner_enabled": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Enable or disable the bottom adaptive banner on the Home screen."
+    },
+    "admob_interstitial_enabled": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Enable or disable post-victory interstitial ads."
+    },
+    "admob_rewarded_enabled": {
+      "defaultValue": { "value": "true" },
+      "valueType": "BOOLEAN",
+      "description": "Enable or disable opt-in rewarded video ads (extra hints & Sunlit Cedar theme)."
+    },
+    "admob_banner_unit_id": {
+      "defaultValue": { "value": "ca-app-pub-3940256099942544/6300978111" },
+      "valueType": "STRING",
+      "description": "Production AdMob Banner Ad Unit ID (used when ads_test_mode is false)."
+    },
+    "admob_interstitial_unit_id": {
+      "defaultValue": { "value": "ca-app-pub-3940256099942544/1033173712" },
+      "valueType": "STRING",
+      "description": "Production AdMob Interstitial Ad Unit ID (used when ads_test_mode is false)."
+    },
+    "admob_rewarded_unit_id": {
+      "defaultValue": { "value": "ca-app-pub-3940256099942544/5224354917" },
+      "valueType": "STRING",
+      "description": "Production AdMob Rewarded Ad Unit ID (used when ads_test_mode is false)."
+    },
+    "interstitial_cooldown_seconds": {
+      "defaultValue": { "value": "240" },
+      "valueType": "NUMBER",
+      "description": "Minimum cooldown in seconds between interstitial ads (minimum floor enforced: 30s; recommended: 240s)."
+    },
+    "interstitial_every_n_levels": {
+      "defaultValue": { "value": "2" },
+      "valueType": "NUMBER",
+      "description": "Show an interstitial at most once every N solved puzzles (combined with cooldown)."
+    },
+    "privacy_policy_url": {
+      "defaultValue": { "value": "" },
+      "valueType": "STRING",
+      "description": "Optional live HTTPS Privacy Policy URL. Leave blank to open KAKÉ's built-in offline bilingual Privacy Policy viewer (zero 404 errors)."
+    }
+  }
+}

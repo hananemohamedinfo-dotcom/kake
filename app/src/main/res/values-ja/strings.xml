@@ -219,5 +219,20 @@
     <string name="kake_chapter_unlocked_headline">第%1$d章 解放！</string>
     <string name="kake_chapter_unlocked_toast">第%1$d章「%2$s」が解放されました！</string>
     <string name="kake_victory_next_level">次のレベル (Lv %1$d)</string>
+
+    <!-- V4 Localized Billing Status Messages -->
+    <string name="kake_billing_already_removed">このアカウントでは広告はすでに削除されています。</string>
+    <string name="kake_billing_unavailable">現在この端末では Google Play 課金を利用できません。Google Play アカウントと通信状態をご確認ください。</string>
+    <string name="kake_billing_checkout_error">この端末で Google Play の決済画面を開けませんでした。</string>
+    <string name="kake_billing_already_owned_restored">広告削除はすでに購入済みのため復元しました。</string>
+    <string name="kake_billing_already_owned_retry">すでに購入済みです。オンラインで「購入を復元」をタップしてください。</string>
+    <string name="kake_billing_no_matching">該当する購入情報が Google Play から返されませんでした。</string>
+    <string name="kake_billing_pending">Google Play でお支払いの確認待ちです。完了すると広告が自動的に非表示になります。</string>
+    <string name="kake_billing_not_completed">購入は完了しませんでした。</string>
+    <string name="kake_billing_canceled">購入をキャンセルしました。</string>
+    <string name="kake_billing_success">広告を永久に削除しました。KAKÉ のご支援ありがとうございます。</string>
+    <string name="kake_billing_syncing">Google Play と購入確認を同期中です。しばらくしてから「購入を復元」をお試しください。</string>
+    <string name="kake_billing_item_unavailable">このテスト版では広告削除はまだ利用できません。</string>
+    <string name="kake_billing_error_code">現在購入を完了できませんでした（コード %1$d）。</string>
 </resources>
 

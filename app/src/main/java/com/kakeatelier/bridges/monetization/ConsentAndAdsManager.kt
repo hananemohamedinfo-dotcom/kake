@@ -27,18 +27,21 @@ import com.kakeatelier.bridges.BuildConfig
 import com.kakeatelier.bridges.data.ProgressRepository
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Coordinates Google UMP (GDPR / UK / US state privacy consent) and Google Mobile Ads
- * (Anchored Adaptive Banner, strictly frequency-capped Post-Victory Interstitial, and
- * opt-in Rewarded Video) for KAKÉ — Pure Logic Bridges.
+ * Coordinates Firebase Remote Config (live AdMob kill-switch, test-mode switch, per-format toggles,
+ * dynamic unit IDs, and cooldowns), Google UMP (GDPR/UK/US privacy consent), and Google Mobile Ads
+ * (Anchored Adaptive Banner, strictly frequency-capped Post-Victory Interstitial, and opt-in
+ * Rewarded Video) for KAKÉ — Pure Logic Bridges.
  *
  * Policy guarantees:
- * - Always uses Google official test ad units when `BuildConfig.DEBUG` is true.
- * - Never shows banners or interstitials when `progressRepo.isAdsRemoved()` is true.
- * - Enforces a strict 4-minute (`AdConfig.INTERSTITIAL_COOLDOWN_MS`) interstitial cooldown.
+ * - Debug builds (`BuildConfig.DEBUG`) ALWAYS use Google official test ad units.
+ * - Release builds obey Firebase Remote Config's `ads_enabled`, `ads_test_mode`, per-format flags,
+ *   unit IDs, cooldown, and level interval without needing an app update.
+ * - Never shows banners or interstitials when `progressRepo.isAdsRemoved()` is true or `ads_enabled` is false.
  * - Never displays interstitials on app launch, back navigation, or mid-puzzle.
- * - Grants rewards ONLY inside `OnUserEarnedRewardListener` (never on load failure or early dismiss).
+ * - Grants rewarded-ad rewards ONLY inside `OnUserEarnedRewardListener`.
  */
 class ConsentAndAdsManager(
     private val appContext: Context,
@@ -48,8 +51,19 @@ class ConsentAndAdsManager(
     private var bannerAdView: AdView? = null
     private var bannerActivityRef: WeakReference<Activity>? = null
     private var bannerContainerRef: WeakReference<ViewGroup>? = null
+    private var lastLoadedBannerUnitId: String? = null
 
     private val mainHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
+
+    private fun remoteConfig(): RemoteAdConfigSnapshot =
+        RemoteAdConfigManager.currentSnapshot(appContext)
+
+    fun areAdsGloballyEnabled(): Boolean = remoteConfig().adsEnabled
+
+    fun isBannerCurrentlyAllowed(): Boolean =
+        !progressRepo.isAdsRemoved() && remoteConfig().isBannerAllowed
+
+    fun isRewardedCurrentlyAllowed(): Boolean = remoteConfig().isRewardedAllowed
 
     /**
      * True when UMP determines the user is in a region (e.g., EEA, UK, or applicable US state)
@@ -64,9 +78,10 @@ class ConsentAndAdsManager(
         }
 
     /**
-     * Requests updated consent status via Google UMP, presents the consent form when required,
-     * and initializes Google Mobile Ads strictly when `consentInformation.canRequestAds()` is true.
-     * Always invokes [onReady] exactly once on the main thread, even offline or without Play Services.
+     * Fetches live Firebase Remote Config flags, requests updated consent status via Google UMP,
+     * presents the consent form when required, and initializes Google Mobile Ads strictly when
+     * `ads_enabled == true` and `consentInformation.canRequestAds() == true`.
+     * Always invokes [onReady] on the main thread, even offline or without Play Services.
      */
     fun initializeWithConsent(activity: Activity, onReady: () -> Unit) {
         val readyDispatched = AtomicBoolean(false)
@@ -76,17 +91,31 @@ class ConsentAndAdsManager(
             }
         }
 
+        val safeContext = try {
+            activity.applicationContext ?: appContext
+        } catch (_: Throwable) {
+            appContext
+        }
+
+        // Pull live AdMob toggles & unit IDs from Firebase Remote Config in parallel
+        RemoteAdConfigManager.fetchAndActivate(safeContext) { snapshot ->
+            runOnMainThread {
+                applyRemoteConfigSnapshot(snapshot)
+                // Let the host re-sync banner divider/containers if Remote Config toggled ads live
+                if (readyDispatched.get()) {
+                    onReady()
+                }
+            }
+        }
+
         try {
-            val safeContext = activity.applicationContext ?: appContext
             val info = UserMessagingPlatform.getConsentInformation(safeContext)
             consentInformation = info
 
-            // Returning users with cached valid consent can begin SDK initialization promptly.
-            if (info.canRequestAds()) {
+            if (info.canRequestAds() && remoteConfig().adsEnabled) {
                 initializeMobileAdsSdk()
             }
 
-            // General-audience app (13+, NOT Designed for Families).
             val params = ConsentRequestParameters.Builder()
                 .setTagForUnderAgeOfConsent(false)
                 .build()
@@ -96,22 +125,21 @@ class ConsentAndAdsManager(
                 params,
                 {
                     if (activity.isFinishing || activity.isDestroyed) {
-                        if (info.canRequestAds()) {
+                        if (info.canRequestAds() && remoteConfig().adsEnabled) {
                             initializeMobileAdsSdk()
                         }
                         dispatchReadyOnce()
                         return@requestConsentInfoUpdate
                     }
                     UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { _ ->
-                        if (info.canRequestAds()) {
+                        if (info.canRequestAds() && remoteConfig().adsEnabled) {
                             initializeMobileAdsSdk()
                         }
                         dispatchReadyOnce()
                     }
                 },
                 { _ ->
-                    // Safe offline fallback: honor previously cached consent if available, never crash.
-                    if (info.canRequestAds()) {
+                    if (info.canRequestAds() && remoteConfig().adsEnabled) {
                         initializeMobileAdsSdk()
                     }
                     dispatchReadyOnce()
@@ -119,6 +147,26 @@ class ConsentAndAdsManager(
             )
         } catch (_: Throwable) {
             dispatchReadyOnce()
+        }
+    }
+
+    private fun applyRemoteConfigSnapshot(snapshot: RemoteAdConfigSnapshot) {
+        if (!snapshot.adsEnabled || !snapshot.bannerEnabled || progressRepo.isAdsRemoved()) {
+            val container = bannerContainerRef?.get()
+            if (container != null) {
+                clearBannerContainer(container)
+            } else {
+                destroyBannerView()
+            }
+        }
+        if (!snapshot.adsEnabled || !snapshot.interstitialEnabled || progressRepo.isAdsRemoved()) {
+            interstitialAd = null
+        }
+        if (!snapshot.adsEnabled || !snapshot.rewardedEnabled) {
+            rewardedAd = null
+        }
+        if (snapshot.adsEnabled && canRequestAdsSafe()) {
+            initializeMobileAdsSdk()
         }
     }
 
@@ -133,7 +181,7 @@ class ConsentAndAdsManager(
         }
         try {
             UserMessagingPlatform.showPrivacyOptionsForm(activity) { _ ->
-                if (canRequestAdsSafe()) {
+                if (canRequestAdsSafe() && remoteConfig().adsEnabled) {
                     initializeMobileAdsSdk()
                 }
                 runOnMainThread(onDismissed)
@@ -145,19 +193,19 @@ class ConsentAndAdsManager(
 
     /**
      * Attaches an Anchored Adaptive Banner sized to the current window width (safe on API 24–35)
-     * into [container]. Immediately hides and destroys any banner if ads have been removed.
+     * into [container]. Immediately hides and destroys any banner if ads are removed or disabled
+     * via Firebase Remote Config.
      */
     fun attachAdaptiveBanner(activity: Activity, container: ViewGroup) {
         bannerActivityRef = WeakReference(activity)
         bannerContainerRef = WeakReference(container)
 
-        if (progressRepo.isAdsRemoved()) {
+        if (!isBannerCurrentlyAllowed()) {
             clearBannerContainer(container)
             return
         }
 
         if (!isMobileAdsInitialized.get() || !canRequestAdsSafe()) {
-            // Keep collapsed until consent & MobileAds initialization complete.
             container.visibility = View.GONE
             return
         }
@@ -166,26 +214,27 @@ class ConsentAndAdsManager(
     }
 
     /**
-     * Pure, unit-testable check enforcing both Remove-Ads entitlement and the strict
-     * 4-minute (`AdConfig.INTERSTITIAL_COOLDOWN_MS`) interstitial frequency cap across
-     * Activity recreations, multiple manager instances, and cold process restarts.
+     * Pure, unit-testable check enforcing Remove-Ads entitlement, Firebase Remote Config switches,
+     * and the dynamic interstitial cooldown (default 4 minutes / 240s) across Activity recreations
+     * and cold process restarts.
      */
     fun canShowInterstitial(nowMs: Long = System.currentTimeMillis()): Boolean {
-        if (progressRepo.isAdsRemoved()) return false
+        val cfg = remoteConfig()
+        if (progressRepo.isAdsRemoved() || !cfg.isInterstitialAllowed) return false
         return isCooldownElapsed(
             lastShownMs = readLastInterstitialShownAtMs(),
             nowMs = nowMs,
-            cooldownMs = AdConfig.INTERSTITIAL_COOLDOWN_MS
+            cooldownMs = cfg.effectiveInterstitialCooldownMs
         )
     }
 
     /**
      * Records the timestamp when an interstitial was displayed into both process-wide shared
-     * state and `SharedPreferences` (guarded for JVM unit-test safety) so the strict 4-minute
-     * cap holds across Activity launches and app restarts.
+     * state and `SharedPreferences` so the cooldown holds across Activity launches and restarts.
      */
     fun recordInterstitialShown(nowMs: Long = System.currentTimeMillis()) {
         sharedLastInterstitialShownAtMs = nowMs
+        completedSinceLastInterstitial.set(0)
         try {
             val safeContext = appContext.applicationContext ?: appContext
             safeContext
@@ -217,10 +266,11 @@ class ConsentAndAdsManager(
 
     /**
      * Displays a preloaded post-victory interstitial ONLY when:
-     * 1. Ads are NOT removed,
-     * 2. The 4-minute cooldown has elapsed,
-     * 3. An ad is already preloaded (never stalls the player waiting for network), and
-     * 4. The host [activity] is active.
+     * 1. Ads are NOT removed and Firebase `ads_enabled` & `admob_interstitial_enabled` are true,
+     * 2. Completed puzzles since last interstitial >= Firebase `interstitial_every_n_levels`,
+     * 3. The dynamic cooldown has elapsed,
+     * 4. An ad is already preloaded (never stalls the player waiting for network), and
+     * 5. The host [activity] is active.
      *
      * Always calls [onDone] exactly once on the main thread.
      */
@@ -232,11 +282,19 @@ class ConsentAndAdsManager(
             }
         }
 
+        val cfg = remoteConfig()
         if (progressRepo.isAdsRemoved() ||
+            !cfg.isInterstitialAllowed ||
             activity.isFinishing ||
-            activity.isDestroyed ||
-            !canShowInterstitial()
+            activity.isDestroyed
         ) {
+            dispatchDoneOnce()
+            return
+        }
+
+        val completedCount = completedSinceLastInterstitial.incrementAndGet()
+        if (completedCount < cfg.effectiveInterstitialEveryNLevels || !canShowInterstitial()) {
+            preloadInterstitial()
             dispatchDoneOnce()
             return
         }
@@ -279,14 +337,14 @@ class ConsentAndAdsManager(
     /**
      * Shows a preloaded opt-in Rewarded Video ad (for extra hint or Sunlit Cedar theme unlock).
      * Triggers [onRewardEarned] ONLY when Google Mobile Ads fires `OnUserEarnedRewardListener`.
-     * Cleanly invokes [onUnavailable] when offline or no ad is ready (never free-riding).
+     * Cleanly invokes [onUnavailable] when offline, disabled in Firebase, or no ad is ready.
      */
     fun showRewardedAd(
         activity: Activity,
         onRewardEarned: () -> Unit,
         onUnavailable: () -> Unit
     ) {
-        if (activity.isFinishing || activity.isDestroyed) {
+        if (activity.isFinishing || activity.isDestroyed || !remoteConfig().isRewardedAllowed) {
             runOnMainThread(onUnavailable)
             return
         }
@@ -365,13 +423,16 @@ class ConsentAndAdsManager(
     }
 
     private fun initializeMobileAdsSdk() {
+        val cfg = remoteConfig()
+        if (!cfg.adsEnabled) return
+
         if (isMobileAdsInitialized.get()) {
             runOnMainThread {
                 if (!progressRepo.isAdsRemoved()) {
-                    preloadInterstitial()
-                    attachPendingBannerIfAny()
+                    if (cfg.isInterstitialAllowed) preloadInterstitial()
+                    if (cfg.isBannerAllowed) attachPendingBannerIfAny()
                 }
-                preloadRewarded()
+                if (cfg.isRewardedAllowed) preloadRewarded()
             }
             return
         }
@@ -383,11 +444,13 @@ class ConsentAndAdsManager(
             MobileAds.initialize(safeContext) {
                 isMobileAdsInitialized.set(true)
                 runOnMainThread {
+                    val latestCfg = remoteConfig()
+                    if (!latestCfg.adsEnabled) return@runOnMainThread
                     if (!progressRepo.isAdsRemoved()) {
-                        preloadInterstitial()
-                        attachPendingBannerIfAny()
+                        if (latestCfg.isInterstitialAllowed) preloadInterstitial()
+                        if (latestCfg.isBannerAllowed) attachPendingBannerIfAny()
                     }
-                    preloadRewarded()
+                    if (latestCfg.isRewardedAllowed) preloadRewarded()
                 }
             }
         } catch (_: Throwable) {
@@ -399,15 +462,19 @@ class ConsentAndAdsManager(
         val activity = bannerActivityRef?.get() ?: return
         val container = bannerContainerRef?.get() ?: return
         if (activity.isFinishing || activity.isDestroyed) return
-        if (progressRepo.isAdsRemoved()) {
+        if (!isBannerCurrentlyAllowed()) {
             clearBannerContainer(container)
+            return
+        }
+        val desiredUnitId = remoteConfig().resolveBannerUnitId(BuildConfig.DEBUG)
+        if (bannerAdView != null && lastLoadedBannerUnitId == desiredUnitId && container.childCount > 0) {
             return
         }
         loadBannerIntoContainer(activity, container)
     }
 
     private fun loadBannerIntoContainer(activity: Activity, container: ViewGroup) {
-        if (progressRepo.isAdsRemoved() || activity.isFinishing || activity.isDestroyed) {
+        if (!isBannerCurrentlyAllowed() || activity.isFinishing || activity.isDestroyed) {
             clearBannerContainer(container)
             return
         }
@@ -416,13 +483,15 @@ class ConsentAndAdsManager(
             destroyBannerView()
             container.removeAllViews()
 
+            val unitId = remoteConfig().resolveBannerUnitId(BuildConfig.DEBUG)
+            lastLoadedBannerUnitId = unitId
             val adSize = computeAdaptiveBannerSize(activity, container)
             val adView = AdView(activity).apply {
-                adUnitId = AdConfig.bannerUnitId(BuildConfig.DEBUG)
+                adUnitId = unitId
                 setAdSize(adSize)
                 adListener = object : AdListener() {
                     override fun onAdLoaded() {
-                        if (progressRepo.isAdsRemoved()) {
+                        if (!isBannerCurrentlyAllowed()) {
                             clearBannerContainer(container)
                         } else {
                             container.visibility = View.VISIBLE
@@ -470,15 +539,23 @@ class ConsentAndAdsManager(
     }
 
     private fun preloadInterstitial() {
-        if (progressRepo.isAdsRemoved() || !isMobileAdsInitialized.get() || !canRequestAdsSafe()) {
+        val cfg = remoteConfig()
+        if (progressRepo.isAdsRemoved() ||
+            !cfg.isInterstitialAllowed ||
+            !isMobileAdsInitialized.get() ||
+            !canRequestAdsSafe()
+        ) {
             return
         }
-        if (interstitialAd != null || !isInterstitialLoading.compareAndSet(false, true)) {
+        val unitId = cfg.resolveInterstitialUnitId(BuildConfig.DEBUG)
+        if (interstitialAd != null && loadedInterstitialUnitId == unitId) {
+            return
+        }
+        if (!isInterstitialLoading.compareAndSet(false, true)) {
             return
         }
 
         val safeContext = appContext.applicationContext ?: appContext
-        val unitId = AdConfig.interstitialUnitId(BuildConfig.DEBUG)
         runOnMainThread {
             try {
                 InterstitialAd.load(
@@ -488,32 +565,44 @@ class ConsentAndAdsManager(
                     object : InterstitialAdLoadCallback() {
                         override fun onAdLoaded(ad: InterstitialAd) {
                             isInterstitialLoading.set(false)
-                            interstitialAd = if (progressRepo.isAdsRemoved()) null else ad
+                            if (progressRepo.isAdsRemoved() || !remoteConfig().isInterstitialAllowed) {
+                                interstitialAd = null
+                                loadedInterstitialUnitId = null
+                            } else {
+                                interstitialAd = ad
+                                loadedInterstitialUnitId = unitId
+                            }
                         }
 
                         override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                             isInterstitialLoading.set(false)
                             interstitialAd = null
+                            loadedInterstitialUnitId = null
                         }
                     }
                 )
             } catch (_: Throwable) {
                 isInterstitialLoading.set(false)
                 interstitialAd = null
+                loadedInterstitialUnitId = null
             }
         }
     }
 
     private fun preloadRewarded() {
-        if (!isMobileAdsInitialized.get() || !canRequestAdsSafe()) {
+        val cfg = remoteConfig()
+        if (!cfg.isRewardedAllowed || !isMobileAdsInitialized.get() || !canRequestAdsSafe()) {
             return
         }
-        if (rewardedAd != null || !isRewardedLoading.compareAndSet(false, true)) {
+        val unitId = cfg.resolveRewardedUnitId(BuildConfig.DEBUG)
+        if (rewardedAd != null && loadedRewardedUnitId == unitId) {
+            return
+        }
+        if (!isRewardedLoading.compareAndSet(false, true)) {
             return
         }
 
         val safeContext = appContext.applicationContext ?: appContext
-        val unitId = AdConfig.rewardedUnitId(BuildConfig.DEBUG)
         runOnMainThread {
             try {
                 RewardedAd.load(
@@ -523,18 +612,26 @@ class ConsentAndAdsManager(
                     object : RewardedAdLoadCallback() {
                         override fun onAdLoaded(ad: RewardedAd) {
                             isRewardedLoading.set(false)
-                            rewardedAd = ad
+                            if (!remoteConfig().isRewardedAllowed) {
+                                rewardedAd = null
+                                loadedRewardedUnitId = null
+                            } else {
+                                rewardedAd = ad
+                                loadedRewardedUnitId = unitId
+                            }
                         }
 
                         override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                             isRewardedLoading.set(false)
                             rewardedAd = null
+                            loadedRewardedUnitId = null
                         }
                     }
                 )
             } catch (_: Throwable) {
                 isRewardedLoading.set(false)
                 rewardedAd = null
+                loadedRewardedUnitId = null
             }
         }
     }
@@ -548,6 +645,7 @@ class ConsentAndAdsManager(
     private fun destroyBannerView() {
         val current = bannerAdView
         bannerAdView = null
+        lastLoadedBannerUnitId = null
         try {
             current?.destroy()
         } catch (_: Throwable) {
@@ -563,7 +661,6 @@ class ConsentAndAdsManager(
                 mainHandler.post(action)
             }
         } catch (_: Throwable) {
-            // Safe fallback for non-Android JVM unit-test harnesses.
             action()
         }
     }
@@ -579,22 +676,26 @@ class ConsentAndAdsManager(
         private val isInterstitialLoading = AtomicBoolean(false)
         private val isRewardedLoading = AtomicBoolean(false)
         private val isShowingFullscreenAd = AtomicBoolean(false)
+        private val completedSinceLastInterstitial = AtomicInteger(0)
 
         @Volatile
         private var interstitialAd: InterstitialAd? = null
 
         @Volatile
+        private var loadedInterstitialUnitId: String? = null
+
+        @Volatile
         private var rewardedAd: RewardedAd? = null
+
+        @Volatile
+        private var loadedRewardedUnitId: String? = null
 
         @Volatile
         private var sharedLastInterstitialShownAtMs: Long = NO_INTERSTITIAL_SHOWN
 
-        /**
-         * Resets the shared in-memory (and optional persisted) interstitial cooldown timestamp
-         * for deterministic unit and instrumented tests.
-         */
         internal fun resetCooldownForTest(context: Context? = null) {
             sharedLastInterstitialShownAtMs = NO_INTERSTITIAL_SHOWN
+            completedSinceLastInterstitial.set(0)
             if (context != null) {
                 try {
                     val safeContext = context.applicationContext ?: context

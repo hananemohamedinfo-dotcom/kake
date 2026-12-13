@@ -2,8 +2,11 @@ package com.kakeatelier.bridges
 
 import com.kakeatelier.bridges.monetization.AdConfig
 import com.kakeatelier.bridges.monetization.ConsentAndAdsManager
+import com.kakeatelier.bridges.monetization.RemoteAdConfigManager
+import com.kakeatelier.bridges.monetization.RemoteAdConfigSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -85,5 +88,72 @@ class MonetizationPolicyTest {
         val t1 = t0 + AdConfig.INTERSTITIAL_COOLDOWN_MS
         assertFalse(ConsentAndAdsManager.isCooldownElapsed(lastShownMs = t1, nowMs = t1 + 10_000L))
         assertTrue(ConsentAndAdsManager.isCooldownElapsed(lastShownMs = t1, nowMs = t1 + 300_000L))
+    }
+
+    @Test
+    fun remoteAdConfig_masterKillSwitchAndPerFormatTogglesWork() {
+        val disabled = RemoteAdConfigSnapshot(
+            adsEnabled = false,
+            bannerEnabled = true,
+            interstitialEnabled = true,
+            rewardedEnabled = true
+        )
+        assertFalse(disabled.isBannerAllowed)
+        assertFalse(disabled.isInterstitialAllowed)
+        assertFalse(disabled.isRewardedAllowed)
+
+        val bannerOnly = RemoteAdConfigSnapshot(
+            adsEnabled = true,
+            bannerEnabled = true,
+            interstitialEnabled = false,
+            rewardedEnabled = false
+        )
+        assertTrue(bannerOnly.isBannerAllowed)
+        assertFalse(bannerOnly.isInterstitialAllowed)
+        assertFalse(bannerOnly.isRewardedAllowed)
+    }
+
+    @Test
+    fun remoteAdConfig_testModeAndDynamicUnitIdsResolveSafely() {
+        val liveBanner = "ca-app-pub-1234567890123456/1111111111"
+        val liveInterstitial = "ca-app-pub-1234567890123456/2222222222"
+        val liveRewarded = "ca-app-pub-1234567890123456/3333333333"
+
+        // When ads_test_mode=true in Firebase, even release builds use official Google Test IDs
+        val testModeCfg = RemoteAdConfigSnapshot(
+            adsEnabled = true,
+            adsTestMode = true,
+            bannerUnitId = liveBanner,
+            interstitialUnitId = liveInterstitial,
+            rewardedUnitId = liveRewarded
+        )
+        assertEquals(AdConfig.TEST_BANNER_ID, testModeCfg.resolveBannerUnitId(isDebugBuild = false))
+        assertEquals(AdConfig.TEST_INTERSTITIAL_ID, testModeCfg.resolveInterstitialUnitId(isDebugBuild = false))
+        assertEquals(AdConfig.TEST_REWARDED_ID, testModeCfg.resolveRewardedUnitId(isDebugBuild = false))
+
+        // When ads_test_mode=false in Firebase, release builds use live Firebase IDs, debug still forces test IDs
+        val prodModeCfg = testModeCfg.copy(adsTestMode = false)
+        assertEquals(liveBanner, prodModeCfg.resolveBannerUnitId(isDebugBuild = false))
+        assertEquals(liveInterstitial, prodModeCfg.resolveInterstitialUnitId(isDebugBuild = false))
+        assertEquals(liveRewarded, prodModeCfg.resolveRewardedUnitId(isDebugBuild = false))
+        assertEquals(AdConfig.TEST_BANNER_ID, prodModeCfg.resolveBannerUnitId(isDebugBuild = true))
+
+        // Invalid unit ID falls back cleanly; cooldown floor is 30s; privacy URL enforces HTTPS
+        val malformed = RemoteAdConfigSnapshot(
+            adsTestMode = false,
+            bannerUnitId = "invalid-id",
+            interstitialCooldownSeconds = 5L,
+            interstitialEveryNLevels = 0,
+            privacyPolicyUrl = "http://insecure.example/privacy"
+        )
+        assertEquals(AdConfig.PROD_BANNER_ID, malformed.resolveBannerUnitId(isDebugBuild = false))
+        assertEquals(30_000L, malformed.effectiveInterstitialCooldownMs)
+        assertEquals(1, malformed.effectiveInterstitialEveryNLevels)
+        assertNull(malformed.resolveExternalPrivacyPolicyUrl())
+
+        val validPrivacy = malformed.copy(privacyPolicyUrl = "https://kakeatelier.github.io/privacy.html")
+        assertEquals("https://kakeatelier.github.io/privacy.html", validPrivacy.resolveExternalPrivacyPolicyUrl())
+        assertTrue(RemoteAdConfigManager.defaultValuesMap().containsKey(RemoteAdConfigManager.KEY_ADS_ENABLED))
+        assertTrue(RemoteAdConfigManager.defaultValuesMap().containsKey(RemoteAdConfigManager.KEY_ADS_TEST_MODE))
     }
 }

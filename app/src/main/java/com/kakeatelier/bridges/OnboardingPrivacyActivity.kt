@@ -104,12 +104,7 @@ class OnboardingPrivacyActivity : AppCompatActivity() {
 
     private fun setupInteractions() {
         binding.btnOpenPrivacyPolicy.setOnClickListener {
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, AdConfig.PRIVACY_POLICY_URL.toUri())
-                startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, R.string.kake_browser_unavailable, Toast.LENGTH_SHORT).show()
-            }
+            PrivacyPolicyActivity.open(this)
         }
 
         binding.checkboxPrivacyAgree.setOnCheckedChangeListener { _, isChecked ->

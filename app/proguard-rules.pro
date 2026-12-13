@@ -44,6 +44,8 @@
 -keep class com.kakeatelier.bridges.data.DifficultyStats { *; }
 -keep class com.kakeatelier.bridges.data.SavedBoardSnapshot { *; }
 -keep class com.kakeatelier.bridges.monetization.AdConfig { *; }
+-keep class com.kakeatelier.bridges.monetization.RemoteAdConfigSnapshot { *; }
+-keep class com.kakeatelier.bridges.monetization.RemoteAdConfigManager { *; }
 
 # ------------------------------------------------------------------------------
 # Custom Android Views inflated from XML layouts

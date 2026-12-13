@@ -229,5 +229,20 @@
     <string name="kake_chapter_unlocked_headline">Chapter %1$d Unlocked!</string>
     <string name="kake_chapter_unlocked_toast">Chapter %1$d unlocked: %2$s!</string>
     <string name="kake_victory_next_level">Next Level (Lv %1$d)</string>
+
+    <!-- V4 Localized Billing Status Messages -->
+    <string name="kake_billing_already_removed">Ads are already removed on this account.</string>
+    <string name="kake_billing_unavailable">Google Play Billing is unavailable on this device right now. Please check your Google Play sign-in and internet connection.</string>
+    <string name="kake_billing_checkout_error">Unable to open Google Play checkout on this device.</string>
+    <string name="kake_billing_already_owned_restored">Remove Ads is already owned on your account and has been restored.</string>
+    <string name="kake_billing_already_owned_retry">This item is already owned. Please tap Restore Purchases while online.</string>
+    <string name="kake_billing_no_matching">No matching purchase was returned by Google Play.</string>
+    <string name="kake_billing_pending">Your purchase is pending confirmation from Google Play. Ads will be removed automatically once payment completes.</string>
+    <string name="kake_billing_not_completed">Purchase was not completed.</string>
+    <string name="kake_billing_canceled">Purchase canceled.</string>
+    <string name="kake_billing_success">Ads removed forever. Thank you for supporting KAKÉ.</string>
+    <string name="kake_billing_syncing">Purchase confirmation is still syncing with Google Play. Please tap Restore Purchases shortly.</string>
+    <string name="kake_billing_item_unavailable">Remove Ads is not available in this test build yet.</string>
+    <string name="kake_billing_error_code">Could not complete purchase right now (code %1$d).</string>
 </resources>
 

@@ -141,22 +141,24 @@ class LevelsActivity : AppCompatActivity() {
         val season = InfiniteCampaign.seasonForChapter(selectedChapter)
         val chapterPalette = ThemePalette.forSeason(season)
 
-        if (progressRepo.isAutoChapterThemeEnabled()) {
-            appPalette = chapterPalette
-            applyChromeTheme(appPalette)
-        }
+        // Always immerse the Chapters & Levels screen in the selected chapter's vivid studio world
+        appPalette = chapterPalette
+        applyChromeTheme(appPalette)
 
         val range = InfiniteCampaign.levelRangeForChapter(selectedChapter)
         val completed = progressRepo.getCompletedCountInChapter(selectedChapter)
 
-        binding.chapterBannerCard.background = chapterPalette.sculptedCard(
+        binding.chapterBannerCard.background = chapterPalette.gradientSurface(
             context = this,
-            fillColor = chapterPalette.surfaceTile,
+            startColor = chapterPalette.surfaceTile,
+            endColor = chapterPalette.surfaceSubtle,
             strokeColor = chapterPalette.brassPin,
-            cornerRadiusDp = 16f,
-            strokeWidthDp = 1.25f
+            cornerRadiusDp = 18f,
+            strokeWidthDp = 1.5f
         )
         binding.chapterBannerBadge.configure(chapterPalette, season)
+        binding.chapterBannerCard.alpha = 0.86f
+        binding.chapterBannerCard.animate().alpha(1f).setDuration(220L).start()
 
         binding.tvChapterBannerKicker.text = getString(
             R.string.kake_chapter_range_kicker,
@@ -242,15 +244,16 @@ class LevelsActivity : AppCompatActivity() {
             }
 
             if (isSelected) {
-                holder.binding.chapterTabRoot.background = palette.interactiveSurface(
+                holder.binding.chapterTabRoot.background = palette.interactiveGradientSurface(
                     context = ctx,
-                    fillColor = palette.primaryButton,
-                    strokeColor = palette.primaryButton,
+                    startColor = seasonPalette.primaryButton,
+                    endColor = seasonPalette.primaryButtonEnd,
+                    strokeColor = seasonPalette.brassPin,
                     cornerRadiusDp = 999f,
-                    strokeWidthDp = 0f
+                    strokeWidthDp = 1.2f
                 )
-                holder.binding.tvChapterTabLabel.setTextColor(palette.onPrimaryButton)
-                holder.binding.ivChapterTabLock.setColorFilter(palette.onPrimaryButton)
+                holder.binding.tvChapterTabLabel.setTextColor(seasonPalette.onPrimaryButton)
+                holder.binding.ivChapterTabLock.setColorFilter(seasonPalette.onPrimaryButton)
             } else {
                 holder.binding.chapterTabRoot.background = palette.interactiveSurface(
                     context = ctx,

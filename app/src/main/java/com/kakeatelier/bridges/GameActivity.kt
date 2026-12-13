@@ -257,6 +257,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         val campaignCfg = if (campaignLevel > 0) InfiniteCampaign.levelConfig(campaignLevel) else null
         applyActivePalette()
         binding.hashiBoardView.setChapterSeason(campaignCfg?.season)
+        binding.boardLoadingIndicator.visibility = View.VISIBLE
 
         loadJob?.cancel()
         loadJob = activityScope.launch {
@@ -268,6 +269,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 }
             }
 
+            binding.boardLoadingIndicator.visibility = View.GONE
             currentDifficulty = puzzle.difficulty
             currentSeed = puzzle.seed
 
@@ -408,6 +410,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
         binding.islandProgressBar.progressTintList = ColorStateList.valueOf(palette.satisfiedRim)
         binding.islandProgressBar.progressBackgroundTintList = ColorStateList.valueOf(palette.gridLine)
+        binding.boardLoadingIndicator.indeterminateTintList = ColorStateList.valueOf(palette.brassPin)
         binding.tvIslandProgress.setTextColor(palette.mutedText)
 
         binding.ivUndo.setColorFilter(palette.numeral)
@@ -466,7 +469,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     private fun updateHintButtonLabel() {
         val todayKey = DailySeed.todayDateKey()
         val freeCount = progressRepo.getFreeDailyHintsRemaining(todayKey)
-        val adsRemoved = progressRepo.isAdsRemoved()
+        val adsRemoved = progressRepo.isAdsRemoved() || !adsManager.areAdsGloballyEnabled()
 
         when {
             freeCount > 0 -> {
@@ -572,7 +575,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                     revealNextLogicHint(state)
                 }
             }
-            progressRepo.isAdsRemoved() -> {
+            progressRepo.isAdsRemoved() || !adsManager.areAdsGloballyEnabled() -> {
                 revealNextLogicHint(state)
             }
             else -> {
@@ -784,7 +787,8 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
             hintsUsed = solvedState.hintsUsed,
             isDaily = isDaily,
             streakDays = progressRepo.getCurrentDailyStreak(DailySeed.todayDateKey()),
-            bestSeconds = bestSec
+            bestSeconds = bestSec,
+            stars = stars
         )
 
         binding.hashiBoardView.playCompletionWave {
@@ -794,11 +798,13 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 stars = stars
             ) {
                 if (isFinishing || isDestroyed) return@playCelebration
+                binding.victoryStampOverlay.fadeOutAndHide()
                 val dialog = VictorySummarySheet.show(
                     context = this,
                     palette = currentPalette,
                     data = summaryData,
                     onNextOrDone = {
+                        binding.victoryStampOverlay.hideStamp()
                         // Policy-safe: ONLY show capped interstitial AFTER player exits celebration
                         adsManager.maybeShowPostVictoryInterstitial(this) {
                             runOnUiThread {
@@ -824,6 +830,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                         }
                     },
                     onOpenArchive = {
+                        binding.victoryStampOverlay.hideStamp()
                         DailyArchiveSheet.show(
                             context = this,
                             palette = currentPalette,
@@ -837,6 +844,9 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                         )
                     }
                 )
+                dialog.setOnDismissListener {
+                    binding.victoryStampOverlay.hideStamp()
+                }
                 if (isCampaign) {
                     dialog.findViewById<TextView>(R.id.btnVictoryNext)?.text =
                         getString(R.string.kake_victory_next_level, currentCampaignLevel + 1)

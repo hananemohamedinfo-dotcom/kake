@@ -246,9 +246,10 @@ class MainActivity : AppCompatActivity() {
         binding.tvHomeChapterProgress.setTextColor(palette.mutedText)
 
         binding.btnContinueLevel.setTextColor(palette.onPrimaryButton)
-        binding.btnContinueLevel.background = palette.interactiveSurface(
+        binding.btnContinueLevel.background = palette.interactiveGradientSurface(
             context = this,
-            fillColor = palette.primaryButton,
+            startColor = palette.primaryButton,
+            endColor = palette.primaryButtonEnd,
             strokeColor = palette.primaryButton,
             cornerRadiusDp = 14f,
             strokeWidthDp = 0f
@@ -282,7 +283,7 @@ class MainActivity : AppCompatActivity() {
             cornerRadiusDp = 999f,
             strokeWidthDp = 1f
         )
-        binding.tvDailySolvedTag.setTextColor(palette.satisfiedRim)
+        binding.tvDailySolvedTag.setTextColor(palette.satisfiedNumeral)
         binding.tvDailySolvedTag.background = palette.hairlineSurface(
             context = this,
             fillColor = palette.satisfiedFill,
@@ -421,7 +422,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun syncBannerContainer() {
-        if (progressRepo.isAdsRemoved()) {
+        if (!adsManager.isBannerCurrentlyAllowed()) {
             adsManager.destroyBanner()
             binding.adBannerContainer.removeAllViews()
             binding.adBannerContainer.visibility = View.GONE

@@ -134,7 +134,7 @@
     <string name="kake_home_tutorial_title">جديد في لعبة الجسور؟</string>
     <string name="kake_home_tutorial_desc">تعلّم القواعد عملياً في 30 ثانية فقط</string>
     <string name="kake_home_tutorial_cta">ابدأ الشرح</string>
-    <string name="kake_game_island_progress">%1$d / %2$d جزر</string>
+    <string name="kake_game_island_progress">\u2066%1$d / %2$d\u2069 جزر</string>
     <string name="kake_tut_skip">تخطي</string>
     <string name="kake_tut_step_counter">الدرس %1$d من %2$d</string>
     <string name="kake_tut_next">الدرس التالي</string>
@@ -188,10 +188,10 @@
     <string name="kake_privacy_accept_cta">موافقة ومتابعة</string>
 
     <!-- V3 Studio Hub & Infinite Chapters -->
-    <string name="kake_home_stars_and_solved">★ %1$d · %2$d محلولة</string>
+    <string name="kake_home_stars_and_solved">\u2066★ %1$d\u2069 · %2$d محلولة</string>
     <string name="kake_chapter_header_format">الفصل %1$d · %2$s</string>
     <string name="kake_level_short_badge">مرحلة %1$d</string>
-    <string name="kake_chapter_progress_fraction">%1$d / %2$d</string>
+    <string name="kake_chapter_progress_fraction">\u2066%1$d / %2$d\u2069</string>
     <string name="kake_home_continue_level">متابعة المرحلة %1$d</string>
     <string name="kake_home_all_chapters">جميع الفصول والمراحل</string>
 
@@ -219,5 +219,20 @@
     <string name="kake_chapter_unlocked_headline">تم فتح الفصل %1$d!</string>
     <string name="kake_chapter_unlocked_toast">تم فتح الفصل %1$d: %2$s!</string>
     <string name="kake_victory_next_level">المرحلة التالية (%1$d)</string>
+
+    <!-- V4 Localized Billing Status Messages -->
+    <string name="kake_billing_already_removed">تمت إزالة الإعلانات بالفعل على هذا الحساب.</string>
+    <string name="kake_billing_unavailable">خدمة الشراء عبر Google Play غير متوفرة حالياً على هذا الجهاز. تحقّق من تسجيل الدخول والاتصال بالإنترنت.</string>
+    <string name="kake_billing_checkout_error">تعذّر فتح شاشة الدفع في Google Play على هذا الجهاز.</string>
+    <string name="kake_billing_already_owned_restored">ميزة إزالة الإعلانات مملوكة مسبقاً على حسابك وتمت استعادتها.</string>
+    <string name="kake_billing_already_owned_retry">هذا العنصر مملوك مسبقاً. يرجى الضغط على «استعادة المشتريات» أثناء الاتصال.</string>
+    <string name="kake_billing_no_matching">لم يُعد Google Play أي عملية شراء مطابقة.</string>
+    <string name="kake_billing_pending">عملية الشراء قيد التأكيد من Google Play. ستُزال الإعلانات تلقائياً فور اكتمال الدفع.</string>
+    <string name="kake_billing_not_completed">لم تكتمل عملية الشراء.</string>
+    <string name="kake_billing_canceled">تم إلغاء عملية الشراء.</string>
+    <string name="kake_billing_success">تمت إزالة الإعلانات نهائياً. شكراً لدعمك تطبيق KAKÉ.</string>
+    <string name="kake_billing_syncing">لا يزال تأكيد الشراء قيد المزامنة مع Google Play. يرجى الضغط على «استعادة المشتريات» بعد قليل.</string>
+    <string name="kake_billing_item_unavailable">ميزة إزالة الإعلانات غير متاحة في نسخة الاختبار هذه بعد.</string>
+    <string name="kake_billing_error_code">تعذّر إتمام الشراء حالياً (الرمز %1$d).</string>
 </resources>
 

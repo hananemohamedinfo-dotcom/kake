@@ -24,7 +24,9 @@ object AdConfig {
     const val PROD_INTERSTITIAL_ID = TEST_INTERSTITIAL_ID
     const val PROD_REWARDED_ID = TEST_REWARDED_ID
 
-    const val INTERSTITIAL_COOLDOWN_MS = 240_000L // Strict 4-minute cap
+    const val INTERSTITIAL_COOLDOWN_SECONDS = 240L
+    const val INTERSTITIAL_COOLDOWN_MS = INTERSTITIAL_COOLDOWN_SECONDS * 1000L // Strict 4-minute cap
+    const val DEFAULT_INTERSTITIAL_EVERY_N_LEVELS = 2
     const val PRODUCT_REMOVE_ADS = "remove_ads_forever"
     const val PRIVACY_POLICY_URL = "https://kakeatelier.github.io/kake-bridges/privacy.html"
 

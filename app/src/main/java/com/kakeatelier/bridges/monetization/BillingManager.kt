@@ -14,6 +14,7 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.kakeatelier.bridges.R
 import com.kakeatelier.bridges.data.ProgressRepository
 
 /**
@@ -120,7 +121,7 @@ class BillingManager(
     fun launchRemoveAdsPurchase(activity: Activity, onStatusMessage: (String) -> Unit) {
         if (progressRepo.isAdsRemoved()) {
             runOnMainThread {
-                onStatusMessage("Ads are already removed on this account.")
+                onStatusMessage(localized(R.string.kake_billing_already_removed))
             }
             return
         }
@@ -144,10 +145,7 @@ class BillingManager(
                 launchBillingFlowInternal(activity, readyClient, readyDetails, onStatusMessage)
             } else {
                 runOnMainThread {
-                    onStatusMessage(
-                        "Google Play Billing is unavailable on this device right now. " +
-                            "Please check your Google Play sign-in and internet connection."
-                    )
+                    onStatusMessage(localized(R.string.kake_billing_unavailable))
                 }
             }
         }
@@ -232,7 +230,7 @@ class BillingManager(
         } catch (_: Throwable) {
             pendingStatusCallback = null
             runOnMainThread {
-                onStatusMessage("Unable to open Google Play checkout on this device.")
+                onStatusMessage(localized(R.string.kake_billing_checkout_error))
             }
             return
         }
@@ -241,9 +239,9 @@ class BillingManager(
             pendingStatusCallback = null
             restorePurchases { restored ->
                 val message = if (restored) {
-                    "Remove Ads is already owned on your account and has been restored."
+                    localized(R.string.kake_billing_already_owned_restored)
                 } else {
-                    "This item is already owned. Please tap Restore Purchases while online."
+                    localized(R.string.kake_billing_already_owned_retry)
                 }
                 runOnMainThread { onStatusMessage(message) }
             }
@@ -340,7 +338,7 @@ class BillingManager(
                 }
                 if (matching == null) {
                     callback?.let { cb ->
-                        runOnMainThread { cb("No matching purchase was returned by Google Play.") }
+                        runOnMainThread { cb(localized(R.string.kake_billing_no_matching)) }
                     }
                     return
                 }
@@ -352,16 +350,13 @@ class BillingManager(
                         // Never unlock entitlement before payment settles.
                         callback?.let { cb ->
                             runOnMainThread {
-                                cb(
-                                    "Your purchase is pending confirmation from Google Play. " +
-                                        "Ads will be removed automatically once payment completes."
-                                )
+                                cb(localized(R.string.kake_billing_pending))
                             }
                         }
                     }
                     else -> {
                         callback?.let { cb ->
-                            runOnMainThread { cb("Purchase was not completed.") }
+                            runOnMainThread { cb(localized(R.string.kake_billing_not_completed)) }
                         }
                     }
                 }
@@ -369,7 +364,7 @@ class BillingManager(
 
             BillingClient.BillingResponseCode.USER_CANCELED -> {
                 callback?.let { cb ->
-                    runOnMainThread { cb("Purchase canceled.") }
+                    runOnMainThread { cb(localized(R.string.kake_billing_canceled)) }
                 }
             }
 
@@ -377,9 +372,9 @@ class BillingManager(
                 restorePurchases { restored ->
                     callback?.let { cb ->
                         val msg = if (restored) {
-                            "Remove Ads is already owned on this account and has been restored."
+                            localized(R.string.kake_billing_already_owned_restored)
                         } else {
-                            "Item already owned. Please tap Restore Purchases while connected."
+                            localized(R.string.kake_billing_already_owned_retry)
                         }
                         runOnMainThread { cb(msg) }
                     }
@@ -402,7 +397,7 @@ class BillingManager(
         if (purchase.isAcknowledged) {
             unlockRemoveAdsLocally()
             runOnMainThread {
-                statusCallback?.invoke("Ads removed forever. Thank you for supporting KAKÉ.")
+                statusCallback?.invoke(localized(R.string.kake_billing_success))
                 onDone?.invoke(true)
             }
             return
@@ -411,10 +406,7 @@ class BillingManager(
         val client = billingClient
         if (client == null || !client.isReady) {
             runOnMainThread {
-                statusCallback?.invoke(
-                    "Purchase received, waiting to confirm with Google Play. " +
-                        "Please tap Restore Purchases if ads persist."
-                )
+                statusCallback?.invoke(localized(R.string.kake_billing_syncing))
                 onDone?.invoke(false)
             }
             return
@@ -430,22 +422,19 @@ class BillingManager(
                 if (ackResult.responseCode == BillingClient.BillingResponseCode.OK) {
                     unlockRemoveAdsLocally()
                     runOnMainThread {
-                        statusCallback?.invoke("Ads removed forever. Thank you for supporting KAKÉ.")
+                        statusCallback?.invoke(localized(R.string.kake_billing_success))
                         onDone?.invoke(true)
                     }
                 } else {
                     runOnMainThread {
-                        statusCallback?.invoke(
-                            "Purchase confirmation is still syncing with Google Play. " +
-                                "Please tap Restore Purchases shortly."
-                        )
+                        statusCallback?.invoke(localized(R.string.kake_billing_syncing))
                         onDone?.invoke(false)
                     }
                 }
             }
         } catch (_: Throwable) {
             runOnMainThread {
-                statusCallback?.invoke("Unable to confirm purchase right now. Please retry Restore Purchases.")
+                statusCallback?.invoke(localized(R.string.kake_billing_syncing))
                 onDone?.invoke(false)
             }
         }
@@ -474,11 +463,19 @@ class BillingManager(
         BillingClient.BillingResponseCode.BILLING_UNAVAILABLE,
         BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE,
         BillingClient.BillingResponseCode.NETWORK_ERROR ->
-            "Google Play Billing is currently unavailable. Please check your connection and Play Store account."
+            localized(R.string.kake_billing_unavailable)
         BillingClient.BillingResponseCode.ITEM_UNAVAILABLE ->
-            "Remove Ads is not available in this test build yet."
+            localized(R.string.kake_billing_item_unavailable)
         else ->
-            "Could not complete purchase right now (code $responseCode)."
+            localized(R.string.kake_billing_error_code, responseCode)
+    }
+
+    private fun localized(resId: Int, vararg args: Any): String {
+        return try {
+            if (args.isEmpty()) appContext.getString(resId) else appContext.getString(resId, *args)
+        } catch (_: Throwable) {
+            ""
+        }
     }
 
     private fun runOnMainThread(action: () -> Unit) {

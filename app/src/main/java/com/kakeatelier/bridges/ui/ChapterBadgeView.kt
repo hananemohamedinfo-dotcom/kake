@@ -197,7 +197,7 @@ class ChapterBadgeView @JvmOverloads constructor(
         islandRimPaint.color = if (satisfied) palette.satisfiedRim else palette.rim
         canvas.drawCircle(cx, cy, r, islandRimPaint)
 
-        numeralPaint.color = if (satisfied) palette.satisfiedRim else palette.numeral
+        numeralPaint.color = if (satisfied) palette.satisfiedNumeral else palette.numeral
         canvas.drawText(label, cx, cy + textOff, numeralPaint)
     }
 

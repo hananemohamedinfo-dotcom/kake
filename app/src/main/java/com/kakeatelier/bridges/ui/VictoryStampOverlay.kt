@@ -4,9 +4,11 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -21,13 +23,17 @@ import com.kakeatelier.bridges.R
 import com.kakeatelier.bridges.databinding.SheetVictoryBinding
 import java.util.Locale
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Tactile Japanese hanko studio seal & 60 FPS celebratory confetti + Studio Seal Banner
- * with sequential 1..3 star reveal stamped directly onto the solved drafting board.
+ * High-contrast 60 FPS celebratory studio seal & confetti overlay stamped over the solved board.
+ * Uses a dramatic dark translucent theater scrim, rotating golden sunbeam rays, 60 vibrant
+ * multi-shape confetti particles, a gradient primary-color medallion framed in gold, and
+ * sequentially popping 3D-rimmed golden stars. Always hides cleanly via [fadeOutAndHide] / [hideStamp].
  */
 class VictoryStampOverlay @JvmOverloads constructor(
     context: Context,
@@ -45,7 +51,7 @@ class VictoryStampOverlay @JvmOverloads constructor(
         var flutterFreq: Float = 0f
         var flutterPhase: Float = 0f
         var shapeKind: Int = 0 // 0 = diamond, 1 = petal/oval, 2 = ribbon bar
-        var colorSlot: Int = 0 // 0..4 palette slot
+        var colorSlot: Int = 0 // 0..4 vibrant slot
         var gravityScale: Float = 1f
         var spawnDelaySec: Float = 0f
     }
@@ -72,17 +78,34 @@ class VictoryStampOverlay @JvmOverloads constructor(
     private val particleRect = RectF()
     private val starPath = Path()
     private val diamondPath = Path()
-    private val bannerOvershoot = OvershootInterpolator(1.32f)
+    private val rayPath = Path()
+    private val bannerOvershoot = OvershootInterpolator(1.28f)
     private val starOvershoot = OvershootInterpolator(1.55f)
 
-    // Pre-allocated 42 geometric confetti/petal particles (zero GC allocations in onDraw)
+    // Pre-allocated 60 geometric confetti/sparkle particles (zero GC allocations in onDraw)
     private val particles: Array<ConfettiParticle> = Array(PARTICLE_COUNT) { ConfettiParticle() }
-    private val particleColors = IntArray(5)
+    private val vibrantColors = intArrayOf(
+        0xFFF7C948.toInt(), // Radiant Gold
+        0xFF28D898.toInt(), // Emerald Jade
+        0xFF56B8FF.toInt(), // Sky Azure
+        0xFFFF615C.toInt(), // Coral Vermilion
+        0xFFFFF7E0.toInt()  // Warm Champagne
+    )
+
+    private var cachedBannerShader: LinearGradient? = null
+    private var cachedShaderStartColor: Int = 0
+    private var cachedShaderEndColor: Int = 0
 
     private val veilPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val rayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val sealFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val bannerGradientPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
     private val sealShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -134,27 +157,24 @@ class VictoryStampOverlay @JvmOverloads constructor(
 
     fun applyPalette(newPalette: ThemePalette) {
         palette = newPalette
-        veilPaint.color = ThemePalette.withAlpha(newPalette.canvas, 70)
-        sealFillPaint.color = ThemePalette.withAlpha(newPalette.surfaceTile, 244)
-        sealShadowPaint.color = newPalette.islandShadow
+        veilPaint.color = 0xFF081220.toInt()
+        sealFillPaint.color = ThemePalette.withAlpha(newPalette.surfaceTile, 246)
+        sealShadowPaint.color = 0x88040A14.toInt()
         sealStrokePaint.color = newPalette.stampVermilion
         sealInnerPaint.color = ThemePalette.withAlpha(newPalette.stampVermilion, 175)
-        sealBrassPaint.color = newPalette.brassPin
-        shockwavePaint.color = newPalette.stampVermilion
+        sealBrassPaint.color = GOLD_BRIGHT
+        shockwavePaint.color = GOLD_BRIGHT
         brandTextPaint.color = newPalette.stampVermilion
         subTextPaint.color = newPalette.stampVermilion
-        headlinePaint.color = newPalette.numeral
-
-        particleColors[0] = newPalette.brassPin
-        particleColors[1] = newPalette.satisfiedRim
-        particleColors[2] = newPalette.bridge
-        particleColors[3] = newPalette.stampVermilion
-        particleColors[4] = if (newPalette.isDark) newPalette.numeral else newPalette.rim
+        headlinePaint.color = 0xFFFFFFFF.toInt()
+        cachedBannerShader = null
         invalidate()
     }
 
     fun playStamp(onSettled: () -> Unit) {
         cancelAnimations()
+        animate().cancel()
+        alpha = 1f
         celebrationMode = false
         stampLabel = context.getString(R.string.kake_stamp_solved)
         visibility = VISIBLE
@@ -186,18 +206,14 @@ class VictoryStampOverlay @JvmOverloads constructor(
         postDelayed(runnable, 760L)
     }
 
-    /**
-     * Plays a rich 60 FPS celebration overlay:
-     * - 42-particle geometric confetti / petal burst with gravity, flutter & fade
-     * - Spring-animated Studio Seal Banner displaying [headline]
-     * - Sequential spring-animated 1..3 star reveal
-     */
     fun playCelebration(
         headline: String,
         stars: Int = 3,
         onComplete: (() -> Unit)? = null
     ) {
         cancelAnimations()
+        animate().cancel()
+        alpha = 1f
         celebrationMode = true
         celebrationHeadline = headline.ifBlank { context.getString(R.string.kake_stamp_solved) }
         celebrationStars = stars.coerceIn(1, 3)
@@ -222,8 +238,24 @@ class VictoryStampOverlay @JvmOverloads constructor(
         }
     }
 
+    fun fadeOutAndHide() {
+        settledRunnable?.let { removeCallbacks(it) }
+        settledRunnable = null
+        if (visibility != VISIBLE) {
+            hideStamp()
+            return
+        }
+        animate()
+            .alpha(0f)
+            .setDuration(190L)
+            .withEndAction { hideStamp() }
+            .start()
+    }
+
     fun hideStamp() {
+        animate().cancel()
         cancelAnimations()
+        alpha = 1f
         visibility = GONE
         celebrationMode = false
         stampProgress = 0f
@@ -248,21 +280,40 @@ class VictoryStampOverlay @JvmOverloads constructor(
 
         for (i in 0 until PARTICLE_COUNT) {
             val p = particles[i]
-            // Fan burst predominantly upward & outward (-165° to -15°, plus gentle lateral wrap)
-            val baseDeg = -165f + (150f * (i.toFloat() / (PARTICLE_COUNT - 1))) + (nextUnit() - 0.5f) * 26f
+            val baseDeg = -170f + (160f * (i.toFloat() / (PARTICLE_COUNT - 1))) + (nextUnit() - 0.5f) * 28f
             p.angleRad = (baseDeg * PI / 180.0).toFloat()
-            p.speedPx = (165f + nextUnit() * 255f) * density
-            p.sizePx = (4.8f + nextUnit() * 5.4f) * density
-            p.spinDegPerSec = (if (nextUnit() > 0.5f) 1f else -1f) * (140f + nextUnit() * 260f)
+            p.speedPx = (180f + nextUnit() * 290f) * density
+            p.sizePx = (5.2f + nextUnit() * 6.0f) * density
+            p.spinDegPerSec = (if (nextUnit() > 0.5f) 1f else -1f) * (150f + nextUnit() * 280f)
             p.initialRotDeg = nextUnit() * 360f
-            p.flutterAmpPx = (6f + nextUnit() * 14f) * density
-            p.flutterFreq = 4.5f + nextUnit() * 4.5f
+            p.flutterAmpPx = (7f + nextUnit() * 16f) * density
+            p.flutterFreq = 4.6f + nextUnit() * 4.8f
             p.flutterPhase = nextUnit() * (2f * PI.toFloat())
             p.shapeKind = i % 3
-            p.colorSlot = i % 5
-            p.gravityScale = 0.78f + nextUnit() * 0.45f
-            p.spawnDelaySec = nextUnit() * 0.10f
+            p.colorSlot = i % vibrantColors.size
+            p.gravityScale = 0.72f + nextUnit() * 0.45f
+            p.spawnDelaySec = nextUnit() * 0.12f
         }
+    }
+
+    private fun ensureBannerShader(hw: Float, hh: Float): LinearGradient {
+        val existing = cachedBannerShader
+        if (existing != null &&
+            cachedShaderStartColor == palette.primaryButton &&
+            cachedShaderEndColor == palette.primaryButtonEnd
+        ) {
+            return existing
+        }
+        val grad = LinearGradient(
+            -hw, -hh, hw, hh,
+            palette.primaryButton,
+            palette.primaryButtonEnd,
+            Shader.TileMode.CLAMP
+        )
+        cachedBannerShader = grad
+        cachedShaderStartColor = palette.primaryButton
+        cachedShaderEndColor = palette.primaryButtonEnd
+        return grad
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -281,38 +332,61 @@ class VictoryStampOverlay @JvmOverloads constructor(
         val h = height.toFloat()
         val t = celebrationElapsedSec
 
-        // Soft translucent canvas veil
-        val veilT = (t / 0.24f).coerceIn(0f, 1f)
-        veilPaint.alpha = (veilT * if (palette.isDark) 130f else 95f).toInt().coerceIn(0, 255)
+        // 1. Rich dark translucent theater scrim so gold & confetti pop vividly on any chapter
+        val veilT = (t / 0.22f).coerceIn(0f, 1f)
+        veilPaint.color = 0xFF07111F.toInt()
+        veilPaint.alpha = (veilT * 145f).toInt().coerceIn(0, 255)
         canvas.drawRect(0f, 0f, w, h, veilPaint)
 
-        // 1. 42-particle geometric confetti/petal burst
-        val originX = w * 0.5f
-        val originY = h * 0.44f
-        val gravity = 520f * density
-        val drag = 1.65f
+        val cx = w * 0.5f
+        val cy = h * 0.45f
+
+        // 2. Subtle rotating golden sunbeam rays behind the medallion
+        val rayAlpha = (veilT * 36f).toInt().coerceIn(0, 255)
+        if (rayAlpha > 1) {
+            rayPaint.color = ThemePalette.withAlpha(GOLD_BRIGHT, rayAlpha)
+            val rayLen = min(w, h) * 0.52f
+            val baseRot = t * 18f
+            canvas.save()
+            canvas.translate(cx, cy)
+            canvas.rotate(baseRot)
+            for (rIdx in 0 until 12) {
+                rayPath.reset()
+                rayPath.moveTo(0f, 0f)
+                rayPath.lineTo(-14f * density, -rayLen)
+                rayPath.lineTo(14f * density, -rayLen)
+                rayPath.close()
+                canvas.drawPath(rayPath, rayPaint)
+                canvas.rotate(30f)
+            }
+            canvas.restore()
+        }
+
+        // 3. 60-particle vibrant multi-shape studio confetti burst
+        val originY = h * 0.43f
+        val gravity = 500f * density
+        val drag = 1.6f
 
         for (i in 0 until PARTICLE_COUNT) {
             val p = particles[i]
             val pt = t - p.spawnDelaySec
             if (pt <= 0f) continue
 
-            // Smooth exponential air drag + gravity + horizontal flutter
-            val dragFactor = (1f - kotlin.math.exp((-drag * pt).toDouble()).toFloat()) / drag
+            val dragFactor = (1f - exp((-drag * pt).toDouble()).toFloat()) / drag
             val vx = cos(p.angleRad) * p.speedPx
             val vy = sin(p.angleRad) * p.speedPx
-            val flutter = sin(pt * p.flutterFreq + p.flutterPhase) * p.flutterAmpPx * (pt.coerceAtMost(0.9f))
-            val px = originX + vx * dragFactor + flutter
+            val flutter = sin(pt * p.flutterFreq + p.flutterPhase) * p.flutterAmpPx * pt.coerceAtMost(0.95f)
+            val px = cx + vx * dragFactor + flutter
             val py = originY + vy * dragFactor + 0.5f * gravity * p.gravityScale * pt * pt
 
-            val fadeIn = (pt / 0.08f).coerceIn(0f, 1f)
-            val fadeOut = (1f - ((pt - 0.88f) / 0.65f)).coerceIn(0f, 1f)
-            val alpha = (fadeIn * fadeOut * 235f).toInt().coerceIn(0, 255)
+            val fadeIn = (pt / 0.07f).coerceIn(0f, 1f)
+            val fadeOut = (1f - ((pt - 0.92f) / 0.65f)).coerceIn(0f, 1f)
+            val alpha = (fadeIn * fadeOut * 248f).toInt().coerceIn(0, 255)
             if (alpha <= 2) continue
 
-            particlePaint.color = ThemePalette.withAlpha(particleColors[p.colorSlot], alpha)
+            particlePaint.color = ThemePalette.withAlpha(vibrantColors[p.colorSlot], alpha)
             val rot = p.initialRotDeg + p.spinDegPerSec * pt
-            val tumble = 0.42f + 0.58f * kotlin.math.abs(cos(pt * 5.2f + p.flutterPhase))
+            val tumble = 0.40f + 0.60f * abs(cos(pt * 5.4f + p.flutterPhase))
             val half = p.sizePx * 0.5f
 
             canvas.save()
@@ -321,7 +395,6 @@ class VictoryStampOverlay @JvmOverloads constructor(
             canvas.scale(1f, tumble)
             when (p.shapeKind) {
                 0 -> {
-                    // Origami diamond
                     diamondPath.reset()
                     diamondPath.moveTo(0f, -half)
                     diamondPath.lineTo(half * 0.72f, 0f)
@@ -331,12 +404,10 @@ class VictoryStampOverlay @JvmOverloads constructor(
                     canvas.drawPath(diamondPath, particlePaint)
                 }
                 1 -> {
-                    // Blossom petal oval
-                    particleRect.set(-half * 0.55f, -half, half * 0.55f, half)
+                    particleRect.set(-half * 0.56f, -half, half * 0.56f, half)
                     canvas.drawOval(particleRect, particlePaint)
                 }
                 else -> {
-                    // Architectural ribbon bar
                     particleRect.set(-half, -half * 0.36f, half, half * 0.36f)
                     canvas.drawRoundRect(particleRect, 1.5f * density, 1.5f * density, particlePaint)
                 }
@@ -344,25 +415,23 @@ class VictoryStampOverlay @JvmOverloads constructor(
             canvas.restore()
         }
 
-        // 2. Spring-animated Studio Seal Banner
-        val bannerRaw = (t / 0.40f).coerceIn(0f, 1f)
+        // 4. Sculpted high-contrast gradient Studio Seal Medallion
+        val bannerRaw = (t / 0.36f).coerceIn(0f, 1f)
         val bannerScale = bannerOvershoot.getInterpolation(bannerRaw)
-        val bannerAlpha = (bannerRaw * 1.4f).coerceIn(0f, 1f)
+        val bannerAlpha = (bannerRaw * 1.5f).coerceIn(0f, 1f)
 
-        val bannerW = min(w - 40f * density, 310f * density)
-        val bannerH = 148f * density
-        val cx = w * 0.5f
-        val cy = h * 0.46f
+        val bannerW = min(w - 36f * density, 316f * density)
+        val bannerH = 160f * density
 
-        // Subtle expanding celebration shockwave behind the banner
-        val waveT = ((t - 0.08f) / 0.58f).coerceIn(0f, 1f)
+        // Expanding golden celebration shockwave behind the medallion
+        val waveT = ((t - 0.06f) / 0.56f).coerceIn(0f, 1f)
         if (waveT > 0f && waveT < 1f) {
             shockwavePaint.color = ThemePalette.withAlpha(
-                palette.brassPin,
-                ((1f - waveT) * 145f).toInt().coerceIn(0, 255)
+                GOLD_BRIGHT,
+                ((1f - waveT) * 185f).toInt().coerceIn(0, 255)
             )
-            shockwavePaint.strokeWidth = 2.4f * density * (1f - waveT * 0.45f)
-            canvas.drawCircle(cx, cy, bannerW * (0.32f + waveT * 0.34f), shockwavePaint)
+            shockwavePaint.strokeWidth = 2.8f * density * (1f - waveT * 0.45f)
+            canvas.drawCircle(cx, cy, bannerW * (0.30f + waveT * 0.36f), shockwavePaint)
         }
 
         canvas.withTranslation(cx, cy) {
@@ -370,95 +439,94 @@ class VictoryStampOverlay @JvmOverloads constructor(
 
             val hw = bannerW * 0.5f
             val hh = bannerH * 0.5f
-            val cornerR = 16f * density
+            val cornerR = 20f * density
 
-            // Soft elevation shadow
-            sealShadowPaint.alpha = (bannerAlpha * if (palette.isDark) 130f else 62f).toInt().coerceIn(0, 255)
-            bannerRect.set(-hw, -hh + 6f * density, hw, hh + 6f * density)
+            // Deep sculpted elevation shadow
+            sealShadowPaint.alpha = (bannerAlpha * 140f).toInt().coerceIn(0, 255)
+            bannerRect.set(-hw, -hh + 8f * density, hw, hh + 8f * density)
             drawRoundRect(bannerRect, cornerR, cornerR, sealShadowPaint)
 
-            // Ceramic/parchment banner body
-            sealFillPaint.alpha = (bannerAlpha * 246f).toInt().coerceIn(0, 255)
+            // Rich chapter-primary gradient medallion body (never washed-out white!)
+            bannerGradientPaint.shader = ensureBannerShader(hw, hh)
+            bannerGradientPaint.alpha = (bannerAlpha * 255f).toInt().coerceIn(0, 255)
             bannerRect.set(-hw, -hh, hw, hh)
-            drawRoundRect(bannerRect, cornerR, cornerR, sealFillPaint)
+            drawRoundRect(bannerRect, cornerR, cornerR, bannerGradientPaint)
 
-            // Crisp outer brass-emerald rim & inner drafting hairline
-            sealStrokePaint.color = ThemePalette.withAlpha(palette.satisfiedRim, (bannerAlpha * 235f).toInt().coerceIn(0, 255))
-            sealStrokePaint.strokeWidth = 2.2f * density
+            // Gleaming gold outer rim & crisp inner hairline
+            sealStrokePaint.color = ThemePalette.withAlpha(GOLD_BRIGHT, (bannerAlpha * 245f).toInt().coerceIn(0, 255))
+            sealStrokePaint.strokeWidth = 2.6f * density
             drawRoundRect(bannerRect, cornerR, cornerR, sealStrokePaint)
 
-            val inset = 6f * density
+            val inset = 7f * density
             bannerInnerRect.set(-hw + inset, -hh + inset, hw - inset, hh - inset)
-            sealInnerPaint.color = ThemePalette.withAlpha(palette.brassPin, (bannerAlpha * 140f).toInt().coerceIn(0, 255))
-            sealInnerPaint.strokeWidth = 1.0f * density
-            drawRoundRect(bannerInnerRect, cornerR - 4f * density, cornerR - 4f * density, sealInnerPaint)
+            sealInnerPaint.color = ThemePalette.withAlpha(0xFFFFFFFF.toInt(), (bannerAlpha * 88f).toInt().coerceIn(0, 255))
+            sealInnerPaint.strokeWidth = 1.1f * density
+            drawRoundRect(bannerInnerRect, cornerR - 5f * density, cornerR - 5f * density, sealInnerPaint)
 
-            // Miniature twin-bridge emblem + KAKÉ studio mark at top
-            val emblemY = -hh + 26f * density
-            val barHalfW = 22f * density
-            sealStrokePaint.color = ThemePalette.withAlpha(palette.bridge, (bannerAlpha * 215f).toInt().coerceIn(0, 255))
-            sealStrokePaint.strokeWidth = 1.8f * density
-            drawLine(-barHalfW, emblemY - 3.2f * density, barHalfW, emblemY - 3.2f * density, sealStrokePaint)
-            drawLine(-barHalfW, emblemY + 3.2f * density, barHalfW, emblemY + 3.2f * density, sealStrokePaint)
-            sealBrassPaint.color = ThemePalette.withAlpha(palette.brassPin, (bannerAlpha * 255f).toInt().coerceIn(0, 255))
-            drawCircle(-barHalfW - 4.5f * density, emblemY, 2.5f * density, sealBrassPaint)
-            drawCircle(barHalfW + 4.5f * density, emblemY, 2.5f * density, sealBrassPaint)
+            // Miniature gleaming golden twin-bridge emblem at top
+            val emblemY = -hh + 28f * density
+            val barHalfW = 24f * density
+            sealStrokePaint.color = ThemePalette.withAlpha(0xFFFFFFFF.toInt(), (bannerAlpha * 230f).toInt().coerceIn(0, 255))
+            sealStrokePaint.strokeWidth = 2.0f * density
+            drawLine(-barHalfW, emblemY - 3.4f * density, barHalfW, emblemY - 3.4f * density, sealStrokePaint)
+            drawLine(-barHalfW, emblemY + 3.4f * density, barHalfW, emblemY + 3.4f * density, sealStrokePaint)
+            sealBrassPaint.color = ThemePalette.withAlpha(GOLD_BRIGHT, (bannerAlpha * 255f).toInt().coerceIn(0, 255))
+            drawCircle(-barHalfW - 5f * density, emblemY, 2.8f * density, sealBrassPaint)
+            drawCircle(barHalfW + 5f * density, emblemY, 2.8f * density, sealBrassPaint)
 
-            // Headline text (auto-fit width)
-            headlinePaint.color = ThemePalette.withAlpha(palette.numeral, (bannerAlpha * 255f).toInt().coerceIn(0, 255))
-            var textSize = 20f * density
+            // Crisp pure-white high-contrast headline text (auto-fit width)
+            headlinePaint.color = ThemePalette.withAlpha(0xFFFFFFFF.toInt(), (bannerAlpha * 255f).toInt().coerceIn(0, 255))
+            var textSize = 21.5f * density
             headlinePaint.textSize = textSize
             val maxTextW = bannerW - 36f * density
             val measured = headlinePaint.measureText(celebrationHeadline)
             if (measured > maxTextW && measured > 0f) {
-                textSize = (textSize * (maxTextW / measured)).coerceAtLeast(13f * density)
+                textSize = (textSize * (maxTextW / measured)).coerceAtLeast(14f * density)
                 headlinePaint.textSize = textSize
             }
             drawText(celebrationHeadline, 0f, -2f * density, headlinePaint)
 
-            // 3. Sequential animated 1..3 stars reveal
-            val starY = hh - 38f * density
-            val starSpacing = 40f * density
-            val starRadius = 15.5f * density
+            // 5. Sequential spring-popping gleaming 1..3 golden stars
+            val starY = hh - 40f * density
+            val starSpacing = 44f * density
+            val starRadius = 17.5f * density
 
             for (idx in 0 until 3) {
                 val sx = (idx - 1) * starSpacing
                 val earned = idx < celebrationStars
-                val delaySec = 0.24f + idx * 0.14f
-                val localRaw = ((t - delaySec) / 0.30f).coerceIn(0f, 1f)
+                val delaySec = 0.20f + idx * 0.13f
+                val localRaw = ((t - delaySec) / 0.28f).coerceIn(0f, 1f)
 
                 if (earned) {
                     if (localRaw > 0f) {
                         val sScale = starOvershoot.getInterpolation(localRaw)
-                        // Mini starburst ring on star pop-in
                         if (localRaw < 0.85f) {
                             val ringFrac = localRaw / 0.85f
                             shockwavePaint.color = ThemePalette.withAlpha(
-                                palette.brassPin,
-                                ((1f - ringFrac) * 185f).toInt().coerceIn(0, 255)
+                                GOLD_BRIGHT,
+                                ((1f - ringFrac) * 210f).toInt().coerceIn(0, 255)
                             )
-                            shockwavePaint.strokeWidth = 1.8f * density * (1f - ringFrac * 0.5f)
-                            drawCircle(sx, starY, starRadius * (0.9f + ringFrac * 0.85f), shockwavePaint)
+                            shockwavePaint.strokeWidth = 2.0f * density * (1f - ringFrac * 0.5f)
+                            drawCircle(sx, starY, starRadius * (0.9f + ringFrac * 0.9f), shockwavePaint)
                         }
 
                         save()
                         translate(sx, starY)
                         scale(sScale, sScale)
-                        buildFivePointStarPath(starPath, starRadius, starRadius * 0.44f)
-                        starFillPaint.color = palette.brassPin
+                        buildFivePointStarPath(starPath, starRadius, starRadius * 0.45f)
+                        starFillPaint.color = GOLD_BRIGHT
                         drawPath(starPath, starFillPaint)
-                        starStrokePaint.color = ThemePalette.withAlpha(palette.surfaceTile, 165)
-                        starStrokePaint.strokeWidth = 1.2f * density
+                        starStrokePaint.color = 0xFFFFF8DC.toInt()
+                        starStrokePaint.strokeWidth = 1.4f * density
                         drawPath(starPath, starStrokePaint)
                         restore()
                     }
                 } else {
-                    // Refined subtle outlined unearned star
-                    val dimAlpha = (bannerAlpha * 95f).toInt().coerceIn(0, 255)
+                    val dimAlpha = (bannerAlpha * 115f).toInt().coerceIn(0, 255)
                     save()
                     translate(sx, starY)
-                    buildFivePointStarPath(starPath, starRadius * 0.92f, starRadius * 0.42f)
-                    starStrokePaint.color = ThemePalette.withAlpha(palette.mutedText, dimAlpha)
+                    buildFivePointStarPath(starPath, starRadius * 0.90f, starRadius * 0.43f)
+                    starStrokePaint.color = ThemePalette.withAlpha(0xFFFFFFFF.toInt(), dimAlpha)
                     starStrokePaint.strokeWidth = 1.6f * density
                     drawPath(starPath, starStrokePaint)
                     restore()
@@ -481,7 +549,8 @@ class VictoryStampOverlay @JvmOverloads constructor(
 
     private fun drawClassicHankoStamp(canvas: Canvas) {
         val clampedAlpha = stampProgress.coerceIn(0f, 1f)
-        veilPaint.alpha = (clampedAlpha * 56f).toInt()
+        veilPaint.color = palette.canvas
+        veilPaint.alpha = (clampedAlpha * 64f).toInt()
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), veilPaint)
 
         val sealSize = min(width, height).coerceAtMost((116f * density).toInt()).toFloat() * 0.84f
@@ -547,14 +616,15 @@ class VictoryStampOverlay @JvmOverloads constructor(
     }
 
     companion object {
-        private const val PARTICLE_COUNT = 42
+        private const val PARTICLE_COUNT = 60
         private const val CELEBRATION_TOTAL_SEC = 1.55f
-        private const val CELEBRATION_CALLBACK_MS = 1120L
+        private const val CELEBRATION_CALLBACK_MS = 1050L
+        private const val GOLD_BRIGHT = 0xFFF7C948.toInt()
     }
 }
 
 /**
- * Clean celebratory bottom sheet displayed calmly after the seal/celebration settles.
+ * Clean celebratory bottom sheet displayed calmly after the studio seal celebration settles.
  */
 object VictorySummarySheet {
 
@@ -564,7 +634,8 @@ object VictorySummarySheet {
         val hintsUsed: Int,
         val isDaily: Boolean,
         val streakDays: Int,
-        val bestSeconds: Int?
+        val bestSeconds: Int?,
+        val stars: Int = 3
     )
 
     fun show(
@@ -586,6 +657,10 @@ object VictorySummarySheet {
             cornerRadius = 2f * density
         }
 
+        val clampedStars = data.stars.coerceIn(1, 3)
+        binding.tvVictoryStars.text = "★".repeat(clampedStars) + "☆".repeat(3 - clampedStars)
+        binding.tvVictoryStars.setTextColor(palette.brassPin)
+
         binding.tvVictoryTitle.setTextColor(palette.numeral)
         binding.tvVictorySubtitle.setTextColor(palette.mutedText)
         binding.tvVictorySubtitle.text = data.puzzleLabel
@@ -594,7 +669,7 @@ object VictorySummarySheet {
             context,
             fillColor = palette.canvas,
             strokeColor = palette.gridLine,
-            cornerRadiusDp = 6f,
+            cornerRadiusDp = 12f,
             strokeWidthDp = 1f
         )
         binding.victoryMetricDivider1.setBackgroundColor(palette.gridLine)
@@ -625,11 +700,12 @@ object VictorySummarySheet {
             if (data.isDaily) R.string.kake_victory_done else R.string.kake_victory_next_puzzle
         )
         binding.btnVictoryNext.setTextColor(palette.onPrimaryButton)
-        binding.btnVictoryNext.background = palette.interactiveSurface(
-            context,
-            fillColor = palette.primaryButton,
+        binding.btnVictoryNext.background = palette.interactiveGradientSurface(
+            context = context,
+            startColor = palette.primaryButton,
+            endColor = palette.primaryButtonEnd,
             strokeColor = palette.primaryButton,
-            cornerRadiusDp = 6f,
+            cornerRadiusDp = 12f,
             strokeWidthDp = 0f
         )
 
@@ -637,7 +713,7 @@ object VictorySummarySheet {
             context,
             fillColor = palette.surfaceTile,
             strokeColor = palette.gridLine,
-            cornerRadiusDp = 6f,
+            cornerRadiusDp = 10f,
             strokeWidthDp = 1f
         )
         binding.btnVictoryShare.background = secondaryBg
@@ -648,7 +724,7 @@ object VictorySummarySheet {
             context,
             fillColor = palette.surfaceTile,
             strokeColor = palette.gridLine,
-            cornerRadiusDp = 6f,
+            cornerRadiusDp = 10f,
             strokeWidthDp = 1f
         )
         binding.btnVictoryArchive.background = secondaryBg2

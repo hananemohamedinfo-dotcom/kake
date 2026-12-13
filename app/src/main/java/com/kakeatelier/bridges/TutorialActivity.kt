@@ -61,6 +61,7 @@ class TutorialActivity : AppCompatActivity(), HashiBoardView.BoardInteractionLis
         lessons = buildLessons()
 
         binding.tutBoardView.listener = this
+        binding.tutBoardView.allowPanZoom = false
         applyTheme()
         setupControls()
         loadLesson(0)

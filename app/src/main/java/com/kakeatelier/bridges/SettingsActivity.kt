@@ -100,7 +100,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.themeCardHarbor.setOnClickListener { selectTheme(PaperTheme.DEEP_HARBOR) }
 
         binding.themeCardCedar.setOnClickListener {
-            if (progressRepo.isCedarThemeUnlocked()) {
+            if (progressRepo.isCedarThemeUnlocked() || !adsManager.areAdsGloballyEnabled()) {
+                if (!progressRepo.isCedarThemeUnlocked()) {
+                    progressRepo.unlockCedarTheme()
+                }
                 selectTheme(PaperTheme.SUNLIT_CEDAR)
             } else {
                 adsManager.showRewardedAd(
@@ -176,14 +179,9 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        // Privacy Policy external link
+        // Privacy Policy (live Firebase HTTPS URL or bundled offline bilingual viewer)
         binding.btnPrivacyPolicy.setOnClickListener {
-            try {
-                val intent = Intent(Intent.ACTION_VIEW, AdConfig.PRIVACY_POLICY_URL.toUri())
-                startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this, R.string.kake_browser_unavailable, Toast.LENGTH_SHORT).show()
-            }
+            PrivacyPolicyActivity.open(this)
         }
     }
 
@@ -195,7 +193,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun renderThemeChrome() {
         val selected = progressRepo.getSelectedTheme()
         val palette = ThemePalette.forTheme(selected)
-        val cedarUnlocked = progressRepo.isCedarThemeUnlocked()
+        val cedarUnlocked = progressRepo.isCedarThemeUnlocked() || !adsManager.areAdsGloballyEnabled()
         palette.applySystemBars(this)
 
         binding.settingsRoot.setBackgroundColor(palette.canvas)
@@ -358,14 +356,15 @@ class SettingsActivity : AppCompatActivity() {
                 strokeWidthDp = 1f
             )
             binding.tvRemoveAdsTitle.setText(R.string.kake_settings_ads_removed)
-            binding.tvRemoveAdsTitle.setTextColor(palette.satisfiedRim)
+            binding.tvRemoveAdsTitle.setTextColor(palette.satisfiedNumeral)
             binding.tvRemoveAdsDesc.setText(R.string.kake_settings_ads_removed_desc)
-            binding.tvRemoveAdsDesc.setTextColor(palette.mutedText)
+            binding.tvRemoveAdsDesc.setTextColor(ThemePalette.withAlpha(palette.satisfiedNumeral, 220))
             binding.btnRemoveAds.isEnabled = false
         } else {
-            binding.btnRemoveAds.background = palette.interactiveSurface(
+            binding.btnRemoveAds.background = palette.interactiveGradientSurface(
                 context = this,
-                fillColor = palette.primaryButton,
+                startColor = palette.primaryButton,
+                endColor = palette.primaryButtonEnd,
                 strokeColor = palette.primaryButton,
                 cornerRadiusDp = 12f,
                 strokeWidthDp = 0f
