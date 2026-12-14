@@ -343,16 +343,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshDashboard() {
+        val totalPoints = progressRepo.getTotalPoints()
         val totalStars = progressRepo.getTotalStarsEarned()
         val totalSolved = progressRepo.getTotalSolved()
         binding.tvBrandSubtitle.text =
-            getString(R.string.kake_home_stars_and_solved, totalStars, totalSolved)
+            getString(R.string.kake_home_points_stars_solved, totalPoints, totalStars, totalSolved)
 
         // Frontier Campaign Hero
         val frontierLevel = progressRepo.getHighestUnlockedLevel().coerceAtLeast(1)
         val cfg = InfiniteCampaign.levelConfig(frontierLevel)
         val seasonPalette = ThemePalette.forSeason(cfg.season)
-        val completedInChapter = progressRepo.getCompletedCountInChapter(cfg.chapterNumber)
+        val chapterPoints = progressRepo.getChapterPoints(cfg.chapterNumber)
+        val reqPts = InfiniteCampaign.POINTS_REQUIRED_PER_CHAPTER
 
         binding.campaignChapterBadge.configure(seasonPalette, cfg.season)
         binding.tvCampaignChapterTitle.text = getString(
@@ -369,12 +371,12 @@ class MainActivity : AppCompatActivity() {
             cfg.difficulty.rows
         )
 
-        binding.homeChapterProgressBar.max = InfiniteCampaign.LEVELS_PER_CHAPTER
-        binding.homeChapterProgressBar.progress = completedInChapter
+        binding.homeChapterProgressBar.max = reqPts
+        binding.homeChapterProgressBar.progress = chapterPoints.coerceAtMost(reqPts)
         binding.tvHomeChapterProgress.text = getString(
-            R.string.kake_chapter_progress_fraction,
-            completedInChapter,
-            InfiniteCampaign.LEVELS_PER_CHAPTER
+            R.string.kake_chapter_points_fraction,
+            chapterPoints,
+            reqPts
         )
         binding.btnContinueLevel.text = getString(R.string.kake_home_continue_level, frontierLevel)
 

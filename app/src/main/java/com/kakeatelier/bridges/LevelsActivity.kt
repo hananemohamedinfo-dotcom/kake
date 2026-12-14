@@ -83,6 +83,22 @@ class LevelsActivity : AppCompatActivity() {
         levelAdapter = LevelTileAdapter { level ->
             if (progressRepo.isLevelUnlocked(level.levelNumber)) {
                 startActivity(GameActivity.createCampaignIntent(this, level.levelNumber))
+            } else if (!progressRepo.isChapterUnlocked(level.chapterNumber) && level.chapterNumber > 1) {
+                val prevChapter = level.chapterNumber - 1
+                val prevPts = progressRepo.getChapterPoints(prevChapter)
+                val reqPts = InfiniteCampaign.POINTS_REQUIRED_PER_CHAPTER
+                Toast.makeText(
+                    this,
+                    getString(
+                        R.string.kake_chapter_locked_points_toast,
+                        reqPts,
+                        prevChapter,
+                        level.chapterNumber,
+                        prevPts,
+                        reqPts
+                    ),
+                    Toast.LENGTH_LONG
+                ).show()
             } else {
                 Toast.makeText(
                     this,
@@ -110,8 +126,8 @@ class LevelsActivity : AppCompatActivity() {
         appPalette = ThemePalette.forTheme(effectiveTheme)
         applyChromeTheme(appPalette)
 
-        val totalStars = progressRepo.getTotalStarsEarned()
-        binding.tvTotalStarsPill.text = getString(R.string.kake_stars_count_pill, totalStars)
+        val totalPoints = progressRepo.getTotalPoints()
+        binding.tvTotalStarsPill.text = getString(R.string.kake_points_count_pill, totalPoints)
 
         val chapters = (1..maxVisibleChapter).toList()
         chapterAdapter.submit(chapters, selectedChapter, highestUnlockedLevel, appPalette)
@@ -146,7 +162,10 @@ class LevelsActivity : AppCompatActivity() {
         applyChromeTheme(appPalette)
 
         val range = InfiniteCampaign.levelRangeForChapter(selectedChapter)
-        val completed = progressRepo.getCompletedCountInChapter(selectedChapter)
+        val chapterPoints = progressRepo.getChapterPoints(selectedChapter)
+        val reqPts = InfiniteCampaign.POINTS_REQUIRED_PER_CHAPTER
+        val maxPts = InfiniteCampaign.MAX_POINTS_PER_CHAPTER
+        val chapterUnlocked = progressRepo.isChapterUnlocked(selectedChapter)
 
         binding.chapterBannerCard.background = chapterPalette.gradientSurface(
             context = this,
@@ -171,19 +190,39 @@ class LevelsActivity : AppCompatActivity() {
         binding.tvChapterBannerTitle.text = ThemePalette.seasonTitle(this, season)
         binding.tvChapterBannerTitle.setTextColor(chapterPalette.numeral)
 
-        binding.tvChapterBannerSubtitle.text = ThemePalette.seasonSubtitle(this, season)
-        binding.tvChapterBannerSubtitle.setTextColor(chapterPalette.mutedText)
-
-        binding.chapterProgressBar.max = InfiniteCampaign.LEVELS_PER_CHAPTER
-        binding.chapterProgressBar.progress = completed
+        if (!chapterUnlocked && selectedChapter > 1) {
+            val prevChapter = selectedChapter - 1
+            val prevPts = progressRepo.getChapterPoints(prevChapter)
+            binding.tvChapterBannerSubtitle.text = getString(
+                R.string.kake_chapter_locked_banner_sub,
+                reqPts,
+                prevChapter,
+                prevPts,
+                reqPts
+            )
+            binding.tvChapterBannerSubtitle.setTextColor(chapterPalette.brassPin)
+            binding.chapterProgressBar.max = reqPts
+            binding.chapterProgressBar.progress = prevPts.coerceAtMost(reqPts)
+            binding.tvChapterProgressLabel.text = getString(
+                R.string.kake_chapter_points_fraction,
+                prevPts,
+                reqPts
+            )
+        } else {
+            binding.tvChapterBannerSubtitle.text = ThemePalette.seasonSubtitle(this, season)
+            binding.tvChapterBannerSubtitle.setTextColor(chapterPalette.mutedText)
+            val nextUnlocked = progressRepo.isChapterUnlocked(selectedChapter + 1)
+            val barTarget = if (nextUnlocked) maxPts else reqPts
+            binding.chapterProgressBar.max = barTarget
+            binding.chapterProgressBar.progress = chapterPoints.coerceAtMost(barTarget)
+            binding.tvChapterProgressLabel.text = if (nextUnlocked) {
+                getString(R.string.kake_chapter_points_fraction, chapterPoints, maxPts)
+            } else {
+                getString(R.string.kake_chapter_points_unlock_next, chapterPoints, reqPts, selectedChapter + 1)
+            }
+        }
         binding.chapterProgressBar.progressTintList = ColorStateList.valueOf(chapterPalette.satisfiedRim)
         binding.chapterProgressBar.progressBackgroundTintList = ColorStateList.valueOf(chapterPalette.gridLine)
-
-        binding.tvChapterProgressLabel.text = getString(
-            R.string.kake_chapter_progress_fraction,
-            completed,
-            InfiniteCampaign.LEVELS_PER_CHAPTER
-        )
         binding.tvChapterProgressLabel.setTextColor(chapterPalette.numeral)
 
         val maxVisibleChapter = InfiniteCampaign.chapterForLevel(highestUnlockedLevel) + 1
@@ -395,9 +434,15 @@ class LevelsActivity : AppCompatActivity() {
                     if (stars > 0) palette.brassPin else palette.mutedText
                 )
 
-                holder.binding.tvLevelBestTime.text = bestSec?.let {
-                    ThemePalette.formatElapsed(it)
-                } ?: ctx.getString(R.string.kake_levels_play_short)
+                val levelPts = InfiniteCampaign.pointsForStars(stars)
+                holder.binding.tvLevelBestTime.text = when {
+                    bestSec != null && levelPts > 0 ->
+                        ctx.getString(R.string.kake_level_tile_pts_and_time, levelPts, ThemePalette.formatElapsed(bestSec))
+                    bestSec != null ->
+                        ThemePalette.formatElapsed(bestSec)
+                    else ->
+                        ctx.getString(R.string.kake_levels_play_short)
+                }
                 holder.binding.tvLevelBestTime.setTextColor(
                     if (bestSec != null) palette.satisfiedRim else palette.mutedText
                 )

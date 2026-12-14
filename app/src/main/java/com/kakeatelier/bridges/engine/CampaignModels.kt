@@ -9,6 +9,11 @@ enum class ChapterSeason(val index: Int, val id: String, val theme: PaperTheme) 
     MIDNIGHT_OBSERVATORY(5, "midnight_observatory", PaperTheme.DEEP_HARBOR)
 }
 
+data class StarTimeTargets(
+    val threeStarMaxSec: Int,
+    val twoStarMaxSec: Int
+)
+
 data class CampaignLevel(
     val levelNumber: Int,       // 1..∞
     val chapterNumber: Int,     // 1..∞ (1 = Lv 1..10, 2 = Lv 11..20, ...)
@@ -21,6 +26,9 @@ data class CampaignLevel(
 
 object InfiniteCampaign {
     const val LEVELS_PER_CHAPTER = 10
+    const val POINTS_PER_STAR = 10
+    const val MAX_POINTS_PER_CHAPTER = LEVELS_PER_CHAPTER * 3 * POINTS_PER_STAR // 300 pts
+    const val POINTS_REQUIRED_PER_CHAPTER = 200 // >= 200/300 pts (20/30 stars) to unlock next chapter
 
     private const val CAMPAIGN_SEED_SALT = 0x4B414B455F563300L // "KAKE_V3\0"
     private const val GOLDEN_GAMMA = -0x61c8864680b583ebL      // 0x9E3779B97F4A7C15UL
@@ -76,10 +84,49 @@ object InfiniteCampaign {
         )
     }
 
+    /** Time thresholds (seconds) for earning 3 stars and 2 stars per board size/difficulty. */
+    fun starTimeTargets(difficulty: Difficulty): StarTimeTargets = when (difficulty) {
+        Difficulty.ZEN -> StarTimeTargets(threeStarMaxSec = 35, twoStarMaxSec = 75)
+        Difficulty.CALM -> StarTimeTargets(threeStarMaxSec = 65, twoStarMaxSec = 135)
+        Difficulty.CRAFT -> StarTimeTargets(threeStarMaxSec = 150, twoStarMaxSec = 290)
+        Difficulty.DEEP -> StarTimeTargets(threeStarMaxSec = 240, twoStarMaxSec = 450)
+        Difficulty.MASTER -> StarTimeTargets(threeStarMaxSec = 360, twoStarMaxSec = 660)
+    }
+
+    /**
+     * Time-based 1..3 star rating with a gentle hint cap so both speed and pure logic matter.
+     * - Faster than threeStarMaxSec -> 3★ (30 pts)
+     * - Faster than twoStarMaxSec   -> 2★ (20 pts)
+     * - Slower                      -> 1★ (10 pts)
+     * Using 1 hint caps rating at 2★; 2+ hints caps at 1★.
+     */
+    fun starsForCompletion(difficulty: Difficulty, elapsedSeconds: Int, hintsUsed: Int): Int {
+        val safeSeconds = elapsedSeconds.coerceAtLeast(0)
+        val targets = starTimeTargets(difficulty)
+        val timeStars = when {
+            safeSeconds <= targets.threeStarMaxSec -> 3
+            safeSeconds <= targets.twoStarMaxSec -> 2
+            else -> 1
+        }
+        return when {
+            hintsUsed <= 0 -> timeStars
+            hintsUsed == 1 -> minOf(timeStars, 2)
+            else -> 1
+        }
+    }
+
+    /** Backward-compatible hint-only star rating helper. */
     fun starsForCompletion(hintsUsed: Int): Int = when {
         hintsUsed <= 0 -> 3
         hintsUsed == 1 -> 2
         else -> 1
+    }
+
+    fun pointsForStars(stars: Int): Int = stars.coerceIn(0, 3) * POINTS_PER_STAR
+
+    fun canUnlockNextChapter(completedLevelsInChapter: Int, chapterPoints: Int): Boolean {
+        return completedLevelsInChapter >= LEVELS_PER_CHAPTER &&
+            chapterPoints >= POINTS_REQUIRED_PER_CHAPTER
     }
 
     private fun difficultyForLevel(levelNumber: Int, levelInChapter: Int): Difficulty = when {

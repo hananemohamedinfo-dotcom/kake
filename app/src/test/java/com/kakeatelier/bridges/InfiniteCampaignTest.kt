@@ -2,6 +2,7 @@ package com.kakeatelier.bridges
 
 import com.kakeatelier.bridges.engine.BoardState
 import com.kakeatelier.bridges.engine.ChapterSeason
+import com.kakeatelier.bridges.engine.Difficulty
 import com.kakeatelier.bridges.engine.InfiniteCampaign
 import com.kakeatelier.bridges.engine.LogicalSolver
 import com.kakeatelier.bridges.engine.PaperTheme
@@ -111,6 +112,44 @@ class InfiniteCampaignTest {
         assertEquals(1, InfiniteCampaign.starsForCompletion(2))
         assertEquals(1, InfiniteCampaign.starsForCompletion(3))
         assertEquals(1, InfiniteCampaign.starsForCompletion(10))
+    }
+
+    @Test
+    fun timeBasedStars_pointsAndChapterPointsGate_enforceMasteryProgression() {
+        // ZEN (6x6): <=35s => 3*, <=75s => 2*, >75s => 1*
+        assertEquals(3, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 20, hintsUsed = 0))
+        assertEquals(3, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 35, hintsUsed = 0))
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 36, hintsUsed = 0))
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 75, hintsUsed = 0))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 76, hintsUsed = 0))
+
+        // Hint cap combines cleanly with speed rating
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 15, hintsUsed = 1))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 15, hintsUsed = 2))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 90, hintsUsed = 1))
+
+        // Larger boards have proportionally wider time targets
+        assertTrue(
+            InfiniteCampaign.starTimeTargets(Difficulty.MASTER).threeStarMaxSec >
+                InfiniteCampaign.starTimeTargets(Difficulty.DEEP).threeStarMaxSec
+        )
+        assertTrue(
+            InfiniteCampaign.starTimeTargets(Difficulty.DEEP).threeStarMaxSec >
+                InfiniteCampaign.starTimeTargets(Difficulty.CRAFT).threeStarMaxSec
+        )
+
+        // Points math: 10 points per star, max 300/chapter, 200 required to unlock next chapter
+        assertEquals(10, InfiniteCampaign.pointsForStars(1))
+        assertEquals(20, InfiniteCampaign.pointsForStars(2))
+        assertEquals(30, InfiniteCampaign.pointsForStars(3))
+        assertEquals(300, InfiniteCampaign.MAX_POINTS_PER_CHAPTER)
+        assertEquals(200, InfiniteCampaign.POINTS_REQUIRED_PER_CHAPTER)
+
+        // Chapter gate: requires BOTH all 10 levels AND >= 200 points
+        assertFalse(InfiniteCampaign.canUnlockNextChapter(completedLevelsInChapter = 9, chapterPoints = 270))
+        assertFalse(InfiniteCampaign.canUnlockNextChapter(completedLevelsInChapter = 10, chapterPoints = 190))
+        assertTrue(InfiniteCampaign.canUnlockNextChapter(completedLevelsInChapter = 10, chapterPoints = 200))
+        assertTrue(InfiniteCampaign.canUnlockNextChapter(completedLevelsInChapter = 10, chapterPoints = 300))
     }
 
     @Test

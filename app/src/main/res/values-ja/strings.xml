@@ -234,5 +234,24 @@
     <string name="kake_billing_syncing">Google Play と購入確認を同期中です。しばらくしてから「購入を復元」をお試しください。</string>
     <string name="kake_billing_item_unavailable">このテスト版では広告削除はまだ利用できません。</string>
     <string name="kake_billing_error_code">現在購入を完了できませんでした（コード %1$d）。</string>
+
+    <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
+    <string name="kake_celebration_congrats">おめでとうございます！</string>
+    <string name="kake_celebration_mastered_badge">★ チュートリアル完了！</string>
+    <string name="kake_points_earned_plus">+%1$d pt</string>
+    <string name="kake_points_mastered_run">★★★ 完全達成 · %1$d pt</string>
+    <string name="kake_points_run_replay_nudge">%1$d pt · より速く解いて ★★★ を狙おう</string>
+    <string name="kake_celebration_time_note">タイム %1$s · ★★★目標 ≤ %2$s</string>
+    <string name="kake_victory_speed_targets">★★★ ≤ %1$s · ★★☆ ≤ %2$s</string>
+    <string name="kake_victory_replay_for_stars">もう一度速く解いて ★★★ を獲得</string>
+    <string name="kake_victory_open_chapter_map">第%1$d章のポイントを上げる</string>
+    <string name="kake_chapter_gate_blocked_msg">第%2$d章の解放には第%1$d章で %4$d pt 必要です（現在 %3$d / %4$d pt）。あと %5$d pt 獲得しましょう！</string>
+    <string name="kake_home_points_stars_solved">%1$d pt · ★ %2$d · %3$d問クリア</string>
+    <string name="kake_points_count_pill">★ %1$d pt</string>
+    <string name="kake_chapter_points_fraction">%1$d / %2$d pt</string>
+    <string name="kake_chapter_points_unlock_next">%1$d / %2$d pt（第%3$d章解放）</string>
+    <string name="kake_chapter_locked_banner_sub">第%2$d章で %1$d pt 達成で解放（%3$d / %4$d pt）</string>
+    <string name="kake_chapter_locked_points_toast">第%3$d章の解放には第%2$d章で %1$d pt 必要です（%4$d / %5$d pt）</string>
+    <string name="kake_level_tile_pts_and_time">%1$d pt · %2$s</string>
 </resources>
 

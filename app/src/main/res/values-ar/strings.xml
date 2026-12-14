@@ -234,5 +234,24 @@
     <string name="kake_billing_syncing">لا يزال تأكيد الشراء قيد المزامنة مع Google Play. يرجى الضغط على «استعادة المشتريات» بعد قليل.</string>
     <string name="kake_billing_item_unavailable">ميزة إزالة الإعلانات غير متاحة في نسخة الاختبار هذه بعد.</string>
     <string name="kake_billing_error_code">تعذّر إتمام الشراء حالياً (الرمز %1$d).</string>
+
+    <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
+    <string name="kake_celebration_congrats">تهانينا! أحسنت الإنجاز</string>
+    <string name="kake_celebration_mastered_badge">★ أتقنت الدليل بنجاح!</string>
+    <string name="kake_points_earned_plus">\u2066+%1$d\u2069 نقطة</string>
+    <string name="kake_points_mastered_run">★★★ إتقان كامل · %1$d نقطة</string>
+    <string name="kake_points_run_replay_nudge">%1$d نقطة · أعد أسرع لتحصل على ★★★</string>
+    <string name="kake_celebration_time_note">الوقت \u2066%1$s\u2069 · هدف ★★★ ≤ \u2066%2$s\u2069</string>
+    <string name="kake_victory_speed_targets">★★★ ≤ \u2066%1$s\u2069 · ★★☆ ≤ \u2066%2$s\u2069</string>
+    <string name="kake_victory_replay_for_stars">أعد المرحلة أسرع لجمع نجوم أكثر ★★★</string>
+    <string name="kake_victory_open_chapter_map">تحسين نقاط الفصل %1$d</string>
+    <string name="kake_chapter_gate_blocked_msg">لفتح الفصل %2$d تحتاج %4$d نقطة في الفصل %1$d (\u2066%3$d / %4$d\u2069 نقطة). أعد المراحل بسرعة أكبر لجمع %5$d نقطة إضافية!</string>
+    <string name="kake_home_points_stars_solved">%1$d نقطة · \u2066★ %2$d\u2069 · %3$d محلولة</string>
+    <string name="kake_points_count_pill">★ %1$d نقطة</string>
+    <string name="kake_chapter_points_fraction">\u2066%1$d / %2$d\u2069 نقطة</string>
+    <string name="kake_chapter_points_unlock_next">\u2066%1$d / %2$d\u2069 نقطة لفتح الفصل %3$d</string>
+    <string name="kake_chapter_locked_banner_sub">اجمع %1$d نقطة في الفصل %2$d لفتحه (\u2066%3$d / %4$d\u2069 نقطة)</string>
+    <string name="kake_chapter_locked_points_toast">تحتاج %1$d نقطة في الفصل %2$d لفتح الفصل %3$d (لديك \u2066%4$d / %5$d\u2069 نقطة)</string>
+    <string name="kake_level_tile_pts_and_time">%1$d ن · \u2066%2$s\u2069</string>
 </resources>
 

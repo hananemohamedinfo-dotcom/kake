@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/celebrationScrim"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#A607111F"
+    android:clickable="true"
+    android:focusable="true">
+
+    <!-- Native Android Celebration Card (100% immune to GPU/Canvas text clipping) -->
+    <LinearLayout
+        android:id="@+id/celebrationCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:elevation="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="22dp"
+        android:paddingBottom="22dp">
+
+        <TextView
+            android:id="@+id/tvCelebrationCongrats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/kake_celebration_congrats"
+            android:textColor="#FFF7C948"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvCelebrationHeadline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:textColor="#FFFFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="اكتملت المرحلة 1" />
+
+        <!-- 3 sequential animated star views -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCelebrationStar1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:includeFontPadding="false"
+                android:text="★"
+                android:textColor="#FFF7C948"
+                android:textSize="36sp" />
+
+            <TextView
+                android:id="@+id/tvCelebrationStar2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:includeFontPadding="false"
+                android:text="★"
+                android:textColor="#FFF7C948"
+                android:textSize="40sp" />
+
+            <TextView
+                android:id="@+id/tvCelebrationStar3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="★"
+                android:textColor="#FFF7C948"
+                android:textSize="36sp" />
+        </LinearLayout>
+
+        <!-- Glowing Points Pill (+30 points) -->
+        <TextView
+            android:id="@+id/tvCelebrationPoints"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:paddingStart="18dp"
+            android:paddingTop="7dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="7dp"
+            android:textColor="#FF0D223F"
+            android:textSize="15.5sp"
+            android:textStyle="bold"
+            tools:text="+30 نقطة" />
+
+        <!-- Solve speed & 3-star target subtitle -->
+        <TextView
+            android:id="@+id/tvCelebrationTimeNote"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:textColor="#DDF4F9FF"
+            android:textSize="12.5sp"
+            tools:text="الوقت 0:19 · هدف ★★★ ≤ 0:35" />
+
+    </LinearLayout>
+
+</FrameLayout>

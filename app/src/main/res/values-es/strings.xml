@@ -234,5 +234,24 @@
     <string name="kake_billing_syncing">La confirmación aún se está sincronizando con Google Play. Pulsa Restaurar compras en unos instantes.</string>
     <string name="kake_billing_item_unavailable">Eliminar anuncios aún no está disponible en esta compilación de prueba.</string>
     <string name="kake_billing_error_code">No se pudo completar la compra ahora (código %1$d).</string>
+
+    <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
+    <string name="kake_celebration_congrats">¡Enhorabuena! Bien hecho</string>
+    <string name="kake_celebration_mastered_badge">★ ¡Tutorial dominado!</string>
+    <string name="kake_points_earned_plus">+%1$d pts</string>
+    <string name="kake_points_mastered_run">★★★ Dominado · %1$d pts</string>
+    <string name="kake_points_run_replay_nudge">%1$d pts · Mejora tu tiempo para ★★★</string>
+    <string name="kake_celebration_time_note">Tiempo %1$s · meta ★★★ ≤ %2$s</string>
+    <string name="kake_victory_speed_targets">★★★ ≤ %1$s · ★★☆ ≤ %2$s</string>
+    <string name="kake_victory_replay_for_stars">Repetir más rápido para ★★★</string>
+    <string name="kake_victory_open_chapter_map">Mejorar puntos del Cap. %1$d</string>
+    <string name="kake_chapter_gate_blocked_msg">El capítulo %2$d requiere %4$d pts en el capítulo %1$d (%3$d / %4$d pts). ¡Consigue %5$d pts más resolviendo más rápido!</string>
+    <string name="kake_home_points_stars_solved">%1$d pts · ★ %2$d · %3$d resueltos</string>
+    <string name="kake_points_count_pill">★ %1$d pts</string>
+    <string name="kake_chapter_points_fraction">%1$d / %2$d pts</string>
+    <string name="kake_chapter_points_unlock_next">%1$d / %2$d pts para Cap %3$d</string>
+    <string name="kake_chapter_locked_banner_sub">Consigue %1$d pts en el capítulo %2$d para desbloquear (%3$d / %4$d pts)</string>
+    <string name="kake_chapter_locked_points_toast">Necesitas %1$d pts en el capítulo %2$d para abrir el capítulo %3$d (%4$d / %5$d pts)</string>
+    <string name="kake_level_tile_pts_and_time">%1$d pts · %2$s</string>
 </resources>
 

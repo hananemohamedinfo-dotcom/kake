@@ -234,5 +234,24 @@
     <string name="kake_billing_syncing">Die Kaufbestätigung wird noch mit Google Play synchronisiert. Tippe gleich auf Käufe wiederherstellen.</string>
     <string name="kake_billing_item_unavailable">Werbung entfernen ist in dieser Testversion noch nicht verfügbar.</string>
     <string name="kake_billing_error_code">Kauf konnte derzeit nicht abgeschlossen werden (Code %1$d).</string>
+
+    <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
+    <string name="kake_celebration_congrats">Glückwunsch! Stark gelöst</string>
+    <string name="kake_celebration_mastered_badge">★ Tutorial gemeistert!</string>
+    <string name="kake_points_earned_plus">+%1$d Pkt.</string>
+    <string name="kake_points_mastered_run">★★★ Gemeistert · %1$d Pkt.</string>
+    <string name="kake_points_run_replay_nudge">%1$d Pkt. · Schneller für ★★★</string>
+    <string name="kake_celebration_time_note">Zeit %1$s · ★★★ Ziel ≤ %2$s</string>
+    <string name="kake_victory_speed_targets">★★★ ≤ %1$s · ★★☆ ≤ %2$s</string>
+    <string name="kake_victory_replay_for_stars">Schneller wiederholen für ★★★</string>
+    <string name="kake_victory_open_chapter_map">Punkte in Kapitel %1$d verbessern</string>
+    <string name="kake_chapter_gate_blocked_msg">Kapitel %2$d benötigt %4$d Pkt. in Kapitel %1$d (%3$d / %4$d Pkt.). Sammle %5$d weitere Pkt. durch schnellere Lösungen!</string>
+    <string name="kake_home_points_stars_solved">%1$d Pkt. · ★ %2$d · %3$d gelöst</string>
+    <string name="kake_points_count_pill">★ %1$d Pkt.</string>
+    <string name="kake_chapter_points_fraction">%1$d / %2$d Pkt.</string>
+    <string name="kake_chapter_points_unlock_next">%1$d / %2$d Pkt. für Kap. %3$d</string>
+    <string name="kake_chapter_locked_banner_sub">Sammle %1$d Pkt. in Kapitel %2$d (%3$d / %4$d Pkt.)</string>
+    <string name="kake_chapter_locked_points_toast">Für Kapitel %3$d werden %1$d Pkt. in Kapitel %2$d benötigt (%4$d / %5$d Pkt.)</string>
+    <string name="kake_level_tile_pts_and_time">%1$d Pkt. · %2$s</string>
 </resources>
 

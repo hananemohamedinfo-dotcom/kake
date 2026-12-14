@@ -244,5 +244,24 @@
     <string name="kake_billing_syncing">Purchase confirmation is still syncing with Google Play. Please tap Restore Purchases shortly.</string>
     <string name="kake_billing_item_unavailable">Remove Ads is not available in this test build yet.</string>
     <string name="kake_billing_error_code">Could not complete purchase right now (code %1$d).</string>
+
+    <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
+    <string name="kake_celebration_congrats">Congratulations! Well done</string>
+    <string name="kake_celebration_mastered_badge">★ Tutorial Mastered!</string>
+    <string name="kake_points_earned_plus">+%1$d pts</string>
+    <string name="kake_points_mastered_run">★★★ Mastered · %1$d pts</string>
+    <string name="kake_points_run_replay_nudge">%1$d pts · Beat the clock for ★★★</string>
+    <string name="kake_celebration_time_note">Time %1$s · ★★★ goal ≤ %2$s</string>
+    <string name="kake_victory_speed_targets">★★★ ≤ %1$s · ★★☆ ≤ %2$s</string>
+    <string name="kake_victory_replay_for_stars">Replay faster for more stars ★★★</string>
+    <string name="kake_victory_open_chapter_map">Improve Chapter %1$d points</string>
+    <string name="kake_chapter_gate_blocked_msg">Chapter %2$d requires %4$d pts in Chapter %1$d (%3$d / %4$d pts). Earn %5$d more pts by replaying levels faster!</string>
+    <string name="kake_home_points_stars_solved">%1$d pts · ★ %2$d · %3$d solved</string>
+    <string name="kake_points_count_pill">★ %1$d pts</string>
+    <string name="kake_chapter_points_fraction">%1$d / %2$d pts</string>
+    <string name="kake_chapter_points_unlock_next">%1$d / %2$d pts to unlock Ch %3$d</string>
+    <string name="kake_chapter_locked_banner_sub">Earn %1$d pts in Chapter %2$d to unlock (%3$d / %4$d pts)</string>
+    <string name="kake_chapter_locked_points_toast">Need %1$d pts in Chapter %2$d to unlock Chapter %3$d (%4$d / %5$d pts)</string>
+    <string name="kake_level_tile_pts_and_time">%1$d pts · %2$s</string>
 </resources>
 

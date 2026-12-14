@@ -28,6 +28,19 @@ data class SavedBoardSnapshot(
     val hintsUsed: Int
 )
 
+data class LevelCompletionOutcome(
+    val earnedStars: Int,
+    val bestStars: Int,
+    val runPoints: Int,
+    val pointsGained: Int,
+    val chapterNumber: Int,
+    val chapterPoints: Int,
+    val chapterPointsRequired: Int,
+    val unlockedNewChapter: Boolean,
+    val blockedByChapterPoints: Boolean,
+    val nextChapterNumber: Int
+)
+
 class ProgressRepository(context: Context) {
 
     private val prefs: SharedPreferences =
@@ -274,6 +287,24 @@ class ProgressRepository(context: Context) {
     fun getTotalStarsEarned(): Int =
         prefs.getInt(KEY_TOTAL_STARS_EARNED, 0).coerceAtLeast(0)
 
+    fun getTotalPoints(): Int =
+        getTotalStarsEarned() * InfiniteCampaign.POINTS_PER_STAR
+
+    fun getChapterPoints(chapterNumber: Int): Int {
+        var pts = 0
+        for (level in InfiniteCampaign.levelRangeForChapter(chapterNumber)) {
+            pts += InfiniteCampaign.pointsForStars(getLevelStars(level))
+        }
+        return pts
+    }
+
+    fun isChapterUnlocked(chapterNumber: Int): Boolean {
+        val safeChapter = chapterNumber.coerceAtLeast(1)
+        if (safeChapter == 1) return true
+        val firstLevel = InfiniteCampaign.levelRangeForChapter(safeChapter).first
+        return getHighestUnlockedLevel() >= firstLevel
+    }
+
     fun getCompletedCountInChapter(chapterNumber: Int): Int {
         var count = 0
         for (level in InfiniteCampaign.levelRangeForChapter(chapterNumber)) {
@@ -284,35 +315,86 @@ class ProgressRepository(context: Context) {
         return count
     }
 
-    /** Marks level solved, unlocks levelNumber+1 if needed, returns true if a brand-new chapter unlocked. */
-    fun recordLevelSolved(levelNumber: Int, elapsedSeconds: Int, hintsUsed: Int): Boolean {
+    /**
+     * Marks campaign level solved using time-based 1..3 star rating, awards delta points,
+     * and enforces the 200-point chapter mastery gate before unlocking the next chapter.
+     */
+    fun recordLevelSolved(
+        levelNumber: Int,
+        elapsedSeconds: Int,
+        hintsUsed: Int
+    ): LevelCompletionOutcome {
         val safeLevel = levelNumber.coerceAtLeast(1)
         val safeSeconds = elapsedSeconds.coerceAtLeast(0)
-        val earnedStars = InfiniteCampaign.starsForCompletion(hintsUsed)
+        val cfg = InfiniteCampaign.levelConfig(safeLevel)
+        val earnedStars = InfiniteCampaign.starsForCompletion(cfg.difficulty, safeSeconds, hintsUsed)
+        val runPoints = InfiniteCampaign.pointsForStars(earnedStars)
 
         val prevStars = getLevelStars(safeLevel)
         val bestStars = maxOf(prevStars, earnedStars)
         val starDelta = (bestStars - prevStars).coerceAtLeast(0)
+        val pointsGained = InfiniteCampaign.pointsForStars(starDelta)
 
         val prevBest = prefs.getInt(KEY_LEVEL_BEST_SECONDS_PREFIX + safeLevel, NO_BEST_TIME)
         val nextBest = if (prevBest == NO_BEST_TIME || safeSeconds < prevBest) safeSeconds else prevBest
-
-        val prevHighest = getHighestUnlockedLevel()
-        val nextHighest = maxOf(prevHighest, safeLevel + 1)
-        val unlockedNewChapter =
-            InfiniteCampaign.chapterForLevel(nextHighest) > InfiniteCampaign.chapterForLevel(prevHighest)
-
         val nextTotalStars = getTotalStarsEarned() + starDelta
 
+        // Persist updated stars/time first so chapter totals reflect this run immediately
         prefs.edit()
             .putInt(KEY_LEVEL_STARS_PREFIX + safeLevel, bestStars)
             .putInt(KEY_LEVEL_BEST_SECONDS_PREFIX + safeLevel, nextBest)
-            .putInt(KEY_HIGHEST_UNLOCKED_LEVEL, nextHighest)
             .putInt(KEY_TOTAL_STARS_EARNED, nextTotalStars)
             .remove(KEY_SAVED_BOARD_PREFIX + "campaign_lv_$safeLevel")
             .apply()
 
-        return unlockedNewChapter
+        val chapterNum = cfg.chapterNumber
+        val chapterRange = InfiniteCampaign.levelRangeForChapter(chapterNum)
+        val completedInChapter = getCompletedCountInChapter(chapterNum)
+        val chapterPoints = getChapterPoints(chapterNum)
+
+        val prevHighest = getHighestUnlockedLevel()
+        var nextHighest = prevHighest
+        var blockedByChapterPoints = false
+
+        if (safeLevel < chapterRange.last) {
+            // Normal progression within the same chapter
+            nextHighest = maxOf(prevHighest, safeLevel + 1)
+        } else {
+            // End-of-chapter boundary (e.g. Level 10, 20, 30, ...): require >= 200 pts in chapter!
+            if (InfiniteCampaign.canUnlockNextChapter(completedInChapter, chapterPoints)) {
+                nextHighest = maxOf(prevHighest, chapterRange.last + 1)
+            } else if (prevHighest <= chapterRange.last) {
+                blockedByChapterPoints = true
+            }
+        }
+
+        // Also check if replaying an earlier level inside an already-finished chapter just crossed 200 pts!
+        if (completedInChapter >= InfiniteCampaign.LEVELS_PER_CHAPTER &&
+            InfiniteCampaign.canUnlockNextChapter(completedInChapter, chapterPoints)
+        ) {
+            nextHighest = maxOf(nextHighest, chapterRange.last + 1)
+            blockedByChapterPoints = false
+        }
+
+        if (nextHighest != prevHighest) {
+            prefs.edit().putInt(KEY_HIGHEST_UNLOCKED_LEVEL, nextHighest).apply()
+        }
+
+        val unlockedNewChapter =
+            InfiniteCampaign.chapterForLevel(nextHighest) > InfiniteCampaign.chapterForLevel(prevHighest)
+
+        return LevelCompletionOutcome(
+            earnedStars = earnedStars,
+            bestStars = bestStars,
+            runPoints = runPoints,
+            pointsGained = pointsGained,
+            chapterNumber = chapterNum,
+            chapterPoints = chapterPoints,
+            chapterPointsRequired = InfiniteCampaign.POINTS_REQUIRED_PER_CHAPTER,
+            unlockedNewChapter = unlockedNewChapter,
+            blockedByChapterPoints = blockedByChapterPoints,
+            nextChapterNumber = chapterNum + 1
+        )
     }
 
     companion object {

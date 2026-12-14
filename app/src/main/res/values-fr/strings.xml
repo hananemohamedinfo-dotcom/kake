@@ -234,5 +234,24 @@
     <string name="kake_billing_syncing">La confirmation est encore en cours de synchronisation avec Google Play. Réessayez Restaurer les achats sous peu.</string>
     <string name="kake_billing_item_unavailable">La suppression des publicités n\'est pas encore disponible dans cette version test.</string>
     <string name="kake_billing_error_code">Impossible de finaliser l\'achat pour le moment (code %1$d).</string>
+
+    <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
+    <string name="kake_celebration_congrats">Félicitations ! Bien joué</string>
+    <string name="kake_celebration_mastered_badge">★ Tutoriel maîtrisé !</string>
+    <string name="kake_points_earned_plus">+%1$d pts</string>
+    <string name="kake_points_mastered_run">★★★ Maîtrisé · %1$d pts</string>
+    <string name="kake_points_run_replay_nudge">%1$d pts · Jouez plus vite pour ★★★</string>
+    <string name="kake_celebration_time_note">Temps %1$s · objectif ★★★ ≤ %2$s</string>
+    <string name="kake_victory_speed_targets">★★★ ≤ %1$s · ★★☆ ≤ %2$s</string>
+    <string name="kake_victory_replay_for_stars">Rejouer plus vite pour ★★★</string>
+    <string name="kake_victory_open_chapter_map">Améliorer les points du chap. %1$d</string>
+    <string name="kake_chapter_gate_blocked_msg">Le chapitre %2$d exige %4$d pts dans le chapitre %1$d (%3$d / %4$d pts). Gagnez encore %5$d pts en rejouant plus vite !</string>
+    <string name="kake_home_points_stars_solved">%1$d pts · ★ %2$d · %3$d résolus</string>
+    <string name="kake_points_count_pill">★ %1$d pts</string>
+    <string name="kake_chapter_points_fraction">%1$d / %2$d pts</string>
+    <string name="kake_chapter_points_unlock_next">%1$d / %2$d pts pour Chap %3$d</string>
+    <string name="kake_chapter_locked_banner_sub">Obtenez %1$d pts au chapitre %2$d pour débloquer (%3$d / %4$d pts)</string>
+    <string name="kake_chapter_locked_points_toast">Il faut %1$d pts au chapitre %2$d pour débloquer le chapitre %3$d (%4$d / %5$d pts)</string>
+    <string name="kake_level_tile_pts_and_time">%1$d pts · %2$s</string>
 </resources>
 

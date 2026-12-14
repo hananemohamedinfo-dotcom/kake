@@ -72,9 +72,28 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
             if (isTimerRunning && state != null && !isSolvedSession) {
                 val updated = state.copy(elapsedSeconds = state.elapsedSeconds + 1)
                 boardState = updated
-                binding.tvTimer.text = ThemePalette.formatElapsed(updated.elapsedSeconds)
+                updateTimerDisplay(updated)
                 timerHandler.postDelayed(this, 1000L)
             }
+        }
+    }
+
+    private fun updateTimerDisplay(state: BoardState) {
+        val elapsedStr = ThemePalette.formatElapsed(state.elapsedSeconds)
+        if (currentCampaignLevel > 0) {
+            val liveStars = InfiniteCampaign.starsForCompletion(
+                difficulty = state.puzzle.difficulty,
+                elapsedSeconds = state.elapsedSeconds,
+                hintsUsed = state.hintsUsed
+            )
+            val starStr = "★".repeat(liveStars) + "☆".repeat(3 - liveStars)
+            binding.tvTimer.text = "\u2066$starStr $elapsedStr\u2069"
+            binding.tvTimer.setTextColor(
+                if (liveStars == 3) currentPalette.brassPin else currentPalette.mutedText
+            )
+        } else {
+            binding.tvTimer.text = elapsedStr
+            binding.tvTimer.setTextColor(currentPalette.mutedText)
         }
     }
 
@@ -296,7 +315,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
             boardState = initialState
             binding.tvPuzzleTitle.text = buildPuzzleLabel(puzzle)
-            binding.tvTimer.text = ThemePalette.formatElapsed(initialState.elapsedSeconds)
+            updateTimerDisplay(initialState)
             binding.hashiBoardView.setBoardState(initialState, resetView = true)
             updateToolbarStates()
             updateHintButtonLabel()
@@ -720,18 +739,58 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         val puzzle = solvedState.puzzle
         val isCampaign = currentCampaignLevel > 0
         val isDaily = !isCampaign && !puzzle.dailyDateKey.isNullOrBlank()
-        val stars = InfiniteCampaign.starsForCompletion(solvedState.hintsUsed)
+        val timeTargets = InfiniteCampaign.starTimeTargets(puzzle.difficulty)
+        val threeStarStr = ThemePalette.formatElapsed(timeTargets.threeStarMaxSec)
+        val twoStarStr = ThemePalette.formatElapsed(timeTargets.twoStarMaxSec)
+        val elapsedStr = ThemePalette.formatElapsed(solvedState.elapsedSeconds)
 
+        var stars = InfiniteCampaign.starsForCompletion(
+            difficulty = puzzle.difficulty,
+            elapsedSeconds = solvedState.elapsedSeconds,
+            hintsUsed = solvedState.hintsUsed
+        )
         var newChapterUnlocked = false
+        var blockedByChapterPoints = false
         var unlockedChapterNumber = 1
+        var pointsBadgeText = getString(
+            R.string.kake_points_earned_plus,
+            InfiniteCampaign.pointsForStars(stars)
+        )
+        var chapterGateMessage = ""
 
         if (isCampaign) {
             val cfg = InfiniteCampaign.levelConfig(currentCampaignLevel)
-            newChapterUnlocked = progressRepo.recordLevelSolved(
+            val outcome = progressRepo.recordLevelSolved(
                 levelNumber = cfg.levelNumber,
                 elapsedSeconds = solvedState.elapsedSeconds,
                 hintsUsed = solvedState.hintsUsed
             )
+            stars = outcome.earnedStars
+            newChapterUnlocked = outcome.unlockedNewChapter
+            blockedByChapterPoints = outcome.blockedByChapterPoints
+            unlockedChapterNumber = outcome.nextChapterNumber
+
+            pointsBadgeText = when {
+                outcome.pointsGained > 0 ->
+                    getString(R.string.kake_points_earned_plus, outcome.pointsGained)
+                outcome.earnedStars == 3 ->
+                    getString(R.string.kake_points_mastered_run, outcome.runPoints)
+                else ->
+                    getString(R.string.kake_points_run_replay_nudge, outcome.runPoints)
+            }
+
+            if (blockedByChapterPoints) {
+                val missing = (outcome.chapterPointsRequired - outcome.chapterPoints).coerceAtLeast(0)
+                chapterGateMessage = getString(
+                    R.string.kake_chapter_gate_blocked_msg,
+                    outcome.chapterNumber,
+                    outcome.nextChapterNumber,
+                    outcome.chapterPoints,
+                    outcome.chapterPointsRequired,
+                    missing
+                )
+            }
+
             progressRepo.clearSavedBoard(puzzle.id)
             AnalyticsTracker.logLevelComplete(
                 levelNumber = cfg.levelNumber,
@@ -741,7 +800,6 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 stars = stars
             )
             if (newChapterUnlocked) {
-                unlockedChapterNumber = InfiniteCampaign.chapterForLevel(cfg.levelNumber + 1)
                 val nextSeason = InfiniteCampaign.seasonForChapter(unlockedChapterNumber)
                 AnalyticsTracker.logChapterUnlocked(unlockedChapterNumber, nextSeason.id)
                 Toast.makeText(
@@ -775,10 +833,29 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 getString(R.string.kake_stamp_solved)
         }
 
+        val timeNoteText = getString(
+            R.string.kake_celebration_time_note,
+            elapsedStr,
+            threeStarStr
+        )
+        val speedGoalText = getString(
+            R.string.kake_victory_speed_targets,
+            threeStarStr,
+            twoStarStr
+        )
+
         val bestSec = if (isCampaign) {
             progressRepo.getLevelBestSeconds(currentCampaignLevel)
         } else {
             progressRepo.getStats(puzzle.difficulty).bestSeconds
+        }
+
+        val primaryCta = when {
+            isCampaign && blockedByChapterPoints ->
+                getString(R.string.kake_victory_open_chapter_map, InfiniteCampaign.chapterForLevel(currentCampaignLevel))
+            isCampaign ->
+                getString(R.string.kake_victory_next_level, currentCampaignLevel + 1)
+            else -> null
         }
 
         val summaryData = VictorySummarySheet.SummaryData(
@@ -788,14 +865,21 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
             isDaily = isDaily,
             streakDays = progressRepo.getCurrentDailyStreak(DailySeed.todayDateKey()),
             bestSeconds = bestSec,
-            stars = stars
+            stars = stars,
+            pointsPillText = pointsBadgeText,
+            speedGoalText = speedGoalText,
+            chapterGateMessage = chapterGateMessage,
+            showReplayButton = isCampaign && stars < 3,
+            primaryCtaOverride = primaryCta
         )
 
         binding.hashiBoardView.playCompletionWave {
             if (isFinishing || isDestroyed) return@playCompletionWave
             binding.victoryStampOverlay.playCelebration(
                 headline = celebrationHeadline,
-                stars = stars
+                stars = stars,
+                pointsBadgeText = pointsBadgeText,
+                timeNoteText = timeNoteText
             ) {
                 if (isFinishing || isDestroyed) return@playCelebration
                 binding.victoryStampOverlay.fadeOutAndHide()
@@ -805,6 +889,12 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                     data = summaryData,
                     onNextOrDone = {
                         binding.victoryStampOverlay.hideStamp()
+                        if (isCampaign && blockedByChapterPoints) {
+                            val ch = InfiniteCampaign.chapterForLevel(currentCampaignLevel)
+                            startActivity(LevelsActivity.createIntent(this, ch))
+                            finish()
+                            return@show
+                        }
                         // Policy-safe: ONLY show capped interstitial AFTER player exits celebration
                         adsManager.maybeShowPostVictoryInterstitial(this) {
                             runOnUiThread {
@@ -829,6 +919,11 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                             }
                         }
                     },
+                    onReplay = {
+                        binding.victoryStampOverlay.hideStamp()
+                        progressRepo.clearSavedBoard(puzzle.id)
+                        loadPuzzle()
+                    },
                     onOpenArchive = {
                         binding.victoryStampOverlay.hideStamp()
                         DailyArchiveSheet.show(
@@ -846,10 +941,6 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 )
                 dialog.setOnDismissListener {
                     binding.victoryStampOverlay.hideStamp()
-                }
-                if (isCampaign) {
-                    dialog.findViewById<TextView>(R.id.btnVictoryNext)?.text =
-                        getString(R.string.kake_victory_next_level, currentCampaignLevel + 1)
                 }
             }
         }
