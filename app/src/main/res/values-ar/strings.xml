@@ -116,14 +116,7 @@
     <string name="kake_settings_haptics">اهتزازات لمسية دقيقة</string>
     <string name="kake_settings_section_language">اللغة</string>
     <string name="kake_lang_system">لغة الجهاز</string>
-    <string name="kake_settings_section_support">الدعم والخصوصية</string>
-    <string name="kake_settings_remove_ads">إزالة الإعلانات</string>
-    <string name="kake_settings_remove_ads_desc">شراء لمرة واحدة، دون لافتات أو فواصل (%1$s)</string>
-    <string name="kake_settings_ads_removed">الإعلانات مُزالة</string>
-    <string name="kake_settings_ads_removed_desc">شكراً لدعمك صناعة ألغاز المنطق المستقلة.</string>
-    <string name="kake_settings_restore">استعادة المشتريات</string>
-    <string name="kake_settings_restore_found">تمت استعادة الشراء وإيقاف الإعلانات.</string>
-    <string name="kake_settings_restore_none">لم يُعثر على شراء سابق لإزالة الإعلانات.</string>
+    <string name="kake_settings_section_support">الخصوصية</string>
     <string name="kake_settings_privacy_options">خيارات الخصوصية</string>
     <string name="kake_settings_privacy_policy">سياسة الخصوصية</string>
     <string name="kake_browser_unavailable">لم يُعثر على متصفح ويب على هذا الجهاز.</string>
@@ -180,7 +173,7 @@
     <string name="kake_privacy_card1_title" formatted="false">لعب بدون إنترنت 100%</string>
     <string name="kake_privacy_card1_body">كل مراحل الفصول و100 عام من الألغاز اليومية تعمل محلياً على جهازك، وتُحفظ بياناتك على هاتفك.</string>
     <string name="kake_privacy_card2_title">إعلانات محترمة وموافقة واضحة</string>
-    <string name="kake_privacy_card2_body">يُدعم اللعب المجاني عبر Google AdMob مع خيارات الخصوصية الكاملة، ويمكنك إزالة الإعلانات بشراء لمرة واحدة.</string>
+    <string name="kake_privacy_card2_body" formatted="false">يُدعم اللعب المجاني بالكامل عبر Google AdMob مع خيارات الخصوصية والموافقة المعتمدة.</string>
     <string name="kake_privacy_card3_title">بدون حساب أو تسجيل</string>
     <string name="kake_privacy_card3_body">لا حاجة لتسجيل الدخول أو البريد الإلكتروني ولا أذونات مزعجة. فقط ألغاز منطقية نقية.</string>
     <string name="kake_privacy_read_full_policy">قراءة سياسة الخصوصية الكاملة</string>
@@ -219,21 +212,6 @@
     <string name="kake_chapter_unlocked_headline">تم فتح الفصل %1$d!</string>
     <string name="kake_chapter_unlocked_toast">تم فتح الفصل %1$d: %2$s!</string>
     <string name="kake_victory_next_level">المرحلة التالية (%1$d)</string>
-
-    <!-- V4 Localized Billing Status Messages -->
-    <string name="kake_billing_already_removed">تمت إزالة الإعلانات بالفعل على هذا الحساب.</string>
-    <string name="kake_billing_unavailable">خدمة الشراء عبر Google Play غير متوفرة حالياً على هذا الجهاز. تحقّق من تسجيل الدخول والاتصال بالإنترنت.</string>
-    <string name="kake_billing_checkout_error">تعذّر فتح شاشة الدفع في Google Play على هذا الجهاز.</string>
-    <string name="kake_billing_already_owned_restored">ميزة إزالة الإعلانات مملوكة مسبقاً على حسابك وتمت استعادتها.</string>
-    <string name="kake_billing_already_owned_retry">هذا العنصر مملوك مسبقاً. يرجى الضغط على «استعادة المشتريات» أثناء الاتصال.</string>
-    <string name="kake_billing_no_matching">لم يُعد Google Play أي عملية شراء مطابقة.</string>
-    <string name="kake_billing_pending">عملية الشراء قيد التأكيد من Google Play. ستُزال الإعلانات تلقائياً فور اكتمال الدفع.</string>
-    <string name="kake_billing_not_completed">لم تكتمل عملية الشراء.</string>
-    <string name="kake_billing_canceled">تم إلغاء عملية الشراء.</string>
-    <string name="kake_billing_success">تمت إزالة الإعلانات نهائياً. شكراً لدعمك تطبيق KAKÉ.</string>
-    <string name="kake_billing_syncing">لا يزال تأكيد الشراء قيد المزامنة مع Google Play. يرجى الضغط على «استعادة المشتريات» بعد قليل.</string>
-    <string name="kake_billing_item_unavailable">ميزة إزالة الإعلانات غير متاحة في نسخة الاختبار هذه بعد.</string>
-    <string name="kake_billing_error_code">تعذّر إتمام الشراء حالياً (الرمز %1$d).</string>
 
     <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
     <string name="kake_celebration_congrats">تهانينا! أحسنت الإنجاز</string>

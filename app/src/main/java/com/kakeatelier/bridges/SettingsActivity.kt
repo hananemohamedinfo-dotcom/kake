@@ -16,8 +16,6 @@ import com.kakeatelier.bridges.data.ProgressRepository
 import com.kakeatelier.bridges.databinding.ActivitySettingsBinding
 import com.kakeatelier.bridges.engine.ChapterSeason
 import com.kakeatelier.bridges.engine.PaperTheme
-import com.kakeatelier.bridges.monetization.AdConfig
-import com.kakeatelier.bridges.monetization.BillingManager
 import com.kakeatelier.bridges.monetization.ConsentAndAdsManager
 import com.kakeatelier.bridges.ui.ChapterBadgeView
 import com.kakeatelier.bridges.ui.ThemePalette
@@ -25,8 +23,7 @@ import com.kakeatelier.bridges.ui.ThemePalette
 /**
  * Dedicated spacious full-screen Preferences Activity.
  * Houses Appearance (auto-chapter theme + 6-theme gallery), Audio & Haptics,
- * 6-Language selector, Replay Tutorial, Remove Ads IAP, Restore Purchases,
- * UMP Privacy Options, and Privacy Policy.
+ * 6-Language selector, Replay Tutorial, UMP Privacy Options, and Privacy Policy.
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -35,7 +32,6 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var progressRepo: ProgressRepository
     private lateinit var adsManager: ConsentAndAdsManager
-    private lateinit var billingManager: BillingManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         progressRepo = ProgressRepository(applicationContext)
@@ -46,18 +42,6 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         adsManager = ConsentAndAdsManager(applicationContext, progressRepo)
-        billingManager = BillingManager(
-            context = applicationContext,
-            progressRepo = progressRepo,
-            onAdsRemovedChanged = {
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        renderThemeChrome()
-                    }
-                }
-            }
-        )
-        billingManager.startConnection()
         adsManager.initializeWithConsent(this) {
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) {
@@ -68,11 +52,6 @@ class SettingsActivity : AppCompatActivity() {
 
         setupInteractions()
         renderThemeChrome()
-    }
-
-    override fun onDestroy() {
-        billingManager.endConnection()
-        super.onDestroy()
     }
 
     private fun setupInteractions() {
@@ -138,34 +117,6 @@ class SettingsActivity : AppCompatActivity() {
         // Replay interactive tutorial
         binding.btnReplayTutorial.setOnClickListener {
             startActivity(TutorialActivity.createIntent(this, launchZenAfter = false))
-        }
-
-        // Billing actions
-        binding.btnRemoveAds.setOnClickListener {
-            billingManager.launchRemoveAdsPurchase(this) { statusMessage ->
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    if (statusMessage.isNotBlank()) {
-                        Toast.makeText(this, statusMessage, Toast.LENGTH_LONG).show()
-                    }
-                    renderThemeChrome()
-                }
-            }
-        }
-
-        binding.btnRestorePurchases.setOnClickListener {
-            billingManager.restorePurchases { restored ->
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    val msgRes = if (restored) {
-                        R.string.kake_settings_restore_found
-                    } else {
-                        R.string.kake_settings_restore_none
-                    }
-                    Toast.makeText(this, msgRes, Toast.LENGTH_LONG).show()
-                    renderThemeChrome()
-                }
-            }
         }
 
         // UMP Privacy Options
@@ -345,40 +296,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvReplayTutorialLabel.setTextColor(palette.numeral)
         binding.ivReplayTutorialChevron.setColorFilter(palette.mutedText)
 
-        // Remove Ads & Support buttons
-        val adsRemoved = progressRepo.isAdsRemoved()
-        if (adsRemoved) {
-            binding.btnRemoveAds.background = palette.hairlineSurface(
-                context = this,
-                fillColor = palette.satisfiedFill,
-                strokeColor = palette.satisfiedRim,
-                cornerRadiusDp = 12f,
-                strokeWidthDp = 1f
-            )
-            binding.tvRemoveAdsTitle.setText(R.string.kake_settings_ads_removed)
-            binding.tvRemoveAdsTitle.setTextColor(palette.satisfiedNumeral)
-            binding.tvRemoveAdsDesc.setText(R.string.kake_settings_ads_removed_desc)
-            binding.tvRemoveAdsDesc.setTextColor(ThemePalette.withAlpha(palette.satisfiedNumeral, 220))
-            binding.btnRemoveAds.isEnabled = false
-        } else {
-            binding.btnRemoveAds.background = palette.interactiveGradientSurface(
-                context = this,
-                startColor = palette.primaryButton,
-                endColor = palette.primaryButtonEnd,
-                strokeColor = palette.primaryButton,
-                cornerRadiusDp = 12f,
-                strokeWidthDp = 0f
-            )
-            binding.tvRemoveAdsTitle.setText(R.string.kake_settings_remove_ads)
-            binding.tvRemoveAdsTitle.setTextColor(palette.onPrimaryButton)
-            binding.tvRemoveAdsDesc.text = getString(
-                R.string.kake_settings_remove_ads_desc,
-                billingManager.getRemoveAdsPrice()
-            )
-            binding.tvRemoveAdsDesc.setTextColor(ThemePalette.withAlpha(palette.onPrimaryButton, 215))
-            binding.btnRemoveAds.isEnabled = true
-        }
-
+        // Privacy buttons
         val rowSurface = {
             palette.interactiveSurface(
                 context = this,
@@ -388,8 +306,6 @@ class SettingsActivity : AppCompatActivity() {
                 strokeWidthDp = 1f
             )
         }
-        binding.btnRestorePurchases.background = rowSurface()
-        binding.btnRestorePurchases.setTextColor(palette.numeral)
 
         binding.btnPrivacyOptions.visibility =
             if (adsManager.isPrivacyOptionsRequired) View.VISIBLE else View.GONE

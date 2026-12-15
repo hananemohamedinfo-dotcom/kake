@@ -116,14 +116,7 @@
     <string name="kake_settings_haptics">Vibración háptica sutil</string>
     <string name="kake_settings_section_language">Idioma</string>
     <string name="kake_lang_system">Predeterminado del sistema</string>
-    <string name="kake_settings_section_support">Apoyo y privacidad</string>
-    <string name="kake_settings_remove_ads">Quitar anuncios</string>
-    <string name="kake_settings_remove_ads_desc">Pago único, sin banners ni pausas (%1$s)</string>
-    <string name="kake_settings_ads_removed">Anuncios eliminados</string>
-    <string name="kake_settings_ads_removed_desc">Gracias por apoyar el diseño independiente de lógica.</string>
-    <string name="kake_settings_restore">Restaurar compras</string>
-    <string name="kake_settings_restore_found">Compra restaurada. Los anuncios están desactivados.</string>
-    <string name="kake_settings_restore_none">No se encontró una compra anterior de Quitar anuncios.</string>
+    <string name="kake_settings_section_support">Privacidad</string>
     <string name="kake_settings_privacy_options">Opciones de privacidad</string>
     <string name="kake_settings_privacy_policy">Política de privacidad</string>
     <string name="kake_browser_unavailable">No se encontró un navegador web en este dispositivo.</string>
@@ -180,7 +173,7 @@
     <string name="kake_privacy_card1_title" formatted="false">Juego 100 % sin conexión</string>
     <string name="kake_privacy_card1_body">Todos los niveles de campaña y 100 años de retos diarios funcionan en tu dispositivo. Tu progreso se queda contigo.</string>
     <string name="kake_privacy_card2_title">Anuncios respetuosos y consentimiento</string>
-    <string name="kake_privacy_card2_body">El juego gratuito se financia con Google AdMob y control RGPD/CCPA. Puedes quitar anuncios con una compra única.</string>
+    <string name="kake_privacy_card2_body" formatted="false">El juego 100 % gratuito se financia con Google AdMob y control completo RGPD/CCPA.</string>
     <string name="kake_privacy_card3_title">Sin cuenta obligatoria</string>
     <string name="kake_privacy_card3_body">Sin registro, sin correo y sin permisos invasivos. Solo puzles de lógica pura.</string>
     <string name="kake_privacy_read_full_policy">Leer la política de privacidad completa</string>
@@ -219,21 +212,6 @@
     <string name="kake_chapter_unlocked_headline">¡Capítulo %1$d desbloqueado!</string>
     <string name="kake_chapter_unlocked_toast">Capítulo %1$d desbloqueado: %2$s</string>
     <string name="kake_victory_next_level">Siguiente nivel (Nv %1$d)</string>
-
-    <!-- V4 Localized Billing Status Messages -->
-    <string name="kake_billing_already_removed">Los anuncios ya están eliminados en esta cuenta.</string>
-    <string name="kake_billing_unavailable">Google Play Billing no está disponible en este dispositivo ahora. Comprueba tu cuenta de Google Play y tu conexión.</string>
-    <string name="kake_billing_checkout_error">No se pudo abrir la pantalla de pago de Google Play.</string>
-    <string name="kake_billing_already_owned_restored">Eliminar anuncios ya pertenece a tu cuenta y se ha restaurado.</string>
-    <string name="kake_billing_already_owned_retry">Este artículo ya es tuyo. Pulsa Restaurar compras con conexión.</string>
-    <string name="kake_billing_no_matching">Google Play no devolvió ninguna compra coincidente.</string>
-    <string name="kake_billing_pending">Tu compra está pendiente de confirmación en Google Play. Los anuncios se eliminarán automáticamente al completarse.</string>
-    <string name="kake_billing_not_completed">La compra no se completó.</string>
-    <string name="kake_billing_canceled">Compra cancelada.</string>
-    <string name="kake_billing_success">Anuncios eliminados para siempre. Gracias por apoyar a KAKÉ.</string>
-    <string name="kake_billing_syncing">La confirmación aún se está sincronizando con Google Play. Pulsa Restaurar compras en unos instantes.</string>
-    <string name="kake_billing_item_unavailable">Eliminar anuncios aún no está disponible en esta compilación de prueba.</string>
-    <string name="kake_billing_error_code">No se pudo completar la compra ahora (código %1$d).</string>
 
     <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
     <string name="kake_celebration_congrats">¡Enhorabuena! Bien hecho</string>

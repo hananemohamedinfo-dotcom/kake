@@ -488,14 +488,14 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     private fun updateHintButtonLabel() {
         val todayKey = DailySeed.todayDateKey()
         val freeCount = progressRepo.getFreeDailyHintsRemaining(todayKey)
-        val adsRemoved = progressRepo.isAdsRemoved() || !adsManager.areAdsGloballyEnabled()
+        val adsDisabled = !adsManager.areAdsGloballyEnabled()
 
         when {
             freeCount > 0 -> {
                 binding.tvHintLabel.text = getString(R.string.kake_action_hint_free, freeCount)
                 binding.ivHintAdCue.visibility = View.GONE
             }
-            adsRemoved -> {
+            adsDisabled -> {
                 binding.tvHintLabel.text = getString(R.string.kake_action_hint_ad)
                 binding.ivHintAdCue.visibility = View.GONE
             }
@@ -594,7 +594,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                     revealNextLogicHint(state)
                 }
             }
-            progressRepo.isAdsRemoved() || !adsManager.areAdsGloballyEnabled() -> {
+            !adsManager.areAdsGloballyEnabled() -> {
                 revealNextLogicHint(state)
             }
             else -> {

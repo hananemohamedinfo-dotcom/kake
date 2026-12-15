@@ -24,12 +24,6 @@
 -keep class com.google.android.ump.** { *; }
 
 # ------------------------------------------------------------------------------
-# Google Play Billing Library v7 (billing-ktx:7.1.1)
-# ------------------------------------------------------------------------------
--keep class com.android.billingclient.** { *; }
--keep class com.android.vending.billing.** { *; }
-
-# ------------------------------------------------------------------------------
 # KAKÉ Core Data Models, Engine Contracts & Monetization Config
 # ------------------------------------------------------------------------------
 -keep class com.kakeatelier.bridges.engine.Difficulty { *; }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy — KAKÉ (Pure Logic Bridges) | سياسة الخصوصية</title>
-  <meta name="description" content="Privacy Policy for KAKÉ — Pure Logic Bridges (com.kakeatelier.bridges) in English and Arabic. Covers Google AdMob, Google UMP GDPR/CCPA consent, and Google Play Billing.">
+  <meta name="description" content="Privacy Policy for KAKÉ — Pure Logic Bridges (com.kakeatelier.bridges) in English and Arabic. Covers Google AdMob, Google UMP GDPR/CCPA consent, and Firebase.">
   <meta name="theme-color" content="#183153">
   <style>
     :root {
@@ -33,11 +33,13 @@
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
       line-height: 1.72;
-      padding: 28px 20px 72px;
+      padding: 16px 14px 48px;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
     .wrap {
+      width: 100%;
       max-width: 840px;
       margin: 0 auto;
     }
@@ -161,17 +163,21 @@
 
     table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       margin: 14px 0 20px;
-      font-size: 0.93rem;
+      font-size: 0.86rem;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     th,
     td {
       border: 1px solid var(--grid);
-      padding: 10px 12px;
+      padding: 8px 8px;
       text-align: start;
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
 
     th {
@@ -216,7 +222,7 @@
         </p>
 
         <div class="summary-callout">
-          <strong>Plain-language summary:</strong> KAKÉ does not require an account, does not operate custom tracking servers, and never asks for your location, camera, contacts, microphone, or storage. Game progress stays on your device. Advertising and optional "Remove Ads" purchases are handled exclusively by Google AdMob, Google User Messaging Platform (UMP), and Google Play Billing.
+          <strong>Plain-language summary:</strong> KAKÉ is 100% free to play, does not require an account, does not operate custom tracking servers, and never asks for your location, camera, contacts, microphone, or storage. Game progress stays on your device. Advertising and remote configuration are handled exclusively by official Google services (Google AdMob, Google User Messaging Platform (UMP), and Firebase).
         </div>
 
         <h2>1. Who we are</h2>
@@ -229,16 +235,15 @@
           KAKÉ stores your gameplay state locally using Android <code>SharedPreferences</code> (and standard Android Auto Backup if enabled in your device settings). This local data is never transmitted to any server operated by KAKÉ Atelier:
         </p>
         <ul>
-          <li>Solved puzzle counts, best solve times, completed daily puzzle dates, and streaks.</li>
+          <li>Solved puzzle counts, star ratings, points, best solve times, completed daily puzzle dates, and streaks.</li>
           <li>In-progress board state so you can resume a puzzle seamlessly.</li>
           <li>Selected visual theme, audio and haptics toggles, language preference, and tutorial status.</li>
-          <li>Local cache of whether you have purchased the permanent <code>remove_ads_forever</code> upgrade.</li>
         </ul>
 
         <h2>3. Permissions used by the app</h2>
         <p>KAKÉ requests only three minimal non-dangerous permissions:</p>
         <ul>
-          <li><code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code>: strictly to fetch consent settings, serve optional ads, and process or restore Google Play purchases.</li>
+          <li><code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code>: strictly to fetch consent settings, remote configuration, and serve optional ads.</li>
           <li><code>com.google.android.gms.permission.AD_ID</code>: required by Google Mobile Ads on Android 13+ so advertising consent and frequency capping function according to your privacy settings.</li>
         </ul>
         <p>KAKÉ never requests precise location, camera, microphone, contacts, call logs, SMS, or external file storage permissions.</p>
@@ -259,7 +264,7 @@
           <tbody>
             <tr>
               <td><strong>Google AdMob</strong><br>(Google Mobile Ads SDK)</td>
-              <td>Displays adaptive banners, frequency-capped post-victory interstitials, and opt-in rewarded videos (unless you purchase Remove Ads).</td>
+              <td>Displays adaptive banners, frequency-capped post-victory interstitials, and opt-in rewarded videos.</td>
               <td>Android Advertising ID (if consented), IP-derived approximate location, device and app diagnostics, and ad interaction metrics.</td>
             </tr>
             <tr>
@@ -268,9 +273,9 @@
               <td>Consent preferences and region eligibility status stored on-device.</td>
             </tr>
             <tr>
-              <td><strong>Google Play Billing</strong></td>
-              <td>Processes and restores the optional one-time non-consumable purchase (<code>remove_ads_forever</code>).</td>
-              <td>Purchase tokens and order receipts managed solely by Google Play. KAKÉ Atelier never sees your credit card or billing address.</td>
+              <td><strong>Google Firebase</strong><br>(Remote Config &amp; Analytics)</td>
+              <td>Delivers live configuration switches and anonymous gameplay diagnostics.</td>
+              <td>App-instance identifier, configuration fetch status, and anonymized level completion events.</td>
             </tr>
           </tbody>
         </table>
@@ -287,7 +292,7 @@
         </p>
         <ul>
           <li><strong>Withdraw or update consent at any time:</strong> Open KAKÉ → <strong>Settings</strong> → <strong>Privacy options</strong> to revisit your consent choices.</li>
-          <li><strong>Non-personalized ads or Remove Ads:</strong> You may decline personalized advertising in the consent form, reset or delete your Advertising ID in Android Settings (<em>Settings → Google → Ads</em>), or remove banner and interstitial ads permanently via Google Play.</li>
+          <li><strong>Non-personalized ads:</strong> You may decline personalized advertising in the consent form or reset/delete your Advertising ID in Android Settings (<em>Settings → Google → Ads</em>).</li>
           <li><strong>No sale of personal data by KAKÉ Atelier:</strong> We do not maintain personal databases and do not sell your personal information.</li>
         </ul>
 
@@ -324,7 +329,7 @@
         </p>
 
         <div class="summary-callout">
-          <strong>ملخص واضح ومباشر:</strong> لا يتطلب تطبيق KAKÉ إنشاء حساب، ولا يشغّل أي خوادم تتبع خاصة، ولا يطلب أبداً صلاحيات الموقع الجغرافي أو الكاميرا أو الميكروفون أو جهات الاتصال أو الملفات. يُحفظ تقدمك في الألغاز محلياً على جهازك فقط. تتم إدارة الإعلانات وخيار «إزالة الإعلانات» حصرياً عبر خدمات Google الرسمية (AdMob وUMP وGoogle Play Billing).
+          <strong>ملخص واضح ومباشر:</strong> تطبيق KAKÉ مجاني بالكامل، لا يتطلب إنشاء حساب، ولا يشغّل أي خوادم تتبع خاصة، ولا يطلب أبداً صلاحيات الموقع الجغرافي أو الكاميرا أو الميكروفون أو جهات الاتصال أو الملفات. يُحفظ تقدمك في الألغاز محلياً على جهازك فقط، وتتم إدارة الإعلانات والإعدادات السحابية حصرياً عبر خدمات Google الرسمية (AdMob وUMP وFirebase).
         </div>
 
         <h2>1. من نحن</h2>
@@ -337,16 +342,15 @@
           يحفظ تطبيق KAKÉ تقدمك وإعداداتك محلياً على جهازك باستخدام <code>SharedPreferences</code> (والنسخ الاحتياطي التلقائي لنظام أندرويد إذا كان مفعّلاً في جهازك)، ولا يتم إرسال هذه البيانات أبداً إلى أي خادم خاص بنا:
         </p>
         <ul>
-          <li>عدد الألغاز المحلولة، وأفضل أوقات الحل، وتواريخ الألغاز اليومية المكتملة وسلسلة الأيام المتتالية.</li>
+          <li>عدد الألغاز المحلولة، والنجوم والنقاط، وأفضل أوقات الحل، وتواريخ الألغاز اليومية المكتملة وسلسلة الأيام المتتالية.</li>
           <li>حالة اللوحة الحالية لاستئناف اللعب تلقائياً دون فقدان التقدم.</li>
           <li>المظهر البصري المختار، وإعدادات الصوت والاهتزاز، واللغة، وحالة الدليل الإرشادي.</li>
-          <li>حالة تفعيل ميزة إزالة الإعلانات الدائمة (<code dir="ltr">remove_ads_forever</code>) بعد الشراء.</li>
         </ul>
 
         <h2>3. الصلاحيات المستخدمة في التطبيق</h2>
         <p>يطلب تطبيق KAKÉ ثلاث صلاحيات أساسية غير حساسة فقط:</p>
         <ul>
-          <li><code dir="ltr">INTERNET</code> و<code dir="ltr">ACCESS_NETWORK_STATE</code>: للتحقق من تفضيلات الموافقة، وعرض الإعلانات الاختيارية، وإتمام أو استعادة عمليات الشراء عبر Google Play.</li>
+          <li><code dir="ltr">INTERNET</code> و<code dir="ltr">ACCESS_NETWORK_STATE</code>: للتحقق من تفضيلات الموافقة والإعدادات عن بُعد وعرض الإعلانات الاختيارية.</li>
           <li><code dir="ltr">com.google.android.gms.permission.AD_ID</code>: مطلوبة بواسطة حزمة إعلانات Google على أندرويد 13 وما فوق لاحترام إعدادات الخصوصية وتحديد معدل ظهور الإعلانات.</li>
         </ul>
         <p>لا يطلب التطبيق إطلاقاً الوصول إلى الموقع الجغرافي الدقيق أو الكاميرا أو الميكروفون أو جهات الاتصال أو الرسائل أو وحدة التخزين الخارجية.</p>
@@ -367,7 +371,7 @@
           <tbody>
             <tr>
               <td><strong>Google AdMob</strong><br>(حزمة إعلانات Google)</td>
-              <td>عرض إعلان شريطي متكيف، وإعلانات بينية نادرة بعد الفوز فقط بفاصل زمني لا يقل عن 4 دقائق، وفيديوهات مكافآت اختيارية (ما لم تقم بشراء إزالة الإعلانات).</td>
+              <td>عرض إعلان شريطي متكيف، وإعلانات بينية نادرة بعد الفوز فقط بفاصل زمني آمن، وفيديوهات مكافآت اختيارية.</td>
               <td>معرّف إعلانات أندرويد (عند الموافقة)، والموقع التقريبي عبر عنوان IP، وبيانات تشخيص الأداء والتفاعل مع الإعلانات.</td>
             </tr>
             <tr>
@@ -376,9 +380,9 @@
               <td>تفضيلات الموافقة وحالة المتطلبات الإقليمية محفوظة محلياً على الجهاز.</td>
             </tr>
             <tr>
-              <td><strong>Google Play Billing</strong></td>
-              <td>معالجة واستعادة عملية الشراء الاختيارية لمرة واحدة (<code dir="ltr">remove_ads_forever</code>).</td>
-              <td>رموز الشراء والإيصالات تُدار بالكامل عبر Google Play. لا نطّلع أبداً على بطاقتك البنكية أو عنوان الفوترة.</td>
+              <td><strong>Google Firebase</strong><br>(Remote Config &amp; Analytics)</td>
+              <td>تحديث إعدادات العرض عن بُعد وتحليلات الأداء المجهولة لتحسين تجربة الألغاز.</td>
+              <td>معرّف تثبيت التطبيق المجهول وأحداث إتمام المراحل العامة دون أي بيانات شخصية.</td>
             </tr>
           </tbody>
         </table>
@@ -396,7 +400,7 @@
         </p>
         <ul>
           <li><strong>تعديل أو سحب الموافقة في أي وقت:</strong> افتح تطبيق KAKÉ ثم انتقل إلى <strong>الإعدادات</strong> ← <strong>خيارات الخصوصية</strong> لتحديث اختياراتك في أي لحظة.</li>
-          <li><strong>التحكم بالإعلانات:</strong> يمكنك اختيار الإعلانات غير المخصّصة من نموذج الموافقة، أو حذف/إعادة تعيين معرّف الإعلانات من إعدادات أندرويد (<em>الإعدادات ← Google ← الإعلانات</em>)، أو إزالة الإعلانات الشريطية والبينية نهائياً عبر Google Play.</li>
+          <li><strong>التحكم بالإعلانات:</strong> يمكنك اختيار الإعلانات غير المخصّصة من نموذج الموافقة، أو حذف/إعادة تعيين معرّف الإعلانات من إعدادات أندرويد (<em>الإعدادات ← Google ← الإعلانات</em>).</li>
           <li><strong>عدم بيع البيانات:</strong> لا نحتفظ بقواعد بيانات شخصية ولا نبيع بياناتك لأي طرف.</li>
         </ul>
 

@@ -116,14 +116,7 @@
     <string name="kake_settings_haptics">繊細なハプティクス</string>
     <string name="kake_settings_section_language">言語</string>
     <string name="kake_lang_system">端末の設定に従う</string>
-    <string name="kake_settings_section_support">サポートとプライバシー</string>
-    <string name="kake_settings_remove_ads">広告を非表示にする</string>
-    <string name="kake_settings_remove_ads_desc">買い切りでバナーと待機広告をすべて停止 (%1$s)</string>
-    <string name="kake_settings_ads_removed">広告非表示 有効</string>
-    <string name="kake_settings_ads_removed_desc">インディーパズル制作へのご支援ありがとうございます。</string>
-    <string name="kake_settings_restore">購入を復元</string>
-    <string name="kake_settings_restore_found">購入を復元しました。広告は無効です。</string>
-    <string name="kake_settings_restore_none">以前の広告非表示購入は見つかりませんでした。</string>
+    <string name="kake_settings_section_support">プライバシー</string>
     <string name="kake_settings_privacy_options">プライバシー設定</string>
     <string name="kake_settings_privacy_policy">プライバシーポリシー</string>
     <string name="kake_browser_unavailable">この端末にブラウザが見つかりませんでした。</string>
@@ -180,7 +173,7 @@
     <string name="kake_privacy_card1_title" formatted="false">100% オフライン対応</string>
     <string name="kake_privacy_card1_body">すべてのステージと100年分のデイリーパズルが端末内で動作し、記録も端末内に保存されます。</string>
     <string name="kake_privacy_card2_title">配慮された広告と同意管理</string>
-    <string name="kake_privacy_card2_body">無料プレイはGDPR/CCPA対応のGoogle AdMobで支えられています。買い切りで広告を非表示にできます。</string>
+    <string name="kake_privacy_card2_body" formatted="false">完全無料プレイはGDPR/CCPA対応のGoogle AdMobで支えられています。</string>
     <string name="kake_privacy_card3_title">アカウント登録不要</string>
     <string name="kake_privacy_card3_body">ログインもメールも不要な権限もありません。純粋な論理パズルだけを楽しめます。</string>
     <string name="kake_privacy_read_full_policy">プライバシーポリシー全文を読む</string>
@@ -219,21 +212,6 @@
     <string name="kake_chapter_unlocked_headline">第%1$d章 解放！</string>
     <string name="kake_chapter_unlocked_toast">第%1$d章「%2$s」が解放されました！</string>
     <string name="kake_victory_next_level">次のレベル (Lv %1$d)</string>
-
-    <!-- V4 Localized Billing Status Messages -->
-    <string name="kake_billing_already_removed">このアカウントでは広告はすでに削除されています。</string>
-    <string name="kake_billing_unavailable">現在この端末では Google Play 課金を利用できません。Google Play アカウントと通信状態をご確認ください。</string>
-    <string name="kake_billing_checkout_error">この端末で Google Play の決済画面を開けませんでした。</string>
-    <string name="kake_billing_already_owned_restored">広告削除はすでに購入済みのため復元しました。</string>
-    <string name="kake_billing_already_owned_retry">すでに購入済みです。オンラインで「購入を復元」をタップしてください。</string>
-    <string name="kake_billing_no_matching">該当する購入情報が Google Play から返されませんでした。</string>
-    <string name="kake_billing_pending">Google Play でお支払いの確認待ちです。完了すると広告が自動的に非表示になります。</string>
-    <string name="kake_billing_not_completed">購入は完了しませんでした。</string>
-    <string name="kake_billing_canceled">購入をキャンセルしました。</string>
-    <string name="kake_billing_success">広告を永久に削除しました。KAKÉ のご支援ありがとうございます。</string>
-    <string name="kake_billing_syncing">Google Play と購入確認を同期中です。しばらくしてから「購入を復元」をお試しください。</string>
-    <string name="kake_billing_item_unavailable">このテスト版では広告削除はまだ利用できません。</string>
-    <string name="kake_billing_error_code">現在購入を完了できませんでした（コード %1$d）。</string>
 
     <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
     <string name="kake_celebration_congrats">おめでとうございます！</string>

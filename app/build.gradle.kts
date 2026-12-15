@@ -109,7 +109,6 @@ dependencies {
     // Zero-cost monetization & GDPR/CCPA consent (Google Play policy compliant)
     implementation("com.google.android.gms:play-services-ads:23.6.0")
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
 
     // Firebase Remote Config (full AdMob live control) & Analytics — safe offline/no-config fallback
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))

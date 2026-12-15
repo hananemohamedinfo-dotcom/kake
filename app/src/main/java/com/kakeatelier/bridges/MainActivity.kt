@@ -11,7 +11,6 @@ import com.kakeatelier.bridges.data.ProgressRepository
 import com.kakeatelier.bridges.databinding.ActivityMainBinding
 import com.kakeatelier.bridges.engine.DailySeed
 import com.kakeatelier.bridges.engine.InfiniteCampaign
-import com.kakeatelier.bridges.monetization.BillingManager
 import com.kakeatelier.bridges.monetization.ConsentAndAdsManager
 import com.kakeatelier.bridges.ui.DailyArchiveSheet
 import com.kakeatelier.bridges.ui.ThemePalette
@@ -31,7 +30,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var progressRepo: ProgressRepository
     private lateinit var adsManager: ConsentAndAdsManager
-    private lateinit var billingManager: BillingManager
 
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var previewJob: Job? = null
@@ -58,18 +56,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         adsManager = ConsentAndAdsManager(applicationContext, progressRepo)
-        billingManager = BillingManager(
-            context = applicationContext,
-            progressRepo = progressRepo,
-            onAdsRemovedChanged = {
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        syncBannerContainer()
-                    }
-                }
-            }
-        )
-        billingManager.startConnection()
 
         setupBackGuard()
         setupInteractions()
@@ -97,7 +83,6 @@ class MainActivity : AppCompatActivity() {
         previewJob?.cancel()
         activityScope.cancel()
         if (::adsManager.isInitialized) adsManager.destroyBanner()
-        if (::billingManager.isInitialized) billingManager.endConnection()
         super.onDestroy()
     }
 

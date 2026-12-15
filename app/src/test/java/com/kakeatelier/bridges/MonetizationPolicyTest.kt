@@ -33,13 +33,12 @@ class MonetizationPolicyTest {
     }
 
     @Test
-    fun adConfig_enforcesFourMinuteCooldownProductSkuAndHttpsPrivacyUrl() {
+    fun adConfig_enforcesFourMinuteCooldownAndHttpsPrivacyUrl() {
         assertEquals(
             "Interstitial cooldown MUST be strictly 4 minutes (240_000 ms)",
             240_000L,
             AdConfig.INTERSTITIAL_COOLDOWN_MS
         )
-        assertEquals("remove_ads_forever", AdConfig.PRODUCT_REMOVE_ADS)
         assertTrue(
             "Privacy policy URL must use HTTPS",
             AdConfig.PRIVACY_POLICY_URL.startsWith("https://")

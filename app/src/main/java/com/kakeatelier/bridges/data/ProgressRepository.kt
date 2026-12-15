@@ -85,12 +85,6 @@ class ProgressRepository(context: Context) {
         prefs.edit().putBoolean(KEY_TUTORIAL_SEEN, seen).apply()
     }
 
-    fun isAdsRemoved(): Boolean = prefs.getBoolean(KEY_ADS_REMOVED, false)
-
-    fun setAdsRemoved(removed: Boolean) {
-        prefs.edit().putBoolean(KEY_ADS_REMOVED, removed).apply()
-    }
-
     fun getFreeDailyHintsRemaining(dateKey: String): Int {
         val used = prefs.getInt(KEY_FREE_HINT_PREFIX + dateKey, 0)
         return (FREE_DAILY_HINTS_PER_DAY - used).coerceAtLeast(0)
@@ -406,7 +400,6 @@ class ProgressRepository(context: Context) {
         private const val KEY_HAPTICS_ENABLED = "haptics_enabled"
         private const val KEY_LANGUAGE_TAG = "language_tag"
         private const val KEY_TUTORIAL_SEEN = "tutorial_seen"
-        private const val KEY_ADS_REMOVED = "ads_removed"
         private const val KEY_COMPLETED_DAILIES = "completed_daily_dates"
         private const val KEY_PRIVACY_ACCEPTED = "privacy_accepted"
         private const val KEY_AUTO_CHAPTER_THEME = "auto_chapter_theme"

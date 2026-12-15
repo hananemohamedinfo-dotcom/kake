@@ -116,14 +116,7 @@
     <string name="kake_settings_haptics">Feine haptische Impulse</string>
     <string name="kake_settings_section_language">Sprache</string>
     <string name="kake_lang_system">Systemsprache</string>
-    <string name="kake_settings_section_support">Unterstützung und Datenschutz</string>
-    <string name="kake_settings_remove_ads">Werbung entfernen</string>
-    <string name="kake_settings_remove_ads_desc">Einmalkauf, ohne Banner oder Pausen (%1$s)</string>
-    <string name="kake_settings_ads_removed">Werbung entfernt</string>
-    <string name="kake_settings_ads_removed_desc">Danke für deine Unterstützung unabhängiger Rätselkunst.</string>
-    <string name="kake_settings_restore">Käufe wiederherstellen</string>
-    <string name="kake_settings_restore_found">Kauf wiederhergestellt. Werbung ist deaktiviert.</string>
-    <string name="kake_settings_restore_none">Kein früherer Kauf zum Entfernen der Werbung gefunden.</string>
+    <string name="kake_settings_section_support">Datenschutz</string>
     <string name="kake_settings_privacy_options">Datenschutzoptionen</string>
     <string name="kake_settings_privacy_policy">Datenschutzerklärung</string>
     <string name="kake_browser_unavailable">Auf diesem Gerät wurde kein Webbrowser gefunden.</string>
@@ -180,7 +173,7 @@
     <string name="kake_privacy_card1_title" formatted="false">100 % Offline spielbar</string>
     <string name="kake_privacy_card1_body">Alle Kampagnen-Level und 100 Jahre tägliche Rätsel laufen lokal auf deinem Gerät. Dein Fortschritt bleibt bei dir.</string>
     <string name="kake_privacy_card2_title">Respektvolle Werbung &amp; Einwilligung</string>
-    <string name="kake_privacy_card2_body">Kostenloses Spielen wird über Google AdMob mit DSGVO/CCPA-Kontrolle unterstützt. Werbung lässt sich einmalig entfernen.</string>
+    <string name="kake_privacy_card2_body" formatted="false">100 % kostenloses Spielen wird über Google AdMob mit vollständiger DSGVO/CCPA-Kontrolle unterstützt.</string>
     <string name="kake_privacy_card3_title">Kein Konto erforderlich</string>
     <string name="kake_privacy_card3_body">Keine Anmeldung, keine E-Mail, keine unnötigen Berechtigungen. Nur reine Logikrätsel.</string>
     <string name="kake_privacy_read_full_policy">Vollständige Datenschutzerklärung lesen</string>
@@ -219,21 +212,6 @@
     <string name="kake_chapter_unlocked_headline">Kapitel %1$d freigeschaltet!</string>
     <string name="kake_chapter_unlocked_toast">Kapitel %1$d freigeschaltet: %2$s!</string>
     <string name="kake_victory_next_level">Nächstes Level (Lv %1$d)</string>
-
-    <!-- V4 Localized Billing Status Messages -->
-    <string name="kake_billing_already_removed">Werbung ist für dieses Konto bereits entfernt.</string>
-    <string name="kake_billing_unavailable">Google Play Billing ist auf diesem Gerät derzeit nicht verfügbar. Bitte prüfe dein Google Play-Konto und deine Internetverbindung.</string>
-    <string name="kake_billing_checkout_error">Google Play-Kasse konnte auf diesem Gerät nicht geöffnet werden.</string>
-    <string name="kake_billing_already_owned_restored">Werbung entfernen ist bereits in deinem Besitz und wurde wiederhergestellt.</string>
-    <string name="kake_billing_already_owned_retry">Dieser Artikel gehört dir bereits. Tippe online auf Käufe wiederherstellen.</string>
-    <string name="kake_billing_no_matching">Google Play hat keinen passenden Kauf zurückgegeben.</string>
-    <string name="kake_billing_pending">Dein Kauf wartet auf Bestätigung durch Google Play. Werbung wird nach Abschluss automatisch entfernt.</string>
-    <string name="kake_billing_not_completed">Kauf wurde nicht abgeschlossen.</string>
-    <string name="kake_billing_canceled">Kauf abgebrochen.</string>
-    <string name="kake_billing_success">Werbung dauerhaft entfernt. Vielen Dank für deine Unterstützung von KAKÉ.</string>
-    <string name="kake_billing_syncing">Die Kaufbestätigung wird noch mit Google Play synchronisiert. Tippe gleich auf Käufe wiederherstellen.</string>
-    <string name="kake_billing_item_unavailable">Werbung entfernen ist in dieser Testversion noch nicht verfügbar.</string>
-    <string name="kake_billing_error_code">Kauf konnte derzeit nicht abgeschlossen werden (Code %1$d).</string>
 
     <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
     <string name="kake_celebration_congrats">Glückwunsch! Stark gelöst</string>

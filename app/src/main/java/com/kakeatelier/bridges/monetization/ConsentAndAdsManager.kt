@@ -39,7 +39,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * - Debug builds (`BuildConfig.DEBUG`) ALWAYS use Google official test ad units.
  * - Release builds obey Firebase Remote Config's `ads_enabled`, `ads_test_mode`, per-format flags,
  *   unit IDs, cooldown, and level interval without needing an app update.
- * - Never shows banners or interstitials when `progressRepo.isAdsRemoved()` is true or `ads_enabled` is false.
+ * - Never shows banners or interstitials when `ads_enabled` is false in Firebase Remote Config.
  * - Never displays interstitials on app launch, back navigation, or mid-puzzle.
  * - Grants rewarded-ad rewards ONLY inside `OnUserEarnedRewardListener`.
  */
@@ -60,8 +60,7 @@ class ConsentAndAdsManager(
 
     fun areAdsGloballyEnabled(): Boolean = remoteConfig().adsEnabled
 
-    fun isBannerCurrentlyAllowed(): Boolean =
-        !progressRepo.isAdsRemoved() && remoteConfig().isBannerAllowed
+    fun isBannerCurrentlyAllowed(): Boolean = remoteConfig().isBannerAllowed
 
     fun isRewardedCurrentlyAllowed(): Boolean = remoteConfig().isRewardedAllowed
 
@@ -151,7 +150,7 @@ class ConsentAndAdsManager(
     }
 
     private fun applyRemoteConfigSnapshot(snapshot: RemoteAdConfigSnapshot) {
-        if (!snapshot.adsEnabled || !snapshot.bannerEnabled || progressRepo.isAdsRemoved()) {
+        if (!snapshot.adsEnabled || !snapshot.bannerEnabled) {
             val container = bannerContainerRef?.get()
             if (container != null) {
                 clearBannerContainer(container)
@@ -159,7 +158,7 @@ class ConsentAndAdsManager(
                 destroyBannerView()
             }
         }
-        if (!snapshot.adsEnabled || !snapshot.interstitialEnabled || progressRepo.isAdsRemoved()) {
+        if (!snapshot.adsEnabled || !snapshot.interstitialEnabled) {
             interstitialAd = null
         }
         if (!snapshot.adsEnabled || !snapshot.rewardedEnabled) {
@@ -220,7 +219,7 @@ class ConsentAndAdsManager(
      */
     fun canShowInterstitial(nowMs: Long = System.currentTimeMillis()): Boolean {
         val cfg = remoteConfig()
-        if (progressRepo.isAdsRemoved() || !cfg.isInterstitialAllowed) return false
+        if (!cfg.isInterstitialAllowed) return false
         return isCooldownElapsed(
             lastShownMs = readLastInterstitialShownAtMs(),
             nowMs = nowMs,
@@ -283,8 +282,7 @@ class ConsentAndAdsManager(
         }
 
         val cfg = remoteConfig()
-        if (progressRepo.isAdsRemoved() ||
-            !cfg.isInterstitialAllowed ||
+        if (!cfg.isInterstitialAllowed ||
             activity.isFinishing ||
             activity.isDestroyed
         ) {
@@ -390,23 +388,6 @@ class ConsentAndAdsManager(
         }
     }
 
-    /**
-     * Immediately removes any active banner and clears preloaded interstitials when the user
-     * unlocks Remove Ads.
-     */
-    fun onAdsRemovedChanged(removed: Boolean) {
-        if (!removed) return
-        runOnMainThread {
-            interstitialAd = null
-            val container = bannerContainerRef?.get()
-            if (container != null) {
-                clearBannerContainer(container)
-            } else {
-                destroyBannerView()
-            }
-        }
-    }
-
     /** Releases the current banner view cleanly (e.g. from Activity `onDestroy`). */
     fun destroyBanner() {
         runOnMainThread {
@@ -428,10 +409,8 @@ class ConsentAndAdsManager(
 
         if (isMobileAdsInitialized.get()) {
             runOnMainThread {
-                if (!progressRepo.isAdsRemoved()) {
-                    if (cfg.isInterstitialAllowed) preloadInterstitial()
-                    if (cfg.isBannerAllowed) attachPendingBannerIfAny()
-                }
+                if (cfg.isInterstitialAllowed) preloadInterstitial()
+                if (cfg.isBannerAllowed) attachPendingBannerIfAny()
                 if (cfg.isRewardedAllowed) preloadRewarded()
             }
             return
@@ -446,10 +425,8 @@ class ConsentAndAdsManager(
                 runOnMainThread {
                     val latestCfg = remoteConfig()
                     if (!latestCfg.adsEnabled) return@runOnMainThread
-                    if (!progressRepo.isAdsRemoved()) {
-                        if (latestCfg.isInterstitialAllowed) preloadInterstitial()
-                        if (latestCfg.isBannerAllowed) attachPendingBannerIfAny()
-                    }
+                    if (latestCfg.isInterstitialAllowed) preloadInterstitial()
+                    if (latestCfg.isBannerAllowed) attachPendingBannerIfAny()
                     if (latestCfg.isRewardedAllowed) preloadRewarded()
                 }
             }
@@ -540,8 +517,7 @@ class ConsentAndAdsManager(
 
     private fun preloadInterstitial() {
         val cfg = remoteConfig()
-        if (progressRepo.isAdsRemoved() ||
-            !cfg.isInterstitialAllowed ||
+        if (!cfg.isInterstitialAllowed ||
             !isMobileAdsInitialized.get() ||
             !canRequestAdsSafe()
         ) {
@@ -565,7 +541,7 @@ class ConsentAndAdsManager(
                     object : InterstitialAdLoadCallback() {
                         override fun onAdLoaded(ad: InterstitialAd) {
                             isInterstitialLoading.set(false)
-                            if (progressRepo.isAdsRemoved() || !remoteConfig().isInterstitialAllowed) {
+                            if (!remoteConfig().isInterstitialAllowed) {
                                 interstitialAd = null
                                 loadedInterstitialUnitId = null
                             } else {
