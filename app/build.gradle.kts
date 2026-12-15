@@ -8,7 +8,9 @@ plugins {
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val hasReleaseKeystore = if (keystorePropertiesFile.exists()) {
-    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+    keystorePropertiesFile.readText(Charsets.UTF_8).removePrefix("\uFEFF").reader().use { reader ->
+        keystoreProperties.load(reader)
+    }
     val storeFilePath = keystoreProperties.getProperty("storeFile")?.trim().orEmpty()
     storeFilePath.isNotEmpty() &&
         rootProject.file(storeFilePath).exists() &&
