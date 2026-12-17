@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/privacyRoot"
     android:layout_width="match_parent"
@@ -168,8 +169,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
                     android:text="@string/kake_privacy_read_full_policy"
-                    android:textSize="14sp" />
+                    android:textSize="14sp"
+                    app:autoSizeMaxTextSize="14sp"
+                    app:autoSizeMinTextSize="11sp"
+                    app:autoSizeStepGranularity="0.5sp"
+                    app:autoSizeTextType="uniform" />
 
                 <ImageView
                     android:id="@+id/ivPrivacyLinkIcon"
@@ -221,14 +227,19 @@
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
+            android:maxLines="1"
             android:minHeight="54dp"
-            android:paddingStart="20dp"
+            android:paddingStart="16dp"
             android:paddingTop="14dp"
-            android:paddingEnd="20dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="14dp"
             android:text="@string/kake_privacy_accept_cta"
             android:textColor="@color/kake_porcelain_on_primary"
-            android:textSize="16sp" />
+            android:textSize="16sp"
+            app:autoSizeMaxTextSize="16sp"
+            app:autoSizeMinTextSize="12.5sp"
+            app:autoSizeStepGranularity="0.5sp"
+            app:autoSizeTextType="uniform" />
     </LinearLayout>
 
 </LinearLayout>

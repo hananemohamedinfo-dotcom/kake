@@ -86,21 +86,26 @@ object InfiniteCampaign {
 
     /** Time thresholds (seconds) for earning 3 stars and 2 stars per board size/difficulty. */
     fun starTimeTargets(difficulty: Difficulty): StarTimeTargets = when (difficulty) {
-        Difficulty.ZEN -> StarTimeTargets(threeStarMaxSec = 35, twoStarMaxSec = 75)
-        Difficulty.CALM -> StarTimeTargets(threeStarMaxSec = 65, twoStarMaxSec = 135)
-        Difficulty.CRAFT -> StarTimeTargets(threeStarMaxSec = 150, twoStarMaxSec = 290)
-        Difficulty.DEEP -> StarTimeTargets(threeStarMaxSec = 240, twoStarMaxSec = 450)
-        Difficulty.MASTER -> StarTimeTargets(threeStarMaxSec = 360, twoStarMaxSec = 660)
+        Difficulty.ZEN -> StarTimeTargets(threeStarMaxSec = 18, twoStarMaxSec = 40)
+        Difficulty.CALM -> StarTimeTargets(threeStarMaxSec = 35, twoStarMaxSec = 75)
+        Difficulty.CRAFT -> StarTimeTargets(threeStarMaxSec = 80, twoStarMaxSec = 170)
+        Difficulty.DEEP -> StarTimeTargets(threeStarMaxSec = 135, twoStarMaxSec = 280)
+        Difficulty.MASTER -> StarTimeTargets(threeStarMaxSec = 210, twoStarMaxSec = 420)
     }
 
     /**
-     * Time-based 1..3 star rating with a gentle hint cap so both speed and pure logic matter.
+     * Time-, hint-, and accuracy-based 1..3 star rating.
      * - Faster than threeStarMaxSec -> 3★ (30 pts)
      * - Faster than twoStarMaxSec   -> 2★ (20 pts)
      * - Slower                      -> 1★ (10 pts)
-     * Using 1 hint caps rating at 2★; 2+ hints caps at 1★.
+     * Using 1 hint or 1..2 mistakes/erases caps rating at 2★; 2+ hints or 3+ mistakes/erases caps at 1★.
      */
-    fun starsForCompletion(difficulty: Difficulty, elapsedSeconds: Int, hintsUsed: Int): Int {
+    fun starsForCompletion(
+        difficulty: Difficulty,
+        elapsedSeconds: Int,
+        hintsUsed: Int,
+        mistakesAndErases: Int = 0
+    ): Int {
         val safeSeconds = elapsedSeconds.coerceAtLeast(0)
         val targets = starTimeTargets(difficulty)
         val timeStars = when {
@@ -108,9 +113,14 @@ object InfiniteCampaign {
             safeSeconds <= targets.twoStarMaxSec -> 2
             else -> 1
         }
-        return when {
+        val hintCapped = when {
             hintsUsed <= 0 -> timeStars
             hintsUsed == 1 -> minOf(timeStars, 2)
+            else -> 1
+        }
+        return when {
+            mistakesAndErases <= 0 -> hintCapped
+            mistakesAndErases <= 2 -> minOf(hintCapped, 2)
             else -> 1
         }
     }

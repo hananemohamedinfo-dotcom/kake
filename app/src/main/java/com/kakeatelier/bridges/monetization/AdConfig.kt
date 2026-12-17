@@ -27,7 +27,7 @@ object AdConfig {
     const val INTERSTITIAL_COOLDOWN_SECONDS = 240L
     const val INTERSTITIAL_COOLDOWN_MS = INTERSTITIAL_COOLDOWN_SECONDS * 1000L // Strict 4-minute cap
     const val DEFAULT_INTERSTITIAL_EVERY_N_LEVELS = 2
-    const val PRIVACY_POLICY_URL = "https://kakeatelier.github.io/kake-bridges/privacy.html"
+    const val PRIVACY_POLICY_URL = "https://hananemohamedinfo-dotcom.github.io/kake/privacy.html"
 
     fun bannerUnitId(isDebug: Boolean): String = if (isDebug) TEST_BANNER_ID else PROD_BANNER_ID
     fun interstitialUnitId(isDebug: Boolean): String = if (isDebug) TEST_INTERSTITIAL_ID else PROD_INTERSTITIAL_ID

@@ -4,7 +4,7 @@
 
     <!--
         Minimal permissions ONLY (strict privacy-by-design):
-        - INTERNET & ACCESS_NETWORK_STATE: strictly for Google UMP consent, AdMob ads, and Play Billing.
+        - INTERNET & ACCESS_NETWORK_STATE: strictly for Google UMP consent, Firebase, and AdMob ads.
         - AD_ID: required by Google Mobile Ads on Android 13+ (declared honestly in Play Data Safety).
         ZERO location, camera, microphone, storage, contacts, or phone-state permissions.
     -->
@@ -18,6 +18,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.KakeBridges"

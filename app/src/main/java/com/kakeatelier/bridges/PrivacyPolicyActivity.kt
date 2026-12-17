@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
@@ -47,6 +48,11 @@ class PrivacyPolicyActivity : AppCompatActivity() {
         webSettings.javaScriptEnabled = true
         webSettings.allowFileAccess = false
         webSettings.allowContentAccess = false
+        @Suppress("DEPRECATION")
+        webSettings.allowFileAccessFromFileURLs = false
+        @Suppress("DEPRECATION")
+        webSettings.allowUniversalAccessFromFileURLs = false
+        webSettings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         webSettings.domStorageEnabled = false
         webSettings.useWideViewPort = true
         webSettings.loadWithOverviewMode = true

@@ -116,17 +116,19 @@ class InfiniteCampaignTest {
 
     @Test
     fun timeBasedStars_pointsAndChapterPointsGate_enforceMasteryProgression() {
-        // ZEN (6x6): <=35s => 3*, <=75s => 2*, >75s => 1*
-        assertEquals(3, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 20, hintsUsed = 0))
-        assertEquals(3, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 35, hintsUsed = 0))
-        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 36, hintsUsed = 0))
-        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 75, hintsUsed = 0))
-        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 76, hintsUsed = 0))
+        // ZEN (6x6): <=18s => 3*, <=40s => 2*, >40s => 1*
+        assertEquals(3, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 12, hintsUsed = 0))
+        assertEquals(3, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 18, hintsUsed = 0))
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 19, hintsUsed = 0))
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 40, hintsUsed = 0))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 41, hintsUsed = 0))
 
-        // Hint cap combines cleanly with speed rating
-        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 15, hintsUsed = 1))
-        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 15, hintsUsed = 2))
-        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 90, hintsUsed = 1))
+        // Hint and mistake/erase caps combine cleanly with speed rating
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 10, hintsUsed = 1))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 10, hintsUsed = 2))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 50, hintsUsed = 1))
+        assertEquals(2, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 10, hintsUsed = 0, mistakesAndErases = 1))
+        assertEquals(1, InfiniteCampaign.starsForCompletion(Difficulty.ZEN, elapsedSeconds = 10, hintsUsed = 0, mistakesAndErases = 3))
 
         // Larger boards have proportionally wider time targets
         assertTrue(

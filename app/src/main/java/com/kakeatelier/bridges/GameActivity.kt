@@ -57,6 +57,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
     private var boardState: BoardState? = null
     private var activeHint: HintStep? = null
     private var isSolvedSession: Boolean = false
+    private var mistakesAndErases: Int = 0
 
     // Active puzzle parameters (preserved across configuration changes)
     private var currentCampaignLevel: Int = 0
@@ -218,6 +219,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         binding.btnUndo.setOnClickListener {
             val state = boardState ?: return@setOnClickListener
             if (isSolvedSession || state.moveHistory.isEmpty()) return@setOnClickListener
+            mistakesAndErases++
             val prev = state.undo()
             boardState = prev
             dismissHintCard()
@@ -240,6 +242,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 .setTitle(R.string.kake_reset_dialog_title)
                 .setMessage(R.string.kake_reset_dialog_body)
                 .setPositiveButton(R.string.kake_reset_confirm) { _, _ ->
+                    mistakesAndErases += 3
                     val cleared = state.reset()
                     boardState = cleared
                     dismissHintCard()
@@ -514,6 +517,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
         val next = current.toggleBridge(edge)
         if (next == null) {
+            mistakesAndErases++
             onCrossingBlocked(edge)
             return
         }
@@ -527,6 +531,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
 
         when {
             nowOver -> {
+                mistakesAndErases++
                 playAudio { audioEngine.playErrorTap() }
                 performSubtleHaptic(HapticKind.ERROR)
             }
@@ -543,6 +548,7 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
                 performSubtleHaptic(HapticKind.LIGHT)
             }
             else -> {
+                mistakesAndErases++
                 playAudio { audioEngine.playBridgeErase() }
                 performSubtleHaptic(HapticKind.LIGHT)
             }
@@ -747,7 +753,8 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
         var stars = InfiniteCampaign.starsForCompletion(
             difficulty = puzzle.difficulty,
             elapsedSeconds = solvedState.elapsedSeconds,
-            hintsUsed = solvedState.hintsUsed
+            hintsUsed = solvedState.hintsUsed,
+            mistakesAndErases = mistakesAndErases
         )
         var newChapterUnlocked = false
         var blockedByChapterPoints = false
@@ -763,7 +770,8 @@ class GameActivity : AppCompatActivity(), HashiBoardView.BoardInteractionListene
             val outcome = progressRepo.recordLevelSolved(
                 levelNumber = cfg.levelNumber,
                 elapsedSeconds = solvedState.elapsedSeconds,
-                hintsUsed = solvedState.hintsUsed
+                hintsUsed = solvedState.hintsUsed,
+                mistakesAndErases = mistakesAndErases
             )
             stars = outcome.earnedStars
             newChapterUnlocked = outcome.unlockedNewChapter

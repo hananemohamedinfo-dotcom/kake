@@ -9,9 +9,8 @@
 ## 0. خريطة الطريق السريعة قبل النشر (Quick Pre-Launch Checklist)
 
 1. **استضافة موقع الخصوصية مجاناً عبر GitHub Pages** (`docs/index.html`, `docs/privacy.html`, `docs/app-ads.txt`).
-2. **إنشاء حساب وتطبيق في Google AdMob** وتفعيل رسائل الموافقة (UMP GDPR + US State Privacy)، ثم استبدال معرّفات الاختبار في `AndroidManifest.xml` و`AdConfig.kt`.
-3. **إنشاء منتج الشراء داخل التطبيق (`remove_ads_forever`)** في Google Play Console.
-4. **توليد مفتاح التوقيع (`keytool`)** وبناء حزمة الإصدار الموقّعة (`.aab`).
+2. **إنشاء حساب وتطبيق في Google AdMob** وتفعيل رسائل الموافقة (UMP GDPR + US State Privacy)، ثم استبدال معرّفات الاختبار في `AndroidManifest.xml` و`AdConfig.kt` أو Firebase Remote Config.
+3. **التحقق من ملف التوقيع (`release-key.jks`)** وبناء حزمة الإصدار الموقّعة (`.aab`).
 5. **إكمال نماذج السياسات** (Data Safety، التصنيف العمري IARC، الفئة العمرية +13، إقرار الإعلانات).
 6. **تنفيذ خطة الاختبار المغلق (12 مختبراً لمدة 14 يوماً)** لحسابات المطورين الشخصية، ثم طلب الوصول للإنتاج (Production Access).
 7. **إعداد الوساطة الإعلانية (AdMob Bidding: AppLovin / Mintegral)** لرفع الـ eCPM بعد النشر.
@@ -25,8 +24,8 @@
 1. أنشئ مستودعاً عاماً على GitHub (مثال: `kake-bridges`) وارفع مجلد `docs/`.
 2. من إعدادات المستودع: **Settings → Pages → Source: Deploy from a branch → Branch: `main` / Folder: `/docs` → Save**.
 3. سيصبح رابط موقعك:
-   - الموقع الرئيسي: `https://<username>.github.io/kake-bridges/`
-   - سياسة الخصوصية: `https://<username>.github.io/kake-bridges/privacy.html`
+   - الموقع الرئيسي: `https://hananemohamedinfo-dotcom.github.io/kake/`
+   - سياسة الخصوصية: `https://hananemohamedinfo-dotcom.github.io/kake/privacy.html`
 4. **ملاحظة ذهبية لملف `app-ads.txt`:**
    بروتوكول IAB يفحص ملف `app-ads.txt` على **الجذر الرئيسي للنطاق** (`https://<username>.github.io/app-ads.txt`). لذلك أنشئ مستودعاً باسم `<username>.github.io` وضع فيه ملف `app-ads.txt` مباشرةً في الجذر، وأدخل `https://<username>.github.io/` كـ **Developer Website** في Google Play Console حتى يوثّق AdMob ملفك بنسبة 100%.
 5. **قبل النشر:** استبدل `support@kakeatelier.example` في `docs/index.html` و`docs/privacy.html` ببريد الدعم الرسمي، وحدّث ثابت `PRIVACY_POLICY_URL` في `AdConfig.kt` إذا تغيّر اسم المستخدم على GitHub.
@@ -207,19 +206,18 @@
 
 ## 3. قائمة نموذج أمان البيانات (Google Play Data Safety Checklist)
 
-أجب بالضبط كما يلي في **Play Console → App content → Data safety** (هذه الإجابات صادقة 100% وتطابق حزم `play-services-ads:23.6.0` و`billing-ktx:7.1.1` و`user-messaging-platform:3.1.0` مع عدم وجود أي خادم خاص بالتطبيق):
+أجب بالضبط كما يلي في **Play Console → App content → Data safety** (هذه الإجابات صادقة 100% وتطابق حزم `play-services-ads:23.6.0` و`user-messaging-platform:3.1.0` و`firebase-config` / `firebase-analytics` مع عدم وجود أي خادم خاص بالتطبيق وعدم وجود مشتريات داخل التطبيق):
 
 | السؤال في Play Console | الإجابة الصحيحة | السبب الفني |
 |---|---|---|
-| Does your app collect or share any of the required user data types? | **Yes** | بسبب حزمة Google AdMob وPlay Billing (حتى لو كان تطبيقنا نفسه لا يجمع شيئاً) |
-| Is all of the user data collected by your app encrypted in transit? | **Yes** | تم فرض `android:usesCleartextTraffic="false"` وجميع اتصالات Google HTTPS |
+| Does your app collect or share any of the required user data types? | **Yes** | بسبب حزمة Google AdMob وFirebase (حتى لو كان تطبيقنا نفسه لا يجمع شيئاً شخصياً) |
+| Is all of the user data collected by your app encrypted in transit? | **Yes** | تم فرض `android:usesCleartextTraffic="false"` و`network_security_config.xml` وجميع اتصالات Google HTTPS |
 | Do you provide a way for users to request that their data is deleted? (Account deletion) | **No** (لا يوجد إنشاء حسابات أصلاً في التطبيق) | التطبيق بلا حسابات مستخدمين؛ لا تختَر أن التطبيق يدعم إنشاء حسابات |
 | **Data Type 1: Location → Approximate location** | **Collected: Yes / Shared: Yes** — Purposes: **Advertising or marketing, Analytics, Fraud prevention & compliance** — Optional: No (part of AdMob) | Google AdMob يشتق الموقع التقريبي من عنوان IP لعرض إعلانات ملائمة وللامتثال الجغرافي لـ GDPR |
-| **Data Type 2: Financial info → Purchase history** | **Collected: Yes / Shared: No** — Purposes: **App functionality** | Google Play Billing يتحقق من شراء `remove_ads_forever` واستعادته |
-| **Data Type 3: App activity → App interactions** | **Collected: Yes / Shared: Yes** — Purposes: **Advertising or marketing, Analytics** | تقارير انطباعات ونقرات الإعلانات داخل Google Mobile Ads SDK |
-| **Data Type 4: App info and performance → Crash logs & Diagnostics** | **Collected: Yes / Shared: No** — Purposes: **Analytics, Advertising or marketing** | تشخيصات أداء SDK الخاصة بـ AdMob وPlay Services |
-| **Data Type 5: Device or other IDs** | **Collected: Yes / Shared: Yes** — Purposes: **Advertising or marketing, Fraud prevention & compliance** | معرّف إعلانات أندرويد (`AD_ID`) عند موافقة المستخدم عبر UMP |
-| **هل التطبيق يجمع أي بيانات شخصية (الاسم، البريد، الهاتف، الصور، الموقع الدقيق، جهات الاتصال)؟** | **No** للجميع | التطبيق لا يطلب أي صلاحية حساسة ولا يحتوي على نماذج تسجيل |
+| **Data Type 2: App activity → App interactions** | **Collected: Yes / Shared: Yes** — Purposes: **Advertising or marketing, Analytics** | تقارير انطباعات ونقرات الإعلانات وإتمام المراحل المجهولة |
+| **Data Type 3: App info and performance → Crash logs & Diagnostics** | **Collected: Yes / Shared: No** — Purposes: **Analytics, Advertising or marketing** | تشخيصات أداء SDK الخاصة بـ AdMob وFirebase |
+| **Data Type 4: Device or other IDs** | **Collected: Yes / Shared: Yes** — Purposes: **Advertising or marketing, Fraud prevention & compliance** | معرّف إعلانات أندرويد (`AD_ID`) عند موافقة المستخدم عبر UMP ومعرّف تثبيت Firebase |
+| **هل التطبيق يجمع أي بيانات شخصية (الاسم، البريد، الهاتف، الصور، الموقع الدقيق، جهات الاتصال، أو سجل الشراء)؟** | **No** للجميع | التطبيق مجاني بالكامل 100% ولا يطلب أي صلاحية حساسة ولا يحتوي على نماذج تسجيل أو مشتريات |
 
 ### إقرار معرّف الإعلانات (Advertising ID Declaration)
 في **Play Console → App content → Advertising ID**:
@@ -241,7 +239,7 @@
 في **Play Console → App content → Content rating → Start questionnaire**:
 - Category: **All other app types** (أو **Game** — اختر **Game** لأن KAKÉ لعبة ألغاز في تصنيف `Puzzle`).
 - جميع أسئلة العنف، الخوف، المحتوى الجنسي، الألفاظ النابية، المخدرات، المقامرة، تفاعل المستخدمين عبر الإنترنت، مشاركة الموقع، ومشتريات السلع الرقمية العشوائية (Loot boxes): **No**.
-- سؤال **Does the app contain digital purchases?**: **Yes** (شراء واحد واضح لـ `remove_ads_forever` بدون أي عشوائية).
+- سؤال **Does the app contain digital purchases?**: **No** (التطبيق مجاني 100% بدون مشتريات داخل التطبيق).
 - **النتيجة المتوقعة:** `ESRB Everyone (E)`, `PEGI 3`, `USK 0`, `IARC 3+` (مقبول عالمياً في كل المتاجر).
 
 ### 4.3 إقرار الإعلانات (Ads Declaration)
@@ -296,7 +294,7 @@
 ### 6.2 تفعيل رسائل موافقة الخصوصية (UMP — GDPR + US State Privacy)
 كود `ConsentAndAdsManager.kt` مدمج بالكامل مع `UserMessagingPlatform` 3.1.0، لكن لكي يظهر نموذج الموافقة فعلياً للمستخدمين في أوروبا وبريطانيا وأمريكا يجب تفعيل الرسائل من لوحة AdMob:
 1. افتح **AdMob → Privacy & messaging**.
-2. فعّل **European regulations (GDPR)** → اختر تطبيق `KAKÉ` → أضف رابط سياسة الخصوصية (`https://<username>.github.io/kake-bridges/privacy.html`) → اختر **Consent + Manage options** (ويمكنك إضافة خيار Do not consent لامتثال أوروبي كامل) → **Publish**.
+2. فعّل **European regulations (GDPR)** → اختر تطبيق `KAKÉ` → أضف رابط سياسة الخصوصية (`https://hananemohamedinfo-dotcom.github.io/kake/privacy.html`) → اختر **Consent + Manage options** (ويمكنك إضافة خيار Do not consent لامتثال أوروبي كامل) → **Publish**.
 3. فعّل **US state regulations** → اختر تطبيق `KAKÉ` → اربط نفس رابط سياسة الخصوصية → **Publish**.
 4. سيعرض التطبيق تلقائياً زر **Privacy options** داخل شاشة الإعدادات (`SettingsSheet`) للمستخدمين المشمولين بهذه القوانين.
 

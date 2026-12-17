@@ -103,6 +103,9 @@ class HashiBoardView @JvmOverloads constructor(
     private var lastPanY: Float = 0f
     private var dragStartIslandId: Int? = null
     private var dragCandidateEdge: EdgeKey? = null
+    private var dragPointerX: Float = 0f
+    private var dragPointerY: Float = 0f
+    private var isDraggingFromIsland: Boolean = false
     private var isPanning: Boolean = false
     private var isScaling: Boolean = false
     private var longPressTriggered: Boolean = false
@@ -750,10 +753,14 @@ class HashiBoardView @JvmOverloads constructor(
             drawTutorialCue(canvas, tutEdge, cell, radius)
         }
 
-        // 4. Live drag candidate preview bridge
+        // 4. Live drag candidate preview bridge or finger-following rubber-band line
         val candidate = dragCandidateEdge
         if (!previewMode && candidate != null) {
             drawCandidateBridgePreview(canvas, state, candidate, cell)
+        } else if (!previewMode && isDraggingFromIsland) {
+            dragStartIslandId?.let { startId ->
+                drawFingerDragLine(canvas, startId, cell)
+            }
         }
 
         // 5. Blocked crossing flash feedback
@@ -1257,6 +1264,23 @@ class HashiBoardView @JvmOverloads constructor(
         bridgePreviewPaint.pathEffect = null
     }
 
+    private fun drawFingerDragLine(canvas: Canvas, startIslandId: Int, cell: Float) {
+        val a = islandById[startIslandId] ?: return
+        val ax = screenX(a.col)
+        val ay = screenY(a.row)
+        bridgePreviewPaint.color = ThemePalette.withAlpha(palette.brassPin, 195)
+        bridgePreviewPaint.strokeWidth = (cell * 0.09f).coerceIn(2.2f * density, 5.0f * density)
+        bridgePreviewPaint.pathEffect = null
+        canvas.drawLine(ax, ay, dragPointerX, dragPointerY, bridgePreviewPaint)
+
+        val tipRadius = (cell * 0.11f).coerceIn(4f * density, 9f * density)
+        val prevStyle = bridgePreviewPaint.style
+        bridgePreviewPaint.style = Paint.Style.FILL
+        bridgePreviewPaint.color = ThemePalette.withAlpha(palette.brassPin, 140)
+        canvas.drawCircle(dragPointerX, dragPointerY, tipRadius, bridgePreviewPaint)
+        bridgePreviewPaint.style = prevStyle
+    }
+
     private fun drawBlockedFlash(canvas: Canvas, edge: EdgeKey, cell: Float) {
         val a = islandById[edge.a] ?: return
         val b = islandById[edge.b] ?: return
@@ -1532,6 +1556,9 @@ class HashiBoardView @JvmOverloads constructor(
                 isPanning = false
                 longPressTriggered = false
                 dragCandidateEdge = null
+                dragPointerX = event.x
+                dragPointerY = event.y
+                isDraggingFromIsland = false
 
                 val hitIsland = findIslandAt(event.x, event.y, hitMultiplier = 1.38f)
                 dragStartIslandId = hitIsland?.id
@@ -1546,6 +1573,7 @@ class HashiBoardView @JvmOverloads constructor(
                 removeCallbacks(longPressRunnable)
                 dragStartIslandId = null
                 dragCandidateEdge = null
+                isDraggingFromIsland = false
                 isPanning = true
                 lastPanX = averageX(event)
                 lastPanY = averageY(event)
@@ -1579,13 +1607,20 @@ class HashiBoardView @JvmOverloads constructor(
 
                 val startId = dragStartIslandId
                 if (startId != null && !longPressTriggered) {
+                    dragPointerX = curX
+                    dragPointerY = curY
+                    if (moved > touchSlop * 0.6f) {
+                        isDraggingFromIsland = true
+                    }
                     val startIsland = islandById[startId]
                     if (startIsland != null) {
                         val candidate = resolveDragNeighborEdge(state, startIsland, curX, curY)
                         if (candidate != dragCandidateEdge) {
                             dragCandidateEdge = candidate
-                            invalidate()
                         }
+                    }
+                    if (isDraggingFromIsland) {
+                        invalidate()
                     }
                     return true
                 }
@@ -1613,6 +1648,7 @@ class HashiBoardView @JvmOverloads constructor(
                 val startId = dragStartIslandId
                 dragCandidateEdge = null
                 dragStartIslandId = null
+                isDraggingFromIsland = false
 
                 if (longPressTriggered) {
                     longPressTriggered = false
@@ -1647,6 +1683,7 @@ class HashiBoardView @JvmOverloads constructor(
                 removeCallbacks(longPressRunnable)
                 dragStartIslandId = null
                 dragCandidateEdge = null
+                isDraggingFromIsland = false
                 isPanning = false
                 longPressTriggered = false
                 invalidate()

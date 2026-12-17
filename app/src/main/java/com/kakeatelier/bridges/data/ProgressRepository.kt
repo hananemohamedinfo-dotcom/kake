@@ -316,12 +316,18 @@ class ProgressRepository(context: Context) {
     fun recordLevelSolved(
         levelNumber: Int,
         elapsedSeconds: Int,
-        hintsUsed: Int
+        hintsUsed: Int,
+        mistakesAndErases: Int = 0
     ): LevelCompletionOutcome {
         val safeLevel = levelNumber.coerceAtLeast(1)
         val safeSeconds = elapsedSeconds.coerceAtLeast(0)
         val cfg = InfiniteCampaign.levelConfig(safeLevel)
-        val earnedStars = InfiniteCampaign.starsForCompletion(cfg.difficulty, safeSeconds, hintsUsed)
+        val earnedStars = InfiniteCampaign.starsForCompletion(
+            cfg.difficulty,
+            safeSeconds,
+            hintsUsed,
+            mistakesAndErases
+        )
         val runPoints = InfiniteCampaign.pointsForStars(earnedStars)
 
         val prevStars = getLevelStars(safeLevel)

@@ -301,9 +301,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
+                            android:ellipsize="end"
                             android:gravity="center"
+                            android:maxLines="2"
                             android:text="@string/kake_theme_unlock_ad"
-                            android:textSize="10.5sp" />
+                            android:textSize="10.5sp"
+                            app:autoSizeMaxTextSize="10.5sp"
+                            app:autoSizeMinTextSize="8.5sp"
+                            app:autoSizeStepGranularity="0.5sp"
+                            app:autoSizeTextType="uniform" />
                     </LinearLayout>
 
                     <!-- 4. Alpine Blueprint -->

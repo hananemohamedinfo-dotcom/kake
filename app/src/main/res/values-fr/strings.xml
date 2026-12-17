@@ -2,9 +2,9 @@
 <resources>
     <!-- Home screen -->
     <string name="kake_home_today_title">Grille du jour</string>
-    <string name="kake_home_play_today">Jouer la grille du jour</string>
-    <string name="kake_home_continue_today">Continuer la grille du jour</string>
-    <string name="kake_home_replay_today">Revoir la carte du jour</string>
+    <string name="kake_home_play_today">Jouer aujourd\'hui</string>
+    <string name="kake_home_continue_today">Continuer aujourd\'hui</string>
+    <string name="kake_home_replay_today">Revoir la grille</string>
     <string name="kake_home_today_completed">Terminée aujourd\'hui</string>
     <string name="kake_home_streak_days">Série de %1$d jours</string>
     <string name="kake_home_streak_zero">Nouvelle série</string>
@@ -131,7 +131,7 @@
     <string name="kake_tut_skip">Passer</string>
     <string name="kake_tut_step_counter">Leçon %1$d sur %2$d</string>
     <string name="kake_tut_next">Leçon suivante</string>
-    <string name="kake_tut_start_playing">Commencer à jouer</string>
+    <string name="kake_tut_start_playing">Jouer maintenant</string>
     <string name="kake_tut_step_done">Bravo ! Les îles correspondent à leur chiffre.</string>
     <string name="kake_tut_all_done">Maîtrisé ! Vous êtes prêt pour les vraies grilles.</string>
     <string name="kake_tut_step2_second_tap">Encore une fois ! Glissez ou touchez pour un pont double.</string>
@@ -211,7 +211,7 @@
     <string name="kake_level_complete_headline">Niveau %1$d terminé</string>
     <string name="kake_chapter_unlocked_headline">Chapitre %1$d débloqué !</string>
     <string name="kake_chapter_unlocked_toast">Chapitre %1$d débloqué : %2$s !</string>
-    <string name="kake_victory_next_level">Niveau suivant (Niv %1$d)</string>
+    <string name="kake_victory_next_level">Niveau suivant (%1$d)</string>
 
     <!-- V5 Points, Time-Based Stars & Chapter Points Gate -->
     <string name="kake_celebration_congrats">Félicitations ! Bien joué</string>

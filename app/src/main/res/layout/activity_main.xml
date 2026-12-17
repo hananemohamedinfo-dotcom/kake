@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
@@ -115,6 +116,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
+                        android:layout_marginEnd="8dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -141,6 +143,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
                         android:paddingStart="10dp"
                         android:paddingTop="4dp"
                         android:paddingEnd="10dp"
@@ -220,13 +223,18 @@
                     android:focusable="true"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
+                    android:maxLines="1"
                     android:minHeight="54dp"
-                    android:paddingStart="18dp"
+                    android:paddingStart="16dp"
                     android:paddingTop="14dp"
-                    android:paddingEnd="18dp"
+                    android:paddingEnd="16dp"
                     android:paddingBottom="14dp"
                     android:textColor="@color/kake_porcelain_on_primary"
                     android:textSize="16.5sp"
+                    app:autoSizeMaxTextSize="16.5sp"
+                    app:autoSizeMinTextSize="12.5sp"
+                    app:autoSizeStepGranularity="0.5sp"
+                    app:autoSizeTextType="uniform"
                     tools:text="Continue Level 4" />
 
                 <!-- Secondary CTA: All Chapters & Levels -->
@@ -240,9 +248,9 @@
                     android:gravity="center"
                     android:minHeight="48dp"
                     android:orientation="horizontal"
-                    android:paddingStart="16dp"
+                    android:paddingStart="14dp"
                     android:paddingTop="11dp"
-                    android:paddingEnd="16dp"
+                    android:paddingEnd="14dp"
                     android:paddingBottom="11dp">
 
                     <TextView
@@ -250,8 +258,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
                         android:text="@string/kake_home_all_chapters"
-                        android:textSize="14.5sp" />
+                        android:textSize="14.5sp"
+                        app:autoSizeMaxTextSize="14.5sp"
+                        app:autoSizeMinTextSize="11.5sp"
+                        app:autoSizeStepGranularity="0.5sp"
+                        app:autoSizeTextType="uniform" />
 
                     <ImageView
                         android:id="@+id/ivAllChaptersChevron"
@@ -294,18 +307,19 @@
 
                             <TextView
                                 android:id="@+id/tvDailyHeading"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:text="@string/kake_home_today_title"
                                 android:textColor="@color/kake_porcelain_numeral"
-                                android:textSize="17sp" />
-
-                            <Space
-                                android:layout_width="0dp"
-                                android:layout_height="1dp"
-                                android:layout_weight="1" />
+                                android:textSize="17sp"
+                                app:autoSizeMaxTextSize="17sp"
+                                app:autoSizeMinTextSize="13sp"
+                                app:autoSizeStepGranularity="0.5sp"
+                                app:autoSizeTextType="uniform" />
 
                             <!-- Daily streak seal pill -->
                             <LinearLayout
@@ -339,12 +353,26 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <LinearLayout
-                            android:layout_width="wrap_content"
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:layout_marginTop="6dp">
+
+                            <androidx.constraintlayout.helper.widget.Flow
+                                android:id="@+id/dailyMetaFlow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                app:constraint_referenced_ids="tvDailyDate,tvDailyDifficultyBadge,tvDailySolvedTag"
+                                app:flow_horizontalAlign="start"
+                                app:flow_horizontalBias="0"
+                                app:flow_horizontalGap="8dp"
+                                app:flow_horizontalStyle="packed"
+                                app:flow_verticalAlign="center"
+                                app:flow_verticalGap="6dp"
+                                app:flow_wrapMode="chain"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
 
                             <TextView
                                 android:id="@+id/tvDailyDate"
@@ -360,7 +388,6 @@
                                 android:id="@+id/tvDailyDifficultyBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
                                 android:fontFamily="sans-serif-medium"
                                 android:fontFeatureSettings="tnum"
                                 android:maxLines="1"
@@ -375,7 +402,6 @@
                                 android:id="@+id/tvDailySolvedTag"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
                                 android:fontFamily="sans-serif-medium"
                                 android:maxLines="1"
                                 android:paddingStart="8dp"
@@ -385,7 +411,7 @@
                                 android:text="@string/kake_home_today_completed"
                                 android:textSize="11sp"
                                 android:visibility="gone" />
-                        </LinearLayout>
+                        </androidx.constraintlayout.widget.ConstraintLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -394,6 +420,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -406,13 +433,18 @@
                         android:focusable="true"
                         android:fontFamily="sans-serif-medium"
                         android:gravity="center"
+                        android:maxLines="1"
                         android:minHeight="48dp"
-                        android:paddingStart="14dp"
+                        android:paddingStart="10dp"
                         android:paddingTop="11dp"
-                        android:paddingEnd="14dp"
+                        android:paddingEnd="10dp"
                         android:paddingBottom="11dp"
                         android:text="@string/kake_home_play_today"
-                        android:textSize="14.5sp" />
+                        android:textSize="14.5sp"
+                        app:autoSizeMaxTextSize="14.5sp"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeStepGranularity="0.5sp"
+                        app:autoSizeTextType="uniform" />
 
                     <LinearLayout
                         android:id="@+id/btnDailyArchive"
@@ -426,8 +458,8 @@
                         android:minWidth="48dp"
                         android:minHeight="48dp"
                         android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp">
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp">
 
                         <ImageView
                             android:id="@+id/ivArchiveIcon"
@@ -442,6 +474,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
                             android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
                             android:text="@string/kake_home_daily_archive"
                             android:textSize="13.5sp" />
                     </LinearLayout>
@@ -502,6 +535,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
                     android:paddingStart="12dp"
                     android:paddingTop="6dp"
                     android:paddingEnd="12dp"
