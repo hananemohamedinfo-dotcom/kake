@@ -123,4 +123,7 @@ dependencies {
 // Automatically activate Firebase Google Services when app/google-services.json matches com.kakeatelier.bridges
 if (hasMatchingGoogleServices) {
     apply(plugin = "com.google.gms.google-services")
+    tasks.matching { it.name == "processDebugGoogleServices" }.configureEach {
+        enabled = googleServicesContent.contains("\"package_name\": \"com.kakeatelier.bridges.debug\"")
+    }
 }

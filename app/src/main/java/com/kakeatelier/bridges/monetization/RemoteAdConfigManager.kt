@@ -12,11 +12,11 @@ import com.kakeatelier.bridges.BuildConfig
  * releasing a new APK/AAB.
  */
 data class RemoteAdConfigSnapshot(
-    val adsEnabled: Boolean = true,
+    val adsEnabled: Boolean = false,
     val adsTestMode: Boolean = true,
-    val bannerEnabled: Boolean = true,
-    val interstitialEnabled: Boolean = true,
-    val rewardedEnabled: Boolean = true,
+    val bannerEnabled: Boolean = false,
+    val interstitialEnabled: Boolean = false,
+    val rewardedEnabled: Boolean = false,
     val bannerUnitId: String = AdConfig.TEST_BANNER_ID,
     val interstitialUnitId: String = AdConfig.TEST_INTERSTITIAL_ID,
     val rewardedUnitId: String = AdConfig.TEST_REWARDED_ID,

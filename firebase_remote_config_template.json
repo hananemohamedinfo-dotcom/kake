@@ -1,7 +1,7 @@
 {
   "parameters": {
     "ads_enabled": {
-      "defaultValue": { "value": "true" },
+      "defaultValue": { "value": "false" },
       "valueType": "BOOLEAN",
       "description": "Master kill switch for ALL AdMob ads (Banner, Interstitial, Rewarded). Set to false to turn off all ads instantly."
     },
@@ -11,17 +11,17 @@
       "description": "When true, forces official Google AdMob TEST unit IDs even in release builds. Set to false when ready to serve real production ads."
     },
     "admob_banner_enabled": {
-      "defaultValue": { "value": "true" },
+      "defaultValue": { "value": "false" },
       "valueType": "BOOLEAN",
       "description": "Enable or disable the bottom adaptive banner on the Home screen."
     },
     "admob_interstitial_enabled": {
-      "defaultValue": { "value": "true" },
+      "defaultValue": { "value": "false" },
       "valueType": "BOOLEAN",
       "description": "Enable or disable post-victory interstitial ads."
     },
     "admob_rewarded_enabled": {
-      "defaultValue": { "value": "true" },
+      "defaultValue": { "value": "false" },
       "valueType": "BOOLEAN",
       "description": "Enable or disable opt-in rewarded video ads (extra hints & Sunlit Cedar theme)."
     },
